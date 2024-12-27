@@ -56,12 +56,12 @@ export default function Fount_Create({ }) {
 
   const handleSave = async (data) => {
     setIsLoading(true)
-    console.log(data);
-
     try {
       await fetchApi('/found_create', { method: 'POST', body: JSON.stringify(data) });
+      window.location.reload()
     } catch (error) { console.log(error) }
     setIsLoading(false)
+
   };
 
   return (
