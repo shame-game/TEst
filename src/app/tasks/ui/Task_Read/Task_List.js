@@ -29,7 +29,8 @@ import fetchApi from '@/utils/API_suport/fetchData';
 import { Update_taskclone } from '@/app/forms'
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
-
+import LanguageIcon from '@mui/icons-material/Language';
+import { F_tiktok } from '@/components/svg';
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -273,9 +274,15 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
   const renderIcon = (type, index) => {
     switch (type) {
       case 'Facebook':
-        return <FacebookRoundedIcon key={index} sx={{ color: 'var(--main)', fontSize: 24 }} />;
+        return <FacebookRoundedIcon key={index} sx={{ color: 'var(--main)', fontSize: 20 }} />;
       case 'Youtube':
-        return <YouTubeIcon key={index} sx={{ color: 'red', fontSize: 24 }} />;
+        return <YouTubeIcon key={index} sx={{ color: 'red', fontSize: 20 }} />;
+      case 'Website':
+        return <LanguageIcon key={index} sx={{ color: 'red', fontSize: 20 }} />;
+      case 'Tiktok':
+        return <F_tiktok c={'#4a4951'} h={17} w={17} key={index} />;
+      case 'Zalo':
+        return <F_zalo c={'#4a4951'} h={17} w={17} key={index} />
       default:
         return null;
     }
@@ -386,14 +393,14 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     label: item.name,
     value: item._id,
   }));
-  const foundup = data.foundation.map((item) => (item));
+  const foundup = data.foundation.map((item) => ({
+    label: item.name,
+    value: item._id,
+  }));
   const maxfoind = dataFound.map((item) => ({
     label: item.name,
-    value: item,
+    value: item._id,
   }));
-  console.log(foundup);
-  console.log(maxfoind);
-
 
   let doers;
   if (!userInProject) {
@@ -426,15 +433,14 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       defaultValue: typeUpdate?.value || '',
       options: typess,
     },
-    // {
-    //   type: 'multi-select',
-    //   name: 'foundation',
-    //   label: 'Chọn nền tảng',
-    //   options: maxfoind,
-    //   required: true,
-    //   defaultValue: foundup,
-    // },
-
+    {
+      type: 'multi-select',
+      name: 'hobbies',
+      label: 'Nền tảng',
+      required: true,
+      options: maxfoind,
+      defaultValue: foundup,
+    },
     {
       type: 'select',
       name: 'doer',
@@ -572,30 +578,26 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
   };
 
   const handleSave = async (datas) => {
-    console.log(datas);
-
+    const filteredData = datas.hobbies.map(id =>
+      dataFound.find(item => item._id === id)
+    );
+    delete datas.hobbies
+    datas.foundation = filteredData
+    datas.id = data._id
     setIsLoading(true)
     try {
-      const response = await fetch(`https://todo.tr1nh.net/api/task/${data._id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(datas),
-      });
-      if (response.ok) {
-        window.location.reload();
-        setIsLoading(false);
-      } else {
-        const errorData = await response.json();
-        alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
-        setIsLoading(false);
-      }
+      let task_u_api = await fetchApi('/task_update',
+        {
+          method: 'POST',
+          body: JSON.stringify(datas)
+        }
+      );
+      window.location.reload()
     } catch (error) {
       alert(`Đã xảy ra lỗi: ${error.message}`);
       setIsLoading(false);
     }
+    setIsLoading(false)
   };
 
 

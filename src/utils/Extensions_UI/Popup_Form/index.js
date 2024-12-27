@@ -16,45 +16,84 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Autocomplete from '@mui/material/Autocomplete';
 import PropTypes from 'prop-types';
 
-export default function Popup_Form({ button, title, fields, onSave, isLoading = false }) {
+export default function Popup_Form({
+  button,
+  title,
+  fields,
+  onSave,
+  isLoading = false,
+}) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({});
   const [errors, setErrors] = useState({});
 
-  // Initialize formData with defaultValue when component mounts or fields change
   useEffect(() => {
-    const initialData = {};
-    fields.forEach(field => {
+    const initial = {};
+    fields.forEach((field) => {
       if (field.defaultValue !== undefined) {
-        initialData[field.name] = field.defaultValue;
-      } else if (field.type === 'checkbox') {
-        initialData[field.name] = {};
-        field.options.forEach(option => {
-          initialData[field.name][option.value] = false;
-        });
+        // Nếu là multi-select => defaultValue sẽ là mảng values
+        if (field.type === 'multi-select') {
+          // Nếu defaultValue truyền vào dạng array of objects {label, value}, ta map sang array of value
+          if (
+            Array.isArray(field.defaultValue) &&
+            typeof field.defaultValue[0] === 'object'
+          ) {
+            initial[field.name] = field.defaultValue.map((item) => item.value);
+          } else {
+            initial[field.name] = field.defaultValue;
+          }
+        }
+        // Nếu là checkbox => defaultValue sẽ là mảng values
+        else if (field.type === 'checkbox') {
+          // Trường hợp defaultValue là mảng
+          if (Array.isArray(field.defaultValue)) {
+            initial[field.name] = field.defaultValue;
+          } else {
+            initial[field.name] = []; // tuỳ biến
+          }
+        } else {
+          // Trường hợp select / radio / date / input / textarea
+          // => defaultValue là 1 value (string, number,...)
+          initial[field.name] = field.defaultValue;
+        }
       } else {
-        initialData[field.name] = '';
+        // Nếu không có defaultValue
+        if (field.type === 'multi-select') {
+          initial[field.name] = [];
+        } else if (field.type === 'checkbox') {
+          // Mặc định checkbox rỗng => []
+          initial[field.name] = [];
+        } else {
+          initial[field.name] = '';
+        }
       }
     });
-    setFormData(initialData);
+    setFormData(initial);
   }, [fields]);
 
   // Toggle dialog
   const handleOpen = () => setOpen(true);
-  const handleClose = () => !isLoading && setOpen(false);
+  const handleClose = () => {
+    if (!isLoading) {
+      setOpen(false);
+    }
+  };
 
-  // Handle save
+  // Xử lý lưu
   const handleSave = () => {
     const newErrors = {};
 
-    fields.forEach(field => {
+    fields.forEach((field) => {
       if (field.required) {
         const value = formData[field.name];
         if (
           value === undefined ||
           value === null ||
           value === '' ||
-          (typeof value === 'object' && Object.keys(value).length === 0)
+          // Trường hợp multi-select / checkbox là mảng rỗng
+          ((field.type === 'multi-select' || field.type === 'checkbox') &&
+            Array.isArray(value) &&
+            value.length === 0)
         ) {
           newErrors[field.name] = `${field.label} là trường bắt buộc`;
         }
@@ -70,15 +109,16 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
     setOpen(false);
   };
 
-  // Handle input change
+  // Input, select, date, radio,... => set trực tiếp
   const handleInputChange = (name, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
 
+    // Xoá error nếu có
     if (errors[name]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
@@ -86,20 +126,29 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
     }
   };
 
-  // Handle checkbox change
-  const handleCheckboxChange = (groupName, optionValue, isChecked) => {
-    setFormData(prev => ({
-      ...prev,
-      [groupName]: {
-        ...prev[groupName],
-        [optionValue]: isChecked,
-      },
-    }));
+  // Checkbox => lưu mảng các value đã chọn
+  const handleCheckboxChange = (name, optionValue, isChecked) => {
+    setFormData((prev) => {
+      const selectedValues = Array.isArray(prev[name]) ? [...prev[name]] : [];
+      if (isChecked) {
+        // Nếu check => thêm vào mảng
+        if (!selectedValues.includes(optionValue)) {
+          selectedValues.push(optionValue);
+        }
+      } else {
+        // Nếu bỏ check => xoá khỏi mảng
+        const index = selectedValues.indexOf(optionValue);
+        if (index > -1) {
+          selectedValues.splice(index, 1);
+        }
+      }
+      return { ...prev, [name]: selectedValues };
+    });
 
-    if (errors[groupName]) {
-      setErrors(prev => {
+    if (errors[name]) {
+      setErrors((prev) => {
         const newErrors = { ...prev };
-        delete newErrors[groupName];
+        delete newErrors[name];
         return newErrors;
       });
     }
@@ -107,7 +156,11 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
 
   return (
     <>
-      <div onClick={handleOpen} style={{ width: '100%', height: '100%' }} className='flexCenter'>
+      <div
+        onClick={handleOpen}
+        style={{ width: '100%', height: '100%' }}
+        className="flexCenter"
+      >
         {button}
       </div>
 
@@ -117,12 +170,22 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
         fullWidth
         maxWidth="sm"
         sx={{ maxHeight: '100vh' }}
+        disableEnforceFocus // Khắc phục lỗi aria-hidden
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
+          {/* Header */}
+          <Box
+            className="Title_Popup"
+            sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}
+          >
             {title}
           </Box>
-          <Box sx={{ flex: 1, overflow: 'hidden', overflowY: 'auto', p: 2 }} className="Wrap_Scroll">
+
+          {/* Body */}
+          <Box
+            sx={{ flex: 1, overflowY: 'auto', p: 2 }}
+            className="Wrap_Scroll"
+          >
             {isLoading ? (
               <Box
                 sx={{
@@ -146,46 +209,16 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   }
                 }
 
-                if (field.type === 'multi-select') {
-                  return (
-                    <Autocomplete
-                      size="small"
-                      key={index}
-                      multiple
-                      options={field.options}
-                      value={formData[field.name]?.map(value => 
-                        field.options.find(option => option.value === value)
-                      ) || []}
-                      onChange={(e, selectedOptions) =>
-                        handleInputChange(
-                          field.name,
-                          selectedOptions.map(option => option.value)
-                        )
-                      }
-                      getOptionLabel={option => option.label}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          label={field.label}
-                          error={Boolean(errors[field.name])}
-                          helperText={errors[field.name] || ''}
-                          sx={{ m: '8px 0' }}
-                        />
-                      )}
-                      isOptionEqualToValue={(option, value) => option.value === value.value}
-                    />
-                  );
-                }
-
+                // INPUT
                 if (field.type === 'input') {
                   return (
                     <TextField
-                      size="small"
                       key={index}
+                      size="small"
                       label={field.label}
                       name={field.name}
                       value={formData[field.name] || ''}
-                      onChange={e => handleInputChange(field.name, e.target.value)}
+                      onChange={(e) => handleInputChange(field.name, e.target.value)}
                       fullWidth
                       sx={{ m: '8px 0' }}
                       error={Boolean(errors[field.name])}
@@ -195,6 +228,7 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // TEXTAREA
                 if (field.type === 'textarea') {
                   return (
                     <TextField
@@ -202,7 +236,7 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                       label={field.label}
                       name={field.name}
                       value={formData[field.name] || ''}
-                      onChange={e => handleInputChange(field.name, e.target.value)}
+                      onChange={(e) => handleInputChange(field.name, e.target.value)}
                       sx={{ my: 1 }}
                       fullWidth
                       margin="normal"
@@ -215,14 +249,14 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // SELECT
                 if (field.type === 'select') {
                   return (
                     <Box key={index} sx={{ padding: '8px 0' }}>
                       <Select
                         size="small"
-                        label={field.label}
                         value={formData[field.name] || ''}
-                        onChange={e => handleInputChange(field.name, e.target.value)}
+                        onChange={(e) => handleInputChange(field.name, e.target.value)}
                         fullWidth
                         displayEmpty
                         error={Boolean(errors[field.name])}
@@ -230,14 +264,20 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                         <MenuItem value="" disabled>
                           {field.label}
                         </MenuItem>
-                        {field.options.map((option, idx) => (
+                        {field.options?.map((option, idx) => (
                           <MenuItem key={idx} value={option.value}>
                             {option.label}
                           </MenuItem>
                         ))}
                       </Select>
                       {errors[field.name] && (
-                        <Box sx={{ color: 'error.main', mt: 0.5, fontSize: '0.75rem' }}>
+                        <Box
+                          sx={{
+                            color: 'error.main',
+                            mt: 0.5,
+                            fontSize: '0.75rem',
+                          }}
+                        >
                           {errors[field.name]}
                         </Box>
                       )}
@@ -245,32 +285,44 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // CHECKBOX (lưu mảng các value đã chọn)
                 if (field.type === 'checkbox') {
                   return (
                     <Box key={index} sx={{ marginBottom: 2 }}>
                       <Box sx={{ marginBottom: 1 }}>{field.label}</Box>
                       <FormGroup row={field.horizontal}>
-                        {field.options.map((option, idx) => (
-                          <FormControlLabel
-                            key={idx}
-                            control={
-                              <Checkbox
-                                checked={formData[field.name]?.[option.value] || false}
-                                onChange={e =>
-                                  handleCheckboxChange(
-                                    field.name,
-                                    option.value,
-                                    e.target.checked
-                                  )
-                                }
-                              />
-                            }
-                            label={option.label}
-                          />
-                        ))}
+                        {field.options?.map((option, idx) => {
+                          const isChecked = formData[field.name]?.includes(
+                            option.value
+                          );
+                          return (
+                            <FormControlLabel
+                              key={idx}
+                              control={
+                                <Checkbox
+                                  checked={!!isChecked}
+                                  onChange={(e) =>
+                                    handleCheckboxChange(
+                                      field.name,
+                                      option.value,
+                                      e.target.checked
+                                    )
+                                  }
+                                />
+                              }
+                              label={option.label}
+                            />
+                          );
+                        })}
                       </FormGroup>
                       {errors[field.name] && (
-                        <Box sx={{ color: 'error.main', mt: 0.5, fontSize: '0.75rem' }}>
+                        <Box
+                          sx={{
+                            color: 'error.main',
+                            mt: 0.5,
+                            fontSize: '0.75rem',
+                          }}
+                        >
                           {errors[field.name]}
                         </Box>
                       )}
@@ -278,6 +330,7 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // RADIO
                 if (field.type === 'radio') {
                   return (
                     <Box key={index} sx={{ marginBottom: 2 }}>
@@ -285,9 +338,9 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                       <RadioGroup
                         row={field.horizontal}
                         value={formData[field.name] || ''}
-                        onChange={e => handleInputChange(field.name, e.target.value)}
+                        onChange={(e) => handleInputChange(field.name, e.target.value)}
                       >
-                        {field.options.map((option, idx) => (
+                        {field.options?.map((option, idx) => (
                           <FormControlLabel
                             key={idx}
                             value={option.value}
@@ -297,7 +350,13 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                         ))}
                       </RadioGroup>
                       {errors[field.name] && (
-                        <Box sx={{ color: 'error.main', mt: 0.5, fontSize: '0.75rem' }}>
+                        <Box
+                          sx={{
+                            color: 'error.main',
+                            mt: 0.5,
+                            fontSize: '0.75rem',
+                          }}
+                        >
                           {errors[field.name]}
                         </Box>
                       )}
@@ -305,6 +364,7 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // DATE
                 if (field.type === 'date') {
                   return (
                     <TextField
@@ -314,7 +374,7 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                       label={field.label}
                       name={field.name}
                       value={formData[field.name] || ''}
-                      onChange={e => handleInputChange(field.name, e.target.value)}
+                      onChange={(e) => handleInputChange(field.name, e.target.value)}
                       fullWidth
                       margin="normal"
                       InputLabelProps={{
@@ -327,11 +387,52 @@ export default function Popup_Form({ button, title, fields, onSave, isLoading = 
                   );
                 }
 
+                // MULTI-SELECT (Autocomplete) => Lưu mảng các value
+                if (field.type === 'multi-select') {
+                  const getOptionFromValue = (val) =>
+                    field.options?.find((opt) => opt.value === val) || {
+                      label: '',
+                      value: '',
+                    };
+
+                  // Tạo mảng objects hiển thị
+                  const selectedObjects = (formData[field.name] || []).map(
+                    (val) => getOptionFromValue(val)
+                  );
+
+                  return (
+                    <Box key={index} sx={{ my: 1 }}>
+                      <Autocomplete
+                        multiple
+                        disablePortal // Fix lỗi aria-hidden
+                        options={field.options || []}
+                        getOptionLabel={(option) => option.label || ''}
+                        value={selectedObjects}
+                        onChange={(event, newValue) => {
+                          // newValue là mảng object => ta chỉ lưu mảng value
+                          const valuesOnly = newValue.map((item) => item.value);
+                          handleInputChange(field.name, valuesOnly);
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label={field.label}
+                            error={Boolean(errors[field.name])}
+                            helperText={errors[field.name] || ''}
+                            required={field.required}
+                          />
+                        )}
+                      />
+                    </Box>
+                  );
+                }
+
                 return null;
               })
             )}
           </Box>
 
+          {/* Footer */}
           <Box
             sx={{
               display: 'flex',

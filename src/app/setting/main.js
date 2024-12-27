@@ -27,21 +27,9 @@ export default function Main({ fount, dbprompt }) {
           <p className='text_2'>CÀI ĐẶT</p>
         </div>
         <BottomNavigation sx={{ width: '100%', justifyContent: 'start', borderTop: 'thin solid var(--main)' }} value={value} onChange={handleChange}>
-          <BottomNavigationAction
-            label="Thông tin"
-            value="1"
-            icon={<HomeIcon />}
-          />
-          <BottomNavigationAction
-            label="Thành viên"
-            value="2"
-            icon={<PeopleAltRoundedIcon />}
-          />
-          <BottomNavigationAction
-            label="Nền tảng"
-            value="3"
-            icon={<FacebookRoundedIcon />}
-          />
+          <BottomNavigationAction label="Thông tin" value="1" icon={<HomeIcon />} />
+          <BottomNavigationAction label="Thành viên" value="2" icon={<PeopleAltRoundedIcon />} />
+          <BottomNavigationAction label="Nền tảng" value="3" icon={<FacebookRoundedIcon />} />
         </BottomNavigation>
       </Card>
       <div style={{ flex: 1 }} >
