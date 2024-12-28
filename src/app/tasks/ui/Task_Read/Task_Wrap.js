@@ -30,27 +30,8 @@ export default function Wrap_table({
   token,
   user,
   users,
-  dataFound
+  dataFound,
 }) {
-  // 1) Tính số lượng task theo taskCategory
-  // ---------------------------------------------------------------------------
-  const jobCountMap = {};
-  dataTasks.forEach((task) => {
-    if (task.taskCategory) {
-      if (!jobCountMap[task.taskCategory]) jobCountMap[task.taskCategory] = 0;
-      jobCountMap[task.taskCategory]++;
-    }
-  });
-
-  // Tạo mảng loại công việc, mỗi loại kèm số lượng công việc
-  const TaskTypeOptions = dataTaskType.map((type) => {
-    return {
-      // Nên trả về ._id để so sánh với task.taskCategory
-      ...type,
-      count: jobCountMap[type._id] || 0,
-    };
-  });
-
   // 2) Tính số lượng task theo project
   // ---------------------------------------------------------------------------
   const taskCountMap = {};
@@ -60,7 +41,6 @@ export default function Wrap_table({
       taskCountMap[t.project]++;
     });
   }
-
   // Tạo mảng project + số lượng task
   const result = dataProject.map((proj) => ({
     name: proj.name,
@@ -73,8 +53,7 @@ export default function Wrap_table({
   // ---------------------------------------------------------------------------
   const [selectedAreas, setSelectedAreas] = useState([]); // Lọc dự án
   const [Status, setStatus] = useState(null); // Lọc trạng thái
-  // Sửa lại: lưu Type bằng _id thay vì id
-  const [Type, setType] = useState(null); // Lọc loại công việc
+  const [Type, setType] = useState(null); // Lọc loại công việc (sẽ so sánh bằng _id)
   const [searchQuery, setSearchQuery] = useState(""); // Ô tìm kiếm
   const [startDate, setStartDate] = useState(null); // Ngày bắt đầu
   const [endDate, setEndDate] = useState(null); // Ngày kết thúc
@@ -96,16 +75,13 @@ export default function Wrap_table({
         } else if (Status === "Đã kiểm duyệt") {
           if (!task.checkerDone) return false;
         } else if (Status === "Chưa hoàn thành") {
-          // Chưa hoàn thành => doerDone false && checkerDone false
           if (task.checkerDone || task.doerDone) return false;
         } else if (Status === "Đã hoàn thành") {
-          // Đã hoàn thành => doerDone true
           if (!task.doerDone) return false;
         }
       }
 
-      // Lọc theo loại công việc (nếu đang chọn một loại)
-      // So sánh task.taskCategory với Type (đang là _id)
+      // Lọc theo loại công việc
       if (Type && task.taskCategory !== Type) return false;
 
       // Lọc theo từ khoá search
@@ -113,8 +89,7 @@ export default function Wrap_table({
         const query = searchQuery.toLowerCase();
         const taskNameMatch = task.name?.toLowerCase().includes(query);
         const projectName =
-          dataProject.find((p) => p._id === task.project)?.name?.toLowerCase() ||
-          "";
+          dataProject.find((p) => p._id === task.project)?.name?.toLowerCase() || "";
         const projectNameMatch = projectName.includes(query);
         if (!taskNameMatch && !projectNameMatch) return false;
       }
@@ -122,17 +97,14 @@ export default function Wrap_table({
       // Lọc theo ngày
       const taskStart = task.startDate ? new Date(task.startDate) : null;
       const taskEnd = task.endDate ? new Date(task.endDate) : null;
-
       if (startDate) {
         const filterStart = new Date(startDate);
         if (!taskStart || taskStart < filterStart) return false;
       }
-
       if (endDate) {
         const filterEnd = new Date(endDate);
         if (!taskEnd || taskEnd > filterEnd) return false;
       }
-
       return true;
     });
   }, [
@@ -145,6 +117,24 @@ export default function Wrap_table({
     endDate,
     dataProject,
   ]);
+
+  // **Mới**: Tính số lượng tasks theo loại từ *dữ liệu đã lọc*
+  const TaskTypeOptions = useMemo(() => {
+    // Tạo map đếm số lượng
+    const jobCountMap = {};
+    filteredData.forEach((task) => {
+      const catId = task.taskCategory;
+      if (catId) {
+        if (!jobCountMap[catId]) jobCountMap[catId] = 0;
+        jobCountMap[catId]++;
+      }
+    });
+    // Trả về mảng
+    return dataTaskType.map((type) => ({
+      ...type,
+      count: jobCountMap[type._id] || 0,
+    }));
+  }, [filteredData, dataTaskType]);
 
   // Nút làm mới
   const handleClearFilters = () => {
@@ -233,14 +223,11 @@ export default function Wrap_table({
             value={selectedAreas}
             onChange={(event, value) => setSelectedAreas(value)}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option) =>
-              `${option.name} (${option.tasks} công việc)`
-            }
+            getOptionLabel={(option) => `${option.name} (${option.tasks} công việc)`}
             renderTags={(tagValue, getTagProps) => {
               if (tagValue.length === 0) {
                 return null;
               }
-
               const visibleTag = tagValue[0]; // Hiển thị tag đầu tiên
               const remainingCount = tagValue.length - 1; // Số lượng tag còn lại
 
@@ -249,9 +236,9 @@ export default function Wrap_table({
                   sx={{
                     display: "flex",
                     alignItems: "center",
-                    flexWrap: "nowrap", // Ngăn xuống dòng
-                    overflow: "hidden", // Ẩn phần thừa
-                    textOverflow: "ellipsis", // Thêm dấu "..." nếu quá dài
+                    flexWrap: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -280,8 +267,8 @@ export default function Wrap_table({
                 label="Chọn dự án"
                 sx={{
                   "& .MuiInputBase-root": {
-                    height: "40px", // Cố định chiều cao input
-                    overflow: "hidden", // Ẩn phần nội dung tràn
+                    height: "40px",
+                    overflow: "hidden",
                   },
                 }}
               />
@@ -335,7 +322,7 @@ export default function Wrap_table({
           <Task_Create
             users={users}
             projects={dataProject}
-            dataType={TaskTypeOptions} // truyền mảng loại kèm count
+            dataType={TaskTypeOptions}
             dataProject={result}
             token={token}
             user={user.id}
@@ -343,22 +330,19 @@ export default function Wrap_table({
           />
         </div>
 
-        {/* Khu vực các nút JobTypeCard để lọc theo loại công việc */}
+        {/* Khu vực các nút JobTypeCard */}
         <Box sx={{ display: "flex", justifyContent: "start", p: 0.5, gap: 0.5 }}>
           <JobTypeCard
             name="Tất cả"
-            count={dataTasks.length} // Tổng số công việc
-            onClick={() => {
-              setType(null); // Xóa bộ lọc loại công việc
-            }}
-            isActive={Type === null} // Active khi Type === null
+            count={filteredData.length} // Tổng số đã lọc
+            onClick={() => setType(null)}
+            isActive={Type === null}
           />
           {TaskTypeOptions.map((job) => (
             <JobTypeCard
               key={job._id}
               name={job.name}
               count={job.count}
-              // Khi click, ta setType = job._id
               onClick={() => {
                 setType((prev) => (prev === job._id ? null : job._id));
               }}
@@ -401,7 +385,15 @@ export default function Wrap_table({
         <Box sx={{ color: "white", fontSize: "12px", fontWeight: "500", flex: ".6" }}>
           DUYỆT
         </Box>
-        <Box sx={{ color: "white", fontSize: "12px", fontWeight: "500", flex: ".6", textAlign: "center", }}>
+        <Box
+          sx={{
+            color: "white",
+            fontSize: "12px",
+            fontWeight: "500",
+            flex: ".6",
+            textAlign: "center",
+          }}
+        >
           NỀN TẢNG
         </Box>
         <Box
@@ -431,9 +423,9 @@ export default function Wrap_table({
       {/* Danh sách task */}
       <Task_Read_List
         users={users}
-        student={filteredData} // data đã lọc
+        student={filteredData}
         project={dataProject}
-        type={dataTaskType} // hoặc TaskTypeOptions tuỳ bạn
+        type={dataTaskType}
         dataType={TaskTypeOptions}
         dataProject={result}
         token={token}
@@ -462,14 +454,18 @@ const JobTypeCard = ({ name, count, onClick, isActive }) => {
         fontWeight: "bold",
         margin: "3px",
         cursor: "pointer",
-        // Nếu đang active thì tô màu khác
         backgroundColor: isActive ? "var(--main)" : "transparent",
         "&:hover": {
           backgroundColor: isActive ? "var(--main)" : "#e2e9ff",
         },
       }}
     >
-      <p className="text_4_m" style={{ color: isActive ? "white " : "var(--main)", }}>
+      <p
+        className="text_4_m"
+        style={{
+          color: isActive ? "white " : "var(--main)",
+        }}
+      >
         {name}: {count}
       </p>
     </Box>
