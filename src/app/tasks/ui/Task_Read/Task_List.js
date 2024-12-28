@@ -927,7 +927,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
         <Box sx={{ mx: 2, my: .3, border: 'thin solid var(--background_1)', display: 'flex', flexDirection: 'column', gap: 0.2 }}>
           {data.subTask && data.subTask.length > 0 ? (
             data.subTask.map((t, idx) => {
-              let icon = [...new Set(t.foundation.map((item) => item.type))];
+              let icon = [...new Set(t.foundation?.map(item => item.type) || [])];
               let doerss = getFtoF(t.doer, userss, '_id');
               let taskcete = getFtoF(t.taskCategory, dataType, '_id');
               let form = Update_taskclone({
@@ -1215,7 +1215,7 @@ export default function Task_Read_List({
   const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
 
   return (
-    <Box sx={{ width: '100%'}}>
+    <Box sx={{ width: '100%' }}>
       {currentStudents.map((item, index) => (
         <UI_Student_List
           key={index}
