@@ -39,12 +39,12 @@ export default async function RootLayout({ children }) {
           {data ? (
             <div style={{ height: '100%', width: '100%' }}>
               <SideBar data={data} token={token} />
-              <div style={{ marginLeft: '72px', height: '100%' }}>
+              <div style={{ marginLeft: '75px', height: '100%' }}>
                 <Box
                   sx={{
-                    height: 'calc(100% - 40px)',
+                    height: 'calc(100% - 32px)',
                     width: 'calc(100% - 32px)',
-                    padding: '16px 16px 8px 16px',
+                    padding: '16px 16px 16px 16px',
                     overflow: 'hidden',
                     overflowY: 'auto',
                     '&::-webkit-scrollbar': { width: '0' },

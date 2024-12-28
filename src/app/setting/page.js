@@ -1,11 +1,6 @@
-import { Found_Read_all, Task_Read_Type } from '@/app/data'
-import Main from './main'
-
-export default async function Page({ }) {
-  const fount = await Found_Read_all()
-  const prompt = await Task_Read_Type()
+export default function Page({ }) {
   return (
-    <Main fount={fount} dbprompt={prompt}/>
+    <p>Đây là trang cài đặt chung</p>
   )
 }
 

@@ -24,13 +24,14 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { getFtoF, getUserByProject, formatDateToDDMMYYYY } from '@/app/function';
 import EmailIcon from '@mui/icons-material/Email';
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
-import Button from '@mui/material/Button'; // Thêm button MUI
+import Button from '@mui/material/Button';
 import fetchApi from '@/utils/API_suport/fetchData';
-import { Update_taskclone } from '@/app/forms'
+import { Update_taskclone } from '@/app/forms';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
 import LanguageIcon from '@mui/icons-material/Language';
 import { F_tiktok } from '@/components/svg';
+
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -40,9 +41,8 @@ function abbreviateName(fullName) {
   return `${initials}.${lastName}`;
 }
 
-// GIAO DIỆN CHI TIẾT CÔNG VIỆC
+// GIAO DIỆN CHI TIẾT CÔNG VIỆC CHA
 export function Task_Detail({ data, projectName, taskType, startDate, endDate, checkerName }) {
-
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
@@ -156,14 +156,13 @@ export function Task_Detail({ data, projectName, taskType, startDate, endDate, c
 // GIAO DIỆN CHI TIẾT CÔNG VIỆC SUBTASK
 export function Task_Detailsb({ data, projectName, taskType, linkdrive }) {
   let type = taskType;
+  // Tìm text hiển thị loại công việc
   type.forEach((tt) => {
     if (tt._id.toLowerCase() === data.taskCategory.toLowerCase()) {
       type = tt.name;
     }
   });
 
-  // ... (giữ nguyên logic cũ)
-  // Lược bớt chi tiết để code gọn
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
@@ -268,8 +267,19 @@ export function Task_Detailsb({ data, projectName, taskType, linkdrive }) {
 }
 
 function UI_Student_List({ data, types, dataType, userss, token, user, project, dataFound }) {
+  const uniqueTypes = [];
 
-  const uniqueTypes = [...new Set(data.foundation.map((item) => item.type))];
+  data.subTask.forEach((sub) => {
+    if (Array.isArray(sub.foundation)) {
+      sub.foundation.forEach((f) => {
+        const t = f.type;
+        if (!uniqueTypes.includes(t)) {
+          uniqueTypes.push(t);
+        }
+      });
+    }
+  });
+
 
   const renderIcon = (type, index) => {
     switch (type) {
@@ -282,33 +292,24 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       case 'Tiktok':
         return <F_tiktok c={'#4a4951'} h={17} w={17} key={index} />;
       case 'Zalo':
-        return <F_zalo c={'#4a4951'} h={17} w={17} key={index} />
+        return <F_zalo c={'#4a4951'} h={17} w={17} key={index} />;
       default:
         return null;
     }
   };
-  let tr = 0
-  let al = 0
-  let pe = 0
+
+  let tr = 0, al = 0, pe = 0;
   data.subTask.forEach(t => {
-    if (t.done) {
-      tr++
-    }
-    al++
-  })
-  if (al == 0) {
-    pe = 0 + '%'
-  }
+    if (t.done) tr++;
+    al++;
+  });
+  if (al === 0) pe = '0%';
   else {
-
-    pe = tr / al * 100
-    pe = parseFloat(Number(pe).toFixed(2))
-    pe = pe + '%'
+    pe = tr / al * 100;
+    pe = parseFloat(Number(pe).toFixed(2));
+    pe = pe + '%';
   }
 
-  // pe = parseFloat(Number(pe).toFixed(2))
-
-  // Lấy doer, userInProject, v.v...
   let doerfull;
   for (let i in userss) {
     if (userss[i]._id === data.doer) {
@@ -346,7 +347,6 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       type = tt.name;
     }
   });
-
   if (typeof type === 'object') type = 'Không xác định';
   if (typeof projects === 'object') projects = 'Không xác định';
   if (typeof users === 'object') users = 'Không xác định';
@@ -355,7 +355,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
   const [subTask, setSubTask] = useState(false);
   const openSubTask = () => setSubTask((prev) => !prev);
 
-  // Menu chính
+  // Menu chính (công việc Cha)
   const [anchorEl, setAnchorEl] = useState(null);
   const openMainMenu = Boolean(anchorEl);
   const handleClickMainMenu = (event) => {
@@ -365,42 +365,24 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     setAnchorEl(null);
   };
 
-  // Menu subtask
+  const [selectedSubTask, setSelectedSubTask] = useState(null);
   const [anchorElSub, setAnchorElSub] = useState(null);
   const openSubMenu = Boolean(anchorElSub);
-  const handleOpenSubMenu = (event) => {
-    setAnchorElSub(event.currentTarget);
-  };
-  const handleCloseSubMenu = () => {
-    setAnchorElSub(null);
-  };
 
-  // Dialog xem chi tiết cha
+  const handleOpenSubMenu = (event, t) => { setAnchorElSub(event.currentTarget); setSelectedSubTask(t) };
+  const handleCloseSubMenu = () => { setAnchorElSub(null); setSelectedSubTask(null) }
+
   const [detail, setDetail] = useState(false);
-  const openDetail = () => {
-    setAnchorEl(null)
-    setDetail(true);
-  }
+  const openDetail = () => { setAnchorEl(null); setDetail(true) }
   const detailClose = () => setDetail(false);
 
-  // Dialog xem chi tiết subtask
-  const [detailsb, setDetailsb] = useState(false);
-  const openDetailsb = () => setDetailsb(true);
-  const detailClosesb = () => setDetailsb(false);
+  const [openDetailSubTask, setOpenDetailSubTask] = useState(false);
+  const handleOpenDetailsb = (subtask) => { setSelectedSubTask(subtask); setOpenDetailSubTask(true); setAnchorElSub(null) }
+  const detailClosesb = () => setOpenDetailSubTask(false);
 
-  // Tạo form fields
-  const typess = dataType.map((item) => ({
-    label: item.name,
-    value: item._id,
-  }));
-  const foundup = data.foundation.map((item) => ({
-    label: item.name,
-    value: item._id,
-  }));
-  const maxfoind = dataFound.map((item) => ({
-    label: item.name,
-    value: item._id,
-  }));
+  const typess = dataType.map((item) => ({ label: item.name, value: item._id }));
+  const foundup = data.foundation.map((item) => ({ label: item.name, value: item._id }));
+  const maxfoind = dataFound.map((item) => ({ label: item.name, value: item._id }));
 
   let doers;
   if (!userInProject) {
@@ -417,6 +399,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 
   let typeUpdate = typess.find((e) => e.label === type);
 
+  // Form update công việc Cha
   const fields = [
     {
       type: 'input',
@@ -433,14 +416,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       defaultValue: typeUpdate?.value || '',
       options: typess,
     },
-    {
-      type: 'multi-select',
-      name: 'hobbies',
-      label: 'Nền tảng',
-      required: true,
-      options: maxfoind,
-      defaultValue: foundup,
-    },
+
     {
       type: 'select',
       name: 'doer',
@@ -501,6 +477,14 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       options: doers,
     },
     {
+      type: 'multi-select',
+      name: 'hobbies',
+      label: 'Nền tảng',
+      required: true,
+      options: maxfoind,
+      defaultValue: foundup,
+    },
+    {
       type: 'date',
       name: 'startDate',
       label: 'Thời gian bắt đầu',
@@ -527,18 +511,15 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     },
   ];
 
-
-
   // Loading
   const [isLoading, setIsLoading] = useState(false);
 
-  // =============== THÊM DIALOG GỬI TIN NHẮN ===============
   const [openSendDialog, setOpenSendDialog] = useState(false);
   const [preparedMessage, setPreparedMessage] = useState('');
 
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
-    let d = getFtoF(t.doer, userss, '_id')
+    let d = getFtoF(t.doer, userss, '_id');
 
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects} 📌]
@@ -546,7 +527,8 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 • Thời gian thực hiện: ${t.startDate + ' - ' + t.endDate}
 • Người thực hiện: ${d[0].Name}
 • Mô tả công việc: ${t.detail} 
-• Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}`);
+• Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}`
+    );
     setOpenSendDialog(true);
   };
 
@@ -577,14 +559,9 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     setIsLoading(false);
   };
 
+  // Sửa công việc Cha
   const handleSave = async (datas) => {
-    const filteredData = datas.hobbies.map(id =>
-      dataFound.find(item => item._id === id)
-    );
-    delete datas.hobbies
-    datas.foundation = filteredData
-    datas.id = data._id
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       let task_u_api = await fetchApi('/task_update',
         {
@@ -592,32 +569,34 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
           body: JSON.stringify(datas)
         }
       );
-      window.location.reload()
+      window.location.reload();
     } catch (error) {
       alert(`Đã xảy ra lỗi: ${error.message}`);
       setIsLoading(false);
     }
-    setIsLoading(false)
+    setIsLoading(false);
   };
 
-
-  const update_taskclone_save = async (datax) => {
-    setIsLoading(true)
+  const update_taskclone_save = async (datax, subTaskId) => {
+    setIsLoading(true);
     try {
       await fetchApi('/task_cloneUpdate',
         {
           method: 'POST',
-          body: JSON.stringify({ id: data._id, data: datax })
+          body: JSON.stringify({ id: data._id, subId: subTaskId, data: datax })
         }
       );
-      window.location.reload()
-    } catch (error) { console.log(error) }
-    setIsLoading(false)
-  }
+      window.location.reload();
+    } catch (error) {
+      console.log(error);
+      setIsLoading(false);
+    }
+    setIsLoading(false);
+  };
 
-  // HÀM GỬI THÔNG BÁO CHO CÔNG VIỆC CHÍNH
   const task_deleteclone = async (subId) => {
-    setIsLoading(true)
+
+    setIsLoading(true);
     try {
       await fetchApi('/task_deleteclone',
         {
@@ -625,16 +604,19 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
           body: JSON.stringify({ subId, id: data._id })
         }
       );
-      window.location.reload()
-    } catch (error) { console.log(error) }
-    setIsLoading(false)
-  }
-
+      window.location.reload();
+    } catch (error) {
+      console.log(error);
+      setIsLoading(false);
+    }
+    setIsLoading(false);
+  };
 
   const task_checkdoneclone = async (subId, done) => {
-    setIsLoading(true)
+    setIsLoading(true);
     if (done) {
-      alert('Công việc này đã hoàn thành')
+      alert('Công việc này đã hoàn thành');
+      setIsLoading(false);
     } else {
       try {
         await fetchApi('/task_cloneDone',
@@ -643,15 +625,23 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
             body: JSON.stringify({ subId, id: data._id })
           }
         );
-        window.location.reload()
-      } catch (error) { console.log(error) }
+        window.location.reload();
+      } catch (error) {
+        console.log(error);
+        setIsLoading(false);
+      }
     }
-    setIsLoading(false)
-  }
-
+  };
 
   // TẠO CÔNG VIỆC CON
   const handleSave_t = async (datas) => {
+    const filteredData = datas.hobbies.map(id =>
+      dataFound.find(item => item._id === id)
+    );
+    delete datas.hobbies;
+    datas.foundation = filteredData;
+    datas.id = data._id;
+
     setIsLoading(true);
     try {
       const response = await fetch(`/api/Task_create_clone`, {
@@ -679,6 +669,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     }
   };
 
+  // CHECKER DONE
   const checkerDone = async () => {
     setIsLoading(true);
     try {
@@ -702,7 +693,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     }
   };
 
-  // XÓA CÔNG VIỆC
+  // XÓA CÔNG VIỆC CHA
   const deleteTask = async () => {
     setIsLoading(true);
     try {
@@ -726,7 +717,6 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     }
   };
 
-
   // ================== RETURN JSX ==================
   return (
     <>
@@ -739,11 +729,11 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
           borderTop: '1px solid',
           borderColor: 'var(--background_1)',
           textDecoration: 'none',
-          backgroundColor: pe == 100 + '%' ? '#d2ffd2' : 'unset',
+          backgroundColor: pe === '100%' ? '#d2ffd2' : 'white',
           transition: 'all .2s linear',
           cursor: 'pointer',
           '&:hover': {
-            backgroundColor: pe == 100 + '%' ? '#b2efb2' : 'var(--background)',
+            backgroundColor: pe === '100%' ? '#b2efb2' : 'var(--background)',
           },
         }}
       >
@@ -788,13 +778,13 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
               alignItems: 'center',
               color: 'var(--text)',
               justifyContent: 'center',
-              gap: 1, // Khoảng cách giữa các icon
+              gap: 1,
             }}
           >
             {uniqueTypes.length > 0 ? (
-              uniqueTypes.map((type, index) => renderIcon(type, index)) // Hiển thị icon cho từng type
+              uniqueTypes.map((type, index) => renderIcon(type, index))
             ) : (
-              <p style={{ fontSize: 14 }}>Trống</p>
+              <p style={{ fontSize: 14 }}>-</p>
             )}
           </Box>
         </div>
@@ -812,7 +802,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
           }}
         >
           <Box sx={{ flex: 0.7, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Tooltip title="Được duyệt" onClick={() => { checkerDone }}>
+            <Tooltip title="Được duyệt" onClick={() => checkerDone()}>
               <IconButton size="small" sx={{ p: .8 }}>
                 <LibraryAddCheckRoundedIcon fontSize="small" sx={{ color: data.checkerDone ? 'green' : 'unset' }} />
               </IconButton>
@@ -824,7 +814,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                 </IconButton>
               </Link>
             </Tooltip>
-            <Tooltip title="Gửi thông báo" onClick={(e) => handleOpenSendDialog(data)}>
+            <Tooltip title="Gửi thông báo" onClick={() => handleOpenSendDialog(data)}>
               <IconButton size="small" sx={{ p: .8 }}>
                 <EmailIcon fontSize="small" />
               </IconButton>
@@ -934,15 +924,24 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 
       {/* SUBTASK */}
       {subTask && (
-        <Box sx={{ m: 2, border: 'thin solid var(--background_1)', display: 'flex', flexDirection: 'column', gap: 0.2 }}>
+        <Box sx={{ mx: 2, my: .3, border: 'thin solid var(--background_1)', display: 'flex', flexDirection: 'column', gap: 0.2 }}>
           {data.subTask && data.subTask.length > 0 ? (
             data.subTask.map((t, idx) => {
+              let icon = [...new Set(t.foundation.map((item) => item.type))];
               let doerss = getFtoF(t.doer, userss, '_id');
               let taskcete = getFtoF(t.taskCategory, dataType, '_id');
               let form = Update_taskclone({
-                id: t._id, name: t.name, type: t.taskCategory, optype: typess, doer: t.doer,
-                opdoer: doers, startDate: t.startDate, endDate: t.endDate, detail: t.detail, notes: t.notes
-              })
+                id: t._id,
+                name: t.name,
+                type: t.taskCategory,
+                optype: typess,
+                doer: t.doer,
+                opdoer: doers,
+                startDate: t.startDate,
+                endDate: t.endDate,
+                detail: t.detail,
+                notes: t.notes
+              });
               return (
                 <Box
                   key={idx}
@@ -957,13 +956,13 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                   }}
                 >
                   {/* INFO SUBTASK */}
-                  <div style={{ padding: '12px 0 12px 16px', display: 'flex', flex: 5.7 }}>
+                  <div style={{ padding: '12px 0 12px 16px', display: 'flex', flex: 6.3 }}>
                     <Box sx={{ flex: '1.8', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
                       <p style={{ fontSize: 14 }}>
                         {t.name.length > 50 ? `${t.name.slice(0, 50)}...` : t.name}
                       </p>
                     </Box>
-                    <Box sx={{ flex: '.82', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
+                    <Box sx={{ flex: '.85', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
                       <p style={{ fontSize: 14 }}>
                         {formatDateToDDMMYYYY(t.startDate) + ' - ' + formatDateToDDMMYYYY(t.endDate)}
                       </p>
@@ -980,19 +979,35 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
                       <p style={{ fontSize: 14 }}>{abbreviateName(users)}</p>
                     </Box>
+                    <Box
+                      sx={{
+                        flex: '.5',
+                        display: 'flex',
+                        alignItems: 'center',
+                        color: 'var(--text)',
+                        justifyContent: 'center',
+                        gap: 1,
+                      }}
+                    >
+                      {icon.length > 0 ? (
+                        icon.map((type, index) => renderIcon(type, index))
+                      ) : (
+                        <p style={{ fontSize: 14 }}>-</p>
+                      )}
+                    </Box>
                   </div>
 
                   {/* MENU SUBTASK */}
                   <Box
                     sx={{
-                      flex: '.9',
+                      flex: '.93',
                       display: 'flex',
                       alignItems: 'center',
                       color: 'var(--text)',
                       justifyContent: 'center',
                       fontWeight: 500,
                       gap: 1,
-                      pr: 2,
+                      pr: 1,
                     }}
                   >
                     <Box
@@ -1005,7 +1020,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                       }}
                     >
                       <Tooltip title="Hoàn thành">
-                        <IconButton size="small" onClick={(e) => task_checkdoneclone(t._id, t.done)}>
+                        <IconButton size="small" onClick={() => task_checkdoneclone(t._id, t.done)}>
                           <AssignmentTurnedInRoundedIcon fontSize="small" sx={{ color: t.done ? 'green' : 'unset' }} />
                         </IconButton>
                       </Tooltip>
@@ -1016,9 +1031,8 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                           </IconButton>
                         </Link>
                       </Tooltip>
-                      {/* Gửi thông báo (chưa kèm xác nhận) */}
                       <Tooltip title="Gửi thông báo" sx={{ p: 1 }}>
-                        <IconButton size="small" onClick={(e) => handleOpenSendDialog(t)}>
+                        <IconButton size="small" onClick={() => handleOpenSendDialog(t)}>
                           <EmailIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
@@ -1027,7 +1041,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                     <div style={{ flex: '.2' }}>
                       <Tooltip title="Hành động">
                         <IconButton
-                          onClick={handleOpenSubMenu}
+                          onClick={(e) => handleOpenSubMenu(e, t)}
                           size="small"
                           aria-controls={openSubMenu ? 'sub-task-menu' : undefined}
                           aria-haspopup="true"
@@ -1041,7 +1055,8 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                     <Menu
                       id="sub-task-menu"
                       anchorEl={anchorElSub}
-                      open={openSubMenu}
+                      open={openSubMenu && selectedSubTask?._id === t._id}
+                      // Chỉ mở menu nếu subTask đang chọn trùng với t._id
                       onClose={handleCloseSubMenu}
                       slotProps={{
                         paper: {
@@ -1074,13 +1089,14 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                       transformOrigin={{ horizontal: 'right', vertical: 'top' }}
                       anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
                     >
-                      <MenuItem onClick={openDetailsb}>
+                      <MenuItem onClick={() => handleOpenDetailsb(t)}>
                         <ListItemIcon>
                           <InfoRoundedIcon fontSize="small" />
                         </ListItemIcon>
                         Xem chi tiết
                       </MenuItem>
 
+                      {/* Popup_Form SỬA SUBTASK */}
                       <Popup_Form
                         button={
                           <MenuItem sx={{ width: '100%' }}>
@@ -1091,11 +1107,14 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                           </MenuItem>
                         }
                         title="Sửa thông tin công việc"
+                        // fields = form của subTask TẠI THỜI ĐIỂM MAP
                         fields={form}
-                        onSave={update_taskclone_save}
+                        // Truyền kèm subTaskId khi lưu
+                        onSave={(datax) => update_taskclone_save(datax, t._id)}
                       />
                       <Divider />
-                      <MenuItem onClick={(e) => task_deleteclone(t._id)} sx={{ color: '#b01b1b' }}>
+                      {/* Xóa subTask */}
+                      <MenuItem onClick={() => task_deleteclone(t._id)} sx={{ color: '#b01b1b' }}>
                         <ListItemIcon>
                           <DeleteRoundedIcon sx={{ color: '#b01b1b' }} fontSize="small" />
                         </ListItemIcon>
@@ -1104,11 +1123,10 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                     </Menu>
                   </Box>
                   {/* Dialog chi tiết subtask */}
-                  <Dialog fullWidth maxWidth={'md'} open={detailsb} onClose={detailClosesb}>
-                    <Task_Detailsb projectName={projects} taskType={types} data={t} linkdrive={data.linkDrive} />
-                  </Dialog>
+                  {/* Ta bỏ <Dialog> ở đây để không bị “dính” subTask cuối. 
+                      Thay bằng dialog riêng, open = openDetailSubTask + subTaskId trùng khớp */}
                 </Box>
-              )
+              );
             })
           ) : (
             <p style={{ padding: '13px 16px', fontSize: '14px', background: '#ffe4e4' }}>Không có công việc con ...</p>
@@ -1126,6 +1144,18 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
           checkerName={users}
           data={data}
         />
+      </Dialog>
+
+      {/* Dialog xem chi tiết subtask (mới) */}
+      <Dialog fullWidth maxWidth={'md'} open={openDetailSubTask} onClose={detailClosesb}>
+        {selectedSubTask && (
+          <Task_Detailsb
+            projectName={projects}
+            taskType={types}
+            data={selectedSubTask}
+            linkdrive={data.linkDrive}
+          />
+        )}
       </Dialog>
 
       {/* BACKDROP LOADING */}
@@ -1149,7 +1179,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, alignItems: 'center', p: '8px 16px' }}>
           <Button onClick={handleCloseSendDialog} variant="outlined">  Hủy</Button>
-          <Button onClick={(e) => handleConfirmSend(preparedMessage)} variant="contained" color="primary"> Gửi thông báo </Button>
+          <Button onClick={() => handleConfirmSend(preparedMessage)} variant="contained" color="primary"> Gửi thông báo </Button>
         </Box>
       </Dialog>
     </>
@@ -1185,7 +1215,7 @@ export default function Task_Read_List({
   const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <Box sx={{ width: '100%'}}>
       {currentStudents.map((item, index) => (
         <UI_Student_List
           key={index}
@@ -1221,4 +1251,17 @@ export default function Task_Read_List({
   );
 }
 
-
+// ================== THÊM ICON ZALO CHO TRƯỜNG HỢP HỖ TRỢ ==================
+function F_zalo({ c, h, w }) {
+  return (
+    <svg
+      fill={c}
+      height={h}
+      width={w}
+      viewBox="0 0 32 32"
+      style={{ marginRight: 4 }}
+    >
+      <path d="M27 2H5C3.346 2 2 3.346 2 5v22c0 1.654 1.346 3 3 3h3.351c.355 0 .695-.127.957-.359l2.57-2.24a1 1 0 0 1 .648-.241H27c1.654 0 3-1.346 3-3V5c0-1.654-1.346-3-3-3zM15.198 10h2.126c.309 0 .562.25.562.559 0 .308-.253.558-.562.558h-1.538l.301 1.52h1.237c.309 0 .562.249.562.558 0 .307-.253.556-.562.556h-1.011l.281 1.48h1.28c.309 0 .561.25.561.56 0 .307-.252.558-.561.558h-.736l.095.539c.057.309-.146.607-.454.665-.035.006-.069.007-.103.007-.268 0-.507-.191-.56-.462l-.158-.748h-1.323c-.262 0-.486-.186-.543-.442l-.002-.012-1-5c-.035-.178.01-.36.122-.502.111-.141.278-.224.458-.224zm-5.064.039c.176.046.324.163.413.326l2.609 4.835c.152.281.05.633-.233.785a.564.564 0 0 1-.264.064.56.56 0 0 1-.491-.29l-.377-.699H9.03l-.372.699c-.103.192-.304.297-.512.297a.564.564 0 0 1-.265-.064c-.282-.152-.385-.504-.232-.785l2.597-4.84c.11-.2.336-.314.567-.273zm10.762 0h.002c.31 0 .562.252.562.562v3.895c0 .31-.252.562-.562.562-.309 0-.561-.252-.561-.562v-3.895c0-.31.252-.562.56-.562zm-9.211 2.047-1.007 1.876h2.014l-1.007-1.876z"></path>
+    </svg>
+  );
+}

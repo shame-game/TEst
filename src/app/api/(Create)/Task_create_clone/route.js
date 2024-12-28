@@ -36,6 +36,9 @@ export async function POST(request) {
       { $push: { subTask: subTask } },
       { new: true }
     );
+
+    
+
     return NextResponse.json(
       { air: 2, mes: 'Cập nhật dữ liệu thành công', data: updatedTask },
       { status: 200 }
