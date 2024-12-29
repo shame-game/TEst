@@ -1,5 +1,9 @@
-export default function Group(){
+import { Task_Read_Type } from "@/app/data";
+import Main from "./ui/main";
+
+export default async function Foundation() {
+  const data = await Task_Read_Type()
   return (
-    <p>Đây là trang nền nhóm 1</p>
-  )
+    <Main dbprompt={data} />
+  );
 }

@@ -4,20 +4,17 @@ import Box from '@mui/material/Box';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
-import HomeIcon from '@mui/icons-material/Home';
 import React from "react";
 import Card from '@mui/material/Card';
 import SettingsIcon from '@mui/icons-material/Settings';
 import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
 import { useRouter, usePathname } from 'next/navigation';
 import ExploreIcon from '@mui/icons-material/Explore';
-import '@/style/index.css';
 
 export default function Page({ children }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Map đường dẫn tới giá trị của BottomNavigation
   const navValue = React.useMemo(() => {
     if (pathname.includes('/setting/prompt')) return '1';
     if (pathname.includes('/setting/group')) return '2';
@@ -50,7 +47,6 @@ export default function Page({ children }) {
           <p className="text_2">CÀI ĐẶT</p>
         </div>
 
-        {/* Bottom Navigation */}
         <BottomNavigation
           sx={{
             width: '100%',
@@ -66,7 +62,6 @@ export default function Page({ children }) {
         </BottomNavigation>
       </Card>
 
-      {/* Nội dung của trang */}
       <div style={{ flex: 1, overflow: 'hidden' }}>
         {children}
       </div>
