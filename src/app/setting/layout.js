@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Card from '@mui/material/Card';
 import SettingsIcon from '@mui/icons-material/Settings';
 import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
@@ -15,20 +15,26 @@ export default function Page({ children }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const navValue = React.useMemo(() => {
-    if (pathname.includes('/setting/prompt')) return '1';
-    if (pathname.includes('/setting/group')) return '2';
-    if (pathname.includes('/setting/foundation')) return '3';
-    return '';
+  // Quản lý trạng thái navValue
+  const [navValue, setNavValue] = useState('');
+
+  // Đồng bộ navValue với pathname
+  useEffect(() => {
+    if (pathname.includes('/setting/foundation')) setNavValue('3');
+    else if (pathname.includes('/setting/prompt')) setNavValue('2');
+    else if (pathname.includes('/setting')) setNavValue('1');
+    else setNavValue('');
   }, [pathname]);
 
+  // Xử lý thay đổi tab
   const handleNavigationChange = (event, newValue) => {
+    setNavValue(newValue); // Cập nhật giá trị navValue
     switch (newValue) {
       case '1':
-        router.push('/setting/prompt');
+        router.push('/setting');
         break;
       case '2':
-        router.push('/setting/group');
+        router.push('/setting/prompt');
         break;
       case '3':
         router.push('/setting/foundation');
@@ -53,11 +59,11 @@ export default function Page({ children }) {
             justifyContent: 'start',
             borderTop: 'thin solid var(--main)',
           }}
-          value={navValue}
+          value={navValue} // Liên kết trạng thái navValue với BottomNavigation
           onChange={handleNavigationChange}
         >
-          <BottomNavigationAction label="Prompt" value="1" icon={<ExploreIcon />} />
-          <BottomNavigationAction label="Nhóm Zalo" value="2" icon={<PeopleAltRoundedIcon />} />
+          <BottomNavigationAction label="Nhóm Zalo" value="1" icon={<PeopleAltRoundedIcon />} />
+          <BottomNavigationAction label="Prompt" value="2" icon={<ExploreIcon />} />
           <BottomNavigationAction label="Nền tảng" value="3" icon={<FacebookRoundedIcon />} />
         </BottomNavigation>
       </Card>
