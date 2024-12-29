@@ -28,8 +28,8 @@ const postProject = new Schema({
   doerDone: {
     type: Boolean
   },
-  notes: {
-    type: Boolean
+  department: {
+    type: [Schema.Types.ObjectId]
   },
   linkDrive: {
     type: String

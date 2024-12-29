@@ -13,8 +13,7 @@ export async function POST(request) {
     let message = 'Lấy dữ liệu thành công'
     let status = 200
     await connectDB();
-    if (user.role == 'Quản lý') data = await PostTask.find({})
-    else data = await PostTask.find({ doer: user.id })
+    data = await PostTask.find({ doer: user.id })
     return NextResponse.json(
       { air: status === 200 ? 2 : 1, mes: message, data },
       { status }

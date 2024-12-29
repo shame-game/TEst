@@ -107,7 +107,7 @@ export default function SideBar({ data }) {
       ></div>
       <div style={{ display: "flex", flexDirection: "column", margin: "2px 0" }}>
         {Object.entries(path).map(([key, value]) => (
-          <Link href={key} passHref key={key}>
+          <Link href={key} passHref key={key} prefetch> 
             <Nav text={value} expanded={expanded} action={[pathname, key]} />
           </Link>
         ))}

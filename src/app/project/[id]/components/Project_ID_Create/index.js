@@ -42,6 +42,7 @@ export default function Project_AddMember({ users, members, project }) {
     data.project = project
     try {
       await fetchApi('/Project_AddMenbers', { method: 'POST', body: JSON.stringify(data) });
+      router.refresh()
     } catch (error) { console.log(error) }
     setIsLoading(false)
   };

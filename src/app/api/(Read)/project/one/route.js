@@ -6,10 +6,7 @@ import { NextResponse } from 'next/server'
 export async function POST(request) {
   try {
     const { user, body } = await authenticate(request)
-
-    console.log(user);
     const { project } = body
-    console.log(project);
     let data;
     let message = 'Lấy dữ liệu thành công'
     let status = 200

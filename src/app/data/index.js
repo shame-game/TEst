@@ -85,3 +85,23 @@ export async function Project_Read_One(id) {
   }
   return data
 }
+
+export async function Project_Read_Task(id) {
+  let data
+  try {
+    data = await fetchApi('/project/tasks', { method: 'POST', body: { source: 1, id: id } });
+  } catch (error) {
+    data = null
+  }
+  return data
+}
+
+export async function Project_Status(){
+  return [
+    'In Progress',
+    'In Review',
+    'Done',
+    'Rejected',
+    'In Release'
+  ]
+}
