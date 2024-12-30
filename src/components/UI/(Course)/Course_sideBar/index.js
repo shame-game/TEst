@@ -10,8 +10,8 @@ import None from './sever/none';
 import TextField from '@mui/material/TextField';
 import Project_Create from '@/app/project/ui/Project_Create';
 
-export default function CourseSideBar({ data = [], department, user, token }) {
-
+export default function CourseSideBar({ datax = [], department, user, token }) {
+  const [data, setdata] = useState(datax);
   const [tabValue, setTabValue] = useState(0);
   const courseCounts = data ? data.reduce(
     (counts, e) => {

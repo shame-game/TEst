@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import { renderIcon } from '@/app/function/client'
-import { getFtoF } from '@/app/function';
 
-export default function WorkDistributionChartDiv({ tasks, members, leader, type, subtask }) {
+export default function WorkDistributionChartDiv({ subtask }) {
   const [open, setOpen] = useState(false);
   const [selectedUserTasks, setSelectedUserTasks] = useState([]);
   const [selectedUserName, setSelectedUserName] = useState('');
@@ -18,34 +16,53 @@ export default function WorkDistributionChartDiv({ tasks, members, leader, type,
     setSelectedUserName(userName || 'Unknown');
     setOpen(true);
   };
+
   const handleClose = () => setOpen(false);
 
-  const allUsers = useMemo(() => {
-    const formatRole = (list, role) => list.map((item) => ({ ...item, DisplayRole: role }));
-    return [...formatRole(leader, 'Quản lý'), ...formatRole(members, 'Thành viên')];
-  }, [members, leader]);
+  const calculateWorkStats = (subtask) => {
+    if (!subtask || subtask.length === 0) {
+      return { labels: [], completedData: [], pendingData: [], inProgressData: [], taskDetails: {}, totals: [] };
+    }
 
-  const calculateWorkStats = (tasks, allUsers) => {
-    if (!tasks?.length) return { labels: [], completedData: [], pendingData: [], inProgressData: [], taskDetails: {} };
-
-    const workStats = tasks.reduce(
+    const workStats = subtask.reduce(
       (stats, task) => {
-        task.subTask?.forEach((subTask) => {
-          if (subTask.doer) {
-            const status = subTask.done ? 'completed' : subTask.doerDone ? 'pending' : 'inProgress';
-            stats.taskDetails[subTask.doer] = stats.taskDetails[subTask.doer] || [];
-            stats.taskDetails[subTask.doer].push({
-              name: subTask.name,
-              time: `${subTask.startDate || ''} - ${subTask.endDate || ''}`,
-              type: getFtoF(subTask.taskCategory, type, '_id')[0].name,
-              progress: status,
-              foundation: [...new Set(subTask.foundation?.map(item => item.type) || [])],
-              status: subTask.done ? 'Hoàn thành' : 'Chưa hoàn thành',
-            });
-            stats[subTask.doer] = stats[subTask.doer] || { completed: 0, pending: 0, inProgress: 0 };
-            stats[subTask.doer][status]++;
+        const doer = task.doer;
+        if (doer) {
+          const userId = doer.id;
+          const userName = doer.name;
+          const isCompleted = task.checkdone === true;
+          const isPending = task.checkdone === false && task.done === true;
+          const isInProgress = task.checkdone === false && task.done === false;
+
+          if (!stats.taskDetails[userId]) {
+            stats.taskDetails[userId] = {
+              name: userName,
+              tasks: [],
+            };
           }
-        });
+
+          stats.taskDetails[userId].tasks.push({
+            name: task.name,
+            time: `${task.startDate} - ${task.endDate}`,
+            type: task.taskCategory.name,
+            foundation: task.foundation?.map((f) => f.type) || [],
+            status: isCompleted
+              ? 'Hoàn thành'
+              : isPending
+              ? 'Chờ duyệt'
+              : 'Đang thực hiện',
+          });
+
+          if (!stats[userId]) {
+            stats[userId] = { completed: 0, pending: 0, inProgress: 0, total: 0 };
+          }
+
+          // Increment trạng thái công việc
+          if (isCompleted) stats[userId].completed++;
+          if (isPending) stats[userId].pending++;
+          if (isInProgress) stats[userId].inProgress++;
+          stats[userId].total++;
+        }
         return stats;
       },
       { taskDetails: {} }
@@ -55,24 +72,23 @@ export default function WorkDistributionChartDiv({ tasks, members, leader, type,
     const completedData = [];
     const pendingData = [];
     const inProgressData = [];
+    const totals = [];
 
-    allUsers.forEach((user) => {
-      const userId = user._id;
-      const stats = workStats[userId] || { completed: 0, pending: 0, inProgress: 0 };
-      const hasTasks = stats.completed || stats.pending || stats.inProgress;
+    Object.keys(workStats.taskDetails).forEach((userId) => {
+      const userStats = workStats[userId] || { completed: 0, pending: 0, inProgress: 0, total: 0 };
+      const userName = workStats.taskDetails[userId].name;
 
-      if (hasTasks) {
-        labels.push(user.Name);
-        completedData.push(stats.completed);
-        pendingData.push(stats.pending);
-        inProgressData.push(stats.inProgress);
-      }
+      labels.push(userName);
+      completedData.push(userStats.completed || 0);
+      pendingData.push(userStats.pending || 0);
+      inProgressData.push(userStats.inProgress || 0);
+      totals.push(userStats.total || 0);
     });
 
-    return { labels, completedData, pendingData, inProgressData, taskDetails: workStats.taskDetails };
+    return { labels, completedData, pendingData, inProgressData, totals, taskDetails: workStats.taskDetails };
   };
 
-  const { labels, completedData, pendingData, inProgressData, taskDetails } = calculateWorkStats(tasks, allUsers);
+  const { labels, completedData, pendingData, inProgressData, totals, taskDetails } = calculateWorkStats(subtask);
 
   if (!labels.length) {
     return (
@@ -82,16 +98,20 @@ export default function WorkDistributionChartDiv({ tasks, members, leader, type,
     );
   }
 
+  const maxTasks = Math.max(...totals);
+
   return (
     <div style={{ border: '1px solid #ddd', borderRadius: 8, background: '#fff', padding: 24 }}>
       <p className='text_2' style={{ paddingBottom: 32 }}>Chi Tiết Công Việc Thành Viên</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {labels.map((label, i) => {
-          const completed = completedData[i];
-          const pending = pendingData[i];
-          const inProgress = inProgressData[i];
-          const total = completed + pending + inProgress;
-          const userId = allUsers.find((user) => user.Name === label)?._id;
+        {labels.map((label, index) => {
+          const completed = completedData[index];
+          const pending = pendingData[index];
+          const inProgress = inProgressData[index];
+          const total = totals[index];
+          const userId = Object.keys(taskDetails).find(
+            (id) => taskDetails[id].name === label
+          );
 
           return (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -100,19 +120,56 @@ export default function WorkDistributionChartDiv({ tasks, members, leader, type,
                   {label}
                 </div>
                 <div
-                  style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', gap: 4 }}
-                  onClick={() => handleClickOpen(taskDetails[userId], label)}
+                  style={{
+                    flex: 1,
+                    position: 'relative',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                    height: '50px',
+                  }}
+                  onClick={() => handleClickOpen(taskDetails[userId].tasks, label)}
                 >
-                  <p style={{ margin: 0 }} className='text_4_m'>Tổng: {total} công việc</p>
-                  <div style={{ display: 'flex', height: 24, borderRadius: 4, overflow: 'hidden', cursor: 'pointer' }}>
+                  <p className='text_4' style={{ margin: 0,  fontWeight: 'bold' }}>
+                    Tổng: {total} công việc
+                  </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      height: '24px',
+                      width: `${(total / maxTasks) * 100}%`,
+                      background: '#f1f1f1',
+                      borderRadius: 4,
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                    }}
+                  >
                     {completed > 0 && (
-                      <div style={{ width: `${(completed / total) * 100}%`, backgroundColor: '#4caf50' }} />
+                      <div
+                        style={{
+                          width: `${(completed / total) * 100}%`,
+                          backgroundColor: '#4caf50', // Xanh lá cây
+                          height: '24px',
+                        }}
+                      />
                     )}
                     {pending > 0 && (
-                      <div style={{ width: `${(pending / total) * 100}%`, backgroundColor: '#FF9800' }} />
+                      <div
+                        style={{
+                          width: `${(pending / total) * 100}%`,
+                          backgroundColor: '#FFD700', // Màu vàng
+                          height: '24px',
+                        }}
+                      />
                     )}
                     {inProgress > 0 && (
-                      <div style={{ width: `${(inProgress / total) * 100}%`, backgroundColor: '#9E9E9E' }} />
+                      <div
+                        style={{
+                          width: `${(inProgress / total) * 100}%`,
+                          backgroundColor: '#9E9E9E', // Màu xám
+                          height: '24px',
+                        }}
+                      />
                     )}
                   </div>
                 </div>
@@ -145,31 +202,29 @@ export default function WorkDistributionChartDiv({ tasks, members, leader, type,
           </div>
           <div style={{ flex: 1 }}>
             {selectedUserTasks.length > 0 ? (
-              selectedUserTasks.map((task, index) => {
-                return (
-                  <div
-                    key={index}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      padding: '0.5rem 1rem',
-                      backgroundColor: index % 2 === 0 ? '#f5f5f5' : '#fff',
-                      height: '32px',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div className='text_4_m' style={{ flex: '1.6' }}>{task.name.length > 45 ? `${task.name.slice(0, 45)}...` : task.name}</div>
-                    <div className='text_4_m' style={{ flex: '1' }}>{task.time}</div>
-                    <div className='text_4_m' style={{ flex: '0.6' }}>{task.type}</div>
-                    <div className='text_4_m' style={{ flex: '.5' }}>
-                      {task.foundation.length > 0 ? (
-                        task.foundation.map((type, index) => renderIcon(type, index))
-                      ) : (<p style={{ fontSize: 14 }}>-</p>)}
-                    </div>
-                    <div className='text_4_m' style={{ flex: '.5' }}>{task.status}</div>
+              selectedUserTasks.map((task, index) => (
+                <div
+                  key={index}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '0.5rem 1rem',
+                    backgroundColor: index % 2 === 0 ? '#f5f5f5' : '#fff',
+                    height: '32px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div className='text_4_m' style={{ flex: '1.6' }}>{task.name}</div>
+                  <div className='text_4_m' style={{ flex: '1' }}>{task.time}</div>
+                  <div className='text_4_m' style={{ flex: '0.6' }}>{task.type}</div>
+                  <div className='text_4_m' style={{ flex: '.5' }}>
+                    {task.foundation.map((type, index) => (
+                      <span key={index}>{type}</span>
+                    ))}
                   </div>
-                )
-              })
+                  <div className='text_4_m' style={{ flex: '.5' }}>{task.status}</div>
+                </div>
+              ))
             ) : (
               <p style={{ textAlign: 'center', color: '#888' }}>Không có công việc nào.</p>
             )}

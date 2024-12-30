@@ -13,7 +13,7 @@ export default async function Page({ params }) {
   let type = await Task_Read_Type()
   return (
     <div style={{ width: '100%' }}>
-      <Progress tasks={tasks} />
+      <Progress subtask={subtask} />
       <WorkDistributionChart tasks={tasks} leader={leader} members={members} type={type} subtask={subtask} />
     </div>
   )

@@ -1,3 +1,5 @@
+
+
 export function Update_taskclone({ id, name, type, optype, doer, opdoer, startDate, endDate, detail, notes }) {
   return [
     {
@@ -58,3 +60,4 @@ export function Update_taskclone({ id, name, type, optype, doer, opdoer, startDa
     },
   ];
 }
+

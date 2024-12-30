@@ -12,7 +12,7 @@ export default async function CoursePage() {
   let statusProject = Project_Read_Status()
 
   return (
-    <Course_sideBar data={data} department={department} statusProject={statusProject} user={user} token={token} />
+    <Course_sideBar datax={data} department={department} statusProject={statusProject} user={user} token={token} />
   );
 }
  

@@ -15,16 +15,18 @@ function getStatusColor(status) {
   }
 }
 
-export default function ProgressCard({ tasks }) {
-  // Tính toán các giá trị
-  const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((task) => task.checkerDone).length;
-  const pendingApprovalTasks = tasks.filter(
-    (task) => task.doerDone && !task.checkerDone
-  ).length;
-  const inProgressTasks = tasks.filter(
-    (task) => !task.doerDone && !task.checkerDone
-  ).length;
+export default function ProgressCard({ subtask }) {
+  // Tính toán các giá trị từ `subtask`
+  const totalTasks = subtask.length;
+
+  // Phân loại công việc theo trạng thái
+  const completedTasks = subtask.filter((task) => task.doerDone).length; // Hoàn thành
+  const pendingApprovalTasks = subtask.filter(
+    (task) => !task.doerDone && task.done
+  ).length; // Chờ duyệt
+  const inProgressTasks = subtask.filter(
+    (task) => !task.doerDone && !task.done
+  ).length; // Đang thực hiện
 
   // Tính phần trăm từng loại công việc
   const completedPercent = totalTasks
@@ -44,12 +46,14 @@ export default function ProgressCard({ tasks }) {
         borderRadius: "8px",
         padding: 24,
         marginBottom: "20px",
-        border: 'thin solid var(--background_1)',
+        border: "thin solid var(--background_1)",
         fontFamily: "system-ui, sans-serif",
       }}
     >
       {/* Tiêu đề */}
-      <p className="text_2" style={{ marginBottom: 12 }}> Thống Kê Công Việc </p>
+      <p className="text_2" style={{ marginBottom: 12 }}>
+        Thống Kê Công Việc
+      </p>
 
       {/* Thống kê công việc */}
       <div
@@ -85,13 +89,13 @@ export default function ProgressCard({ tasks }) {
           position: "relative",
           height: "10px",
           width: "100%",
-          backgroundColor: "#e0e0e0",
+          backgroundColor: "white",
           borderRadius: "12px",
           overflow: "hidden",
           marginBottom: "10px",
         }}
       >
-        {/* Completed */}
+        {/* Hoàn thành */}
         <div
           style={{
             position: "absolute",
@@ -103,7 +107,7 @@ export default function ProgressCard({ tasks }) {
             transition: "width 0.3s ease",
           }}
         />
-        {/* Pending Approval */}
+        {/* Chờ duyệt */}
         <div
           style={{
             position: "absolute",
@@ -115,7 +119,7 @@ export default function ProgressCard({ tasks }) {
             transition: "width 0.3s ease",
           }}
         />
-        {/* In Progress */}
+        {/* Đang thực hiện */}
         <div
           style={{
             position: "absolute",
@@ -123,7 +127,7 @@ export default function ProgressCard({ tasks }) {
             top: 0,
             bottom: 0,
             width: `${inProgressPercent}%`,
-            backgroundColor: "#d6d6d6",
+            backgroundColor: "#f1f1f1",
             transition: "width 0.3s ease",
           }}
         />

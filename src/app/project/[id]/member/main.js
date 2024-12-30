@@ -1,11 +1,19 @@
-'use client'
+'use client';
 
-import React, { useState, useMemo } from "react"; // React hooks
+import React, { useState, useMemo } from "react";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Button from "@mui/material/Button";
 import Project_AddMember from "../components/Project_ID_Create";
 
 export default function Main({ data, members, leader, user }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null); // Trạng thái người dùng được chọn
+  const [dialogOpen, setDialogOpen] = useState(false); // Trạng thái dialog
+
   const allUsers = useMemo(() => {
     const leadersWithRole = leader.map(item => ({ ...item, DisplayRole: "Quản lý" }));
     const membersWithRole = members.map(item => ({ ...item, DisplayRole: "Thành viên" }));
@@ -21,8 +29,14 @@ export default function Main({ data, members, leader, user }) {
     });
   }, [allUsers, searchTerm, roleFilter]);
 
-  const handleAddMember = () => {
-    alert("Thêm thành viên mới");
+  const handleUserClick = (user) => {
+    setSelectedUser(user); // Gán người dùng được chọn
+    setDialogOpen(true); // Mở dialog
+  };
+
+  const handleDialogClose = () => {
+    setDialogOpen(false); // Đóng dialog
+    setSelectedUser(null); // Xóa trạng thái người dùng được chọn
   };
 
   return (
@@ -71,8 +85,10 @@ export default function Main({ data, members, leader, user }) {
                 alignItems: 'center',
                 gap: '16px',
                 padding: '8px 0',
-                borderBottom: '1px solid #ddd'
+                borderBottom: '1px solid #ddd',
+                cursor: 'pointer' // Thêm hiệu ứng trỏ chuột
               }}
+              onClick={() => handleUserClick(user)} // Xử lý khi bấm vào người dùng
             >
               <div
                 style={{
@@ -101,6 +117,31 @@ export default function Main({ data, members, leader, user }) {
           </li>
         )}
       </ul>
+
+      {/* Dialog hiển thị thông tin chi tiết */}
+      <Dialog open={dialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+        <div className="Title_Popup" style={{ padding: 16, borderBottom: 'thin solid var(--background_1)' }}>
+          Thông tin thành viên
+        </div>
+        <DialogContent>
+          {selectedUser ? (
+            <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <p><strong>Họ và tên:</strong> {selectedUser.Name}</p>
+              <p><strong>Email:</strong> {selectedUser.Email}</p>
+              <p><strong>Số điện thoại:</strong> {selectedUser.Phone}</p>
+              <p><strong>Vai trò:</strong> {selectedUser.DisplayRole}</p>
+              <p><strong>Địa chỉ:</strong> {selectedUser.Address || "Không có"}</p>
+            </div>
+          ) : (
+            <p>Không có thông tin chi tiết.</p>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDialogClose} color="primary">
+            Đóng
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

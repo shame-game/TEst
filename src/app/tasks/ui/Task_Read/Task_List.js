@@ -394,7 +394,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       label: 'Loại công việc',
       required: true,
       defaultValue: typeUpdate?.value || '',
-      options: typess,
+      options: typess
     },
 
     {
@@ -447,7 +447,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       name: 'taskCategory',
       label: 'Loại công việc',
       required: true,
-      options: typess,
+      options: dataType.map((item) => ({ label: item.name, value: { id: item._id, name: item.name } })),
     },
     {
       type: 'select',
@@ -455,6 +455,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       label: 'Người thực hiện',
       required: true,
       options: doers,
+      defaultValue: doerfull._id,
     },
     {
       type: 'multi-select',
@@ -621,7 +622,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     delete datas.hobbies;
     datas.foundation = filteredData;
     datas.id = data._id;
-
+    datas.doer = { id: datas.doer, name: getFtoF(datas.doer, userss, '_id')[0].Name }
     setIsLoading(true);
     try {
       const response = await fetch(`/api/Task_create_clone`, {
@@ -948,10 +949,10 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                       </p>
                     </Box>
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
-                      <p style={{ fontSize: 14 }}>{taskcete[0].name}</p>
+                      <p style={{ fontSize: 14 }}>{t.taskCategory.name}</p>
                     </Box>
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
-                      <p style={{ fontSize: 14 }}>{abbreviateName(doerss[0].Name)}</p>
+                      <p style={{ fontSize: 14 }}>{abbreviateName(t.doer.name)}</p>
                     </Box>
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
                       <p style={{ fontSize: 14 }}>{t.done ? 'Đã hoàn thành' : 'Chưa hoàn thành'}</p>
