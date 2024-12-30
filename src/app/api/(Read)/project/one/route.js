@@ -14,10 +14,18 @@ export async function POST(request) {
 
     data = await PostProject.findOne({ _id: project });
     if (data.leader.includes(user.id) || data.members.includes(user.id)) {
-      return NextResponse.json(
-        { air: status === 200 ? 2 : 1, mes: message, data },
-        { status }
-      );
+      if (data.role == 'Quản lý') {
+        return NextResponse.json(
+          { air: 1, mes: 'Bạn không có quyền truy cập dữ liệu này', data: null },
+          { status }
+        );
+      } else {
+        return NextResponse.json(
+          { air: status === 200 ? 2 : 1, mes: message, data },
+          { status }
+        );
+      }
+
     } else {
       return NextResponse.json(
         { air: 1, mes: 'Bạn không có quyền truy cập dữ liệu này', data: null },
@@ -26,7 +34,7 @@ export async function POST(request) {
     }
   } catch (error) {
     console.log(error);
-    
+
     return NextResponse.json(
       { air: 0, mes: error.message, data: null },
       { status: error.message === 'Authentication failed' ? 401 : 500 }
