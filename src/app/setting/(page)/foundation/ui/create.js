@@ -25,7 +25,8 @@ export default function Fount_Create({ }) {
         { value: 'Website', label: 'Website' },
         { value: 'Email', label: 'Email' },
         { value: 'LinkedIn', label: 'LinkedIn' },
-        { value: 'Tiktok', label: 'Tiktok' }
+        { value: 'Tiktok', label: 'Tiktok' },
+        { value: 'Shoppe', label: 'Shoppe' }
       ],
     },
     {
