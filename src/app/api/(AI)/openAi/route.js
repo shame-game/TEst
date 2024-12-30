@@ -4,7 +4,6 @@ import jwt from 'jsonwebtoken';
 // app/api/gpt/route.js
 export async function POST(request) {
   const { messages } = await request.json();
-  console.log(messages);
   
   try {
     const response = await fetch('https://api.openai.com/v1/chat/completions', {

@@ -10,7 +10,9 @@ import Select from '@mui/material/Select';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import AddIcon from '@mui/icons-material/Add';
-// import fetchApi from '@/utils/API_suport/fetchData';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import InfoIcon from '@mui/icons-material/Info';
 
 export default function TaskCreate({ dataProject, users, dataType, token, user, projects }) {
   const [isLoading, setIsLoading] = useState(false);
@@ -21,6 +23,7 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   const [anchorEl, setAnchorEl] = useState(null);
   const [prompt, setPrompt] = useState([]);
   const [promptText, setPromptText] = useState('');
+  const [projectDescription, setProjectDescription] = useState('');
 
   useEffect(() => {
     const fetchPrompt = async () => {
@@ -116,6 +119,13 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
       ...prev,
       [name]: newValue,
     }));
+
+    // Update project description when project changes
+    if (name === 'project') {
+      const selectedProject = projects.find((p) => p._id === newValue);
+      setProjectDescription(selectedProject ? selectedProject.description : '');
+    }
+
     // Xóa lỗi của trường vừa thay đổi
     setErrors((prevErrors) => ({
       ...prevErrors,
@@ -135,7 +145,6 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
     if (!formData.taskCategory) newErrors.taskCategory = 'Loại công việc là bắt buộc';
 
     setErrors(newErrors);
-    // Nếu có lỗi, set thông báo chung
     if (Object.keys(newErrors).length > 0) {
       setMesE('Bạn chưa điền đủ các thông tin cần thiết để thêm công việc!');
       return false;
@@ -184,8 +193,6 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
       setIsLoading(false);
     }
   }
-
-
   // ==============================
   //  6. Gọi OpenAI (nếu cần)
   // ==============================
@@ -204,6 +211,11 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
       if (formData.startDate) aiContent += ` {startDate}`;
       if (formData.endDate) aiContent += ` {endDate}`;
       if (formData.notes) aiContent += ` {notes}`;
+
+      // const d = projects.find(item => item._id === formData.project)?.members
+      // console.log(d)
+      if (projectDescription) aiContent += ` {projectDescription}`;
+
       let contentWithValues = aiContent
         .replace('{name}', formData.name || '')
         .replace('{taskCategory}', taskCategoryName || '')
@@ -212,8 +224,9 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
         .replace('{endDate}', formData.endDate || '')
         .replace('{project}', projectName || '')
         .replace('{notes}', formData.notes || '')
-      contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}/g, '');
-      console.log(contentWithValues);
+        .replace('{projectDescription}', projectDescription || '')
+      contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}| {projectDescription}/g, '');
+      // console.log(contentWithValues);
       const res = await fetch('/api/openAi', {
         method: 'POST',
         headers: {
@@ -255,7 +268,7 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   };
 
   const handleMenuItemClick = (selectedPrompt) => {
-    setPromptText((prev) => prev + '\n' + selectedPrompt.prompt);
+    setPromptText((prev) => prev + selectedPrompt.prompt);
     handleDropdownClose();
   };
 
@@ -301,19 +314,25 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
         >
           <Grid container spacing={2}>
             <Grid item xs={12} sm={3.5}>
-              {/* Tên công việc */}
-              <TextField size="small" sx={{ paddingBottom: '8px' }} label="Tên công việc *" name="name" value={formData.name} variant="filled" onChange={handleChange('name')} error={!!errors.name} helperText={errors.name} required fullWidth />
-              {/* Người thực hiện */}
-              <FormControl size="small" variant="filled" fullWidth margin="normal" sx={{ my: 1 }}>
-                <InputLabel id="doer-label">Người thực hiện</InputLabel>
-                <Select labelId="doer-label" label="Người thực hiện" value={formData.doer} onChange={handleChange('doer')}>
-                  {person.map((t) => (
-                    <MenuItem key={t.value} value={t.value}>
-                      {t.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Grid container spacing={2}>
+                <Grid item xs={6}>
+                  {/* Tên công việc */}
+                  <TextField size="small" label="Tên công việc *" name="name" value={formData.name} variant="filled" onChange={handleChange('name')} error={!!errors.name} helperText={errors.name} required fullWidth />
+                </Grid>
+                <Grid item xs={6}>
+                  {/* Người thực hiện */}
+                  <FormControl size="small" variant="filled" fullWidth margin="normal" sx={{ m: 0 }}>
+                    <InputLabel id="doer-label">Người thực hiện</InputLabel>
+                    <Select labelId="doer-label" label="Người thực hiện" value={formData.doer} onChange={handleChange('doer')} sx={{ m: 0 }}>
+                      {person.map((t) => (
+                        <MenuItem key={t.value} value={t.value}>
+                          {t.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+              </Grid>
               {/* Loại công việc */}
               <Grid container spacing={2}>
                 <Grid item xs={6}>
@@ -377,24 +396,66 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
                   />
                 </Grid>
               </Grid>
-              <TextField label="Ghi chú" name="notes" value={formData.notes} onChange={handleChange('notes')} multiline rows={7} fullWidth variant="filled" size="small" sx={{ my: 1 }} />
+              {/* Mô tả dự án */}
+              <TextField
+                label="Mô tả dự án"
+                value={projectDescription}
+                onChange={(e) => setProjectDescription(e.target.value)}
+                multiline
+                rows={1.7}
+                fullWidth
+                variant="filled"
+                size="small"
+                sx={{ my: 1 }}
+              />
+              <TextField label="Ghi chú" name="notes" value={formData.notes} onChange={handleChange('notes')} multiline rows={6.6} fullWidth variant="filled" size="small" sx={{ my: 1 }} />
             </Grid>
 
             <Grid item xs={12} sm={8.5}>
               <Grid container spacing={2}>
                 <Grid item xs={6}>
-                  {/* Prompt Field */}
-                  <TextField
-                    label="Prompt"
-                    name="Prompt"
-                    variant="filled"
-                    onChange={(e) => setPromptText(e.target.value)}
-                    value={promptText}
-                    required
-                    multiline
-                    rows={17.8}
-                    fullWidth
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <TextField
+                      label="Prompt"
+                      name="Prompt"
+                      variant="filled"
+                      onChange={(e) => setPromptText(e.target.value)}
+                      value={promptText}
+                      required
+                      multiline
+                      rows={17.8}
+                      fullWidth
+                    />
+                    <Tooltip
+                      title={
+                        <div style={{ fontSize: '1.5em' }}>
+                          <p>Sử dụng các từ khóa sau để lấy dữ liệu từ form</p>
+                          <p>{"{name}"} : Tên công việc</p>
+                          <p>{"{taskCategory}"} : Loại công việc</p>
+                          <p>{"{doer}"} : Người thực hiện</p>
+                          <p>{"{project}"} : Dự án</p>
+                          <p>{"{projectDescription}"} : Mô tả dự án</p>
+                          <p>{"{startDate}"} : Thời gian bắt đầu</p>
+                          <p>{"{endDate}"} : Thời gian kết thúc</p>
+                          <p>{"{notes}"} : Ghi chú</p>
+                        </div>
+                      }
+                      arrow
+                      placement="right"
+                    >
+                      <IconButton
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          right: 0,
+                          padding: 4,
+                        }}
+                        color="default"
+                      >
+                        <InfoIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
                   {aiError && (
                     <p style={{ color: 'red', marginTop: '8px' }}>{aiError}</p>
                   )}
@@ -406,8 +467,6 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
                     <p style={{ color: 'red', marginTop: '8px' }}>{aiError}</p>
                   )}
                 </Grid>
-
-
               </Grid>
             </Grid>
           </Grid>
@@ -435,7 +494,6 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
           </Button>
         </div>
       </Dialog>
-
       {/* Loading Backdrop */}
       <Backdrop sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 2000 }} open={isLoading}>
         <CircularProgress color="inherit" />

@@ -23,7 +23,6 @@ export default async function fetchApi(endpoint, options = {}) {
   const defaultOptions = {
     method: 'POST',
     headers,
-    cache: 'no-store', // đảm bảo không cache
     ...options,
   };
 

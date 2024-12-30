@@ -42,7 +42,7 @@ export default function ProgressCard({ tasks }) {
       style={{
         backgroundColor: "#fff",
         borderRadius: "8px",
-        padding: "20px",
+        padding: 24,
         marginBottom: "20px",
         border: 'thin solid var(--background_1)',
         fontFamily: "system-ui, sans-serif",

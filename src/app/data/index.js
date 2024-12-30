@@ -34,7 +34,7 @@ export async function User_Read_all() {
 export async function Task_Read_Type() {
   let data
   try {
-    data = await fetchApi('/task_type', { method: 'POST', body: { source: 1 } });
+    data = await fetchApi('/task_type', { method: 'POST', cache: 'no-store', body: { source: 1 } });
   } catch (error) {
     data = null
   }
@@ -64,7 +64,7 @@ export async function Found_Read_all() {
 export async function Department_Read_all(ab) {
   let data
   try {
-    data = await fetchApi('/departments', { method: 'POST', body: { source: ab ? ab : 1 } });
+    data = await fetchApi('/departments', { method: 'POST', cache: 'no-store', body: { source: ab ? ab : 1 } });
   } catch (error) {
     data = null
   }
@@ -96,7 +96,7 @@ export async function Project_Read_Task(id) {
   return data
 }
 
-export async function Project_Status(){
+export async function Project_Status() {
   return [
     'In Progress',
     'In Review',

@@ -28,6 +28,7 @@ export async function POST(request) {
     const ID = new mongoose.Types.ObjectId();
     subTask.taskCategory = new ObjectId(subTask.taskCategory)
     subTask.doer = new ObjectId(subTask.doer)
+    subTask.checker = new ObjectId(subTask.checker)
     subTask._id = ID
     subTask.done = false
 
@@ -36,8 +37,6 @@ export async function POST(request) {
       { $push: { subTask: subTask } },
       { new: true }
     );
-
-    
 
     return NextResponse.json(
       { air: 2, mes: 'Cập nhật dữ liệu thành công', data: updatedTask },
