@@ -7,16 +7,11 @@ const { ObjectId } = mongoose.Types;
 
 export async function POST(request) {
   try {
-    // Xác thực request
     const { user, body } = await authenticate(request);
-
-    // Lấy dữ liệu từ body
-    const { id, data } = body; // id là document cha, data là thông tin subtask
-    const { id: subId, ...updateFields } = data; // subId là _id của subtask
-
+    const { id, data } = body; 
+    const { id: subId, ...updateFields } = data; 
     // Kết nối database
     await connectDB();
-
     // Tạo object $set
     const setObject = {};
     for (const [key, value] of Object.entries(updateFields)) {

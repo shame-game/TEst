@@ -1,13 +1,7 @@
 
 
-export function Update_taskclone({ id, name, type, optype, doer, opdoer, startDate, endDate, detail, notes }) {
+export function Update_taskclone({ name, type, optype, doer, opdoer, startDate, endDate, detail, notes, found, found_me }) {
   return [
-    {
-      type: 'input',
-      name: 'id',
-      label: 'id',
-      defaultValue: id,
-    },
     {
       type: 'input',
       name: 'name',
@@ -30,6 +24,13 @@ export function Update_taskclone({ id, name, type, optype, doer, opdoer, startDa
       required: true,
       defaultValue: doer,
       options: opdoer,
+    },
+    {
+      type: 'multi-select',
+      name: 'hobbies',
+      label: 'Nền tảng',
+      options: found,
+      defaultValue: found_me,
     },
     {
       type: 'date',

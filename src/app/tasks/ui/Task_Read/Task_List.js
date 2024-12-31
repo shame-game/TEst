@@ -16,7 +16,6 @@ import AssignmentTurnedInRoundedIcon from '@mui/icons-material/AssignmentTurnedI
 import LibraryAddCheckRoundedIcon from '@mui/icons-material/LibraryAddCheckRounded';
 import TablePagination from '@mui/material/TablePagination';
 import Dialog from '@mui/material/Dialog';
-import Popup_Form from '@/utils/Extensions_UI/Popup_Form';
 import Popup_Form_0 from '@/utils/Extensions_UI/Popup_Form_0';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
@@ -260,7 +259,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   /* Lưu trữ trạng thái form  */
   const [u_Task, u_Taskset] = useState(false);
   const [c_Taskc, c_Taskcset] = useState(false);
+  const [u_Taskc, u_Taskcset] = useState(false);
+  const [id_sub, setid_sub] = useState();
+  const [u_Taskc_form, u_Taskc_formset] = useState();
 
+  
   const uniqueTypes = [];
 
   data.subTask.forEach((sub) => {
@@ -555,13 +558,16 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     setIsLoading(false);
   };
 
-  const update_taskclone_save = async (datax, subTaskId) => {
+  const update_taskclone_save = async (datax) => {
+    datax.taskCategory = { id: datax.taskCategory, name: getFtoF(datax.taskCategory, dataType, '_id')[0].name }
+    datax.id = id_sub
+    datax.doer = { id: datax.doer, name: getFtoF(datax.doer, userss, '_id')[0].Name }
     setIsLoading(true);
     try {
       await fetchApi('/task_cloneUpdate',
         {
           method: 'POST',
-          body: JSON.stringify({ id: data._id, subId: subTaskId, data: datax })
+          body: JSON.stringify({ id: data._id, data: datax })
         }
       );
       window.location.reload();
@@ -638,6 +644,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     datas.foundation = filteredData;
     datas.id = data._id;
     datas.doer = { id: datas.doer, name: getFtoF(datas.doer, userss, '_id')[0].Name }
+  
     setIsLoading(true);
     try {
       const response = await fetch(`/api/Task_create_clone`, {
@@ -928,20 +935,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
           {data.subTask && data.subTask.length > 0 ? (
             data.subTask.map((t, idx) => {
               let icon = [...new Set(t.foundation?.map(item => item.type) || [])];
-              let doerss = getFtoF(t.doer, userss, '_id');
-              let taskcete = getFtoF(t.taskCategory, dataType, '_id');
-              let form = Update_taskclone({
-                id: t._id,
-                name: t.name,
-                type: t.taskCategory,
-                optype: typess,
-                doer: t.doer,
-                opdoer: doers,
-                startDate: t.startDate,
-                endDate: t.endDate,
-                detail: t.detail,
-                notes: t.notes
-              });
+              let foundupx;
+              if (t.foundation) { foundupx = t.foundation.map((item) => ({ label: item.name, value: item._id })) }
+              let maxfoindx = dataFound.map((item) => ({ label: item.name, value: item._id }));
+              console.log(foundupx);
+              
               return (
                 <Box
                   key={idx}
@@ -1093,23 +1091,31 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         </ListItemIcon>
                         Xem chi tiết
                       </MenuItem>
-
-                      {/* Popup_Form SỬA SUBTASK */}
-                      <Popup_Form
-                        button={
-                          <MenuItem sx={{ width: '100%' }}>
-                            <ListItemIcon>
-                              <BorderColorRoundedIcon fontSize="small" />
-                            </ListItemIcon>
-                            Sửa công việc
-                          </MenuItem>
-                        }
-                        title="Sửa thông tin công việc"
-                        fields={form}
-                        onSave={(datax) => update_taskclone_save(datax, t._id)}
-                      />
+                      <MenuItem sx={{ width: '100%' }} onClick={() => {
+                        handleCloseMainMenu();
+                        u_Taskcset(true);
+                        setid_sub(t._id);
+                        u_Taskc_formset(Update_taskclone({
+                          id: t._id,
+                          name: t.name,
+                          type: t.taskCategory.id,
+                          optype: typess,
+                          found: maxfoindx,
+                          found_me: foundupx,
+                          doer: t.doer.id,
+                          opdoer: doers,
+                          startDate: t.startDate,
+                          endDate: t.endDate,
+                          detail: t.detail,
+                          notes: t.notes
+                        }))
+                      }}>
+                        <ListItemIcon>
+                          <AddBoxIcon fontSize="small" />
+                        </ListItemIcon>
+                        Sửa công việc
+                      </MenuItem>
                       <Divider />
-                      {/* Xóa subTask */}
                       <MenuItem onClick={() => task_deleteclone(t._id)} sx={{ color: '#b01b1b' }}>
                         <ListItemIcon>
                           <DeleteRoundedIcon sx={{ color: '#b01b1b' }} fontSize="small" />
@@ -1118,17 +1124,22 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                       </MenuItem>
                     </Menu>
                   </Box>
-                  {/* Dialog chi tiết subtask */}
-                  {/* Ta bỏ <Dialog> ở đây để không bị “dính” subTask cuối. 
-                      Thay bằng dialog riêng, open = openDetailSubTask + subTaskId trùng khớp */}
                 </Box>
               );
             })
           ) : (
             <p style={{ padding: '13px 16px', fontSize: '14px', background: '#ffe4e4' }}>Không có công việc con ...</p>
           )}
-        </Box>
-      )}
+          {u_Taskc_form ? <Popup_Form_0
+            open={u_Taskc}
+            onClose={() => u_Taskcset(false)}
+            title="Sửa thông tin công việc"
+            fields={u_Taskc_form}
+            onSave={update_taskclone_save}
+          /> : null}
+        </Box >
+      )
+      }
 
       {/* Dialog xem chi tiết CHA */}
       <Dialog fullWidth maxWidth={'md'} open={detail} onClose={detailClose}>
