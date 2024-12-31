@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Calendar_Project from './Calendar_Project';
 import Calendar_Main from './Calendar_Main';
 
-export default function Calendar_Wrap({ initialYear, initialMonth, events, project, task }) {
+export default function Calendar_Wrap({ initialYear, initialMonth, events, project, task, type }) {
   const [year, setYear] = useState(initialYear);
   const [month, setMonth] = useState(initialMonth);
 
@@ -14,8 +14,6 @@ export default function Calendar_Wrap({ initialYear, initialMonth, events, proje
   });
 
   const handleFilterChange = (filterName, value) => {
-    console.log(filterName);
-
     setFilters((prev) => {
       if (filterName === 'viewAll') {
         const updatedFilters = { viewAll: value };
@@ -33,7 +31,6 @@ export default function Calendar_Wrap({ initialYear, initialMonth, events, proje
       }
     });
   };
-
   return (
     <>
       <Calendar_Project
@@ -44,6 +41,7 @@ export default function Calendar_Wrap({ initialYear, initialMonth, events, proje
         events={events}
         style={{ flexShrink: 0 }}
         project={project}
+        type={type}
       />
       <div style={{ flex: 1, padding: '20px' }}>
         <Calendar_Main

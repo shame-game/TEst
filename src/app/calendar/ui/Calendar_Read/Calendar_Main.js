@@ -1,5 +1,17 @@
 "use client";
 
+import { useState } from "react";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+} from "@mui/material";
+
+/** 
+ * Tạo ma trận 6 hàng (mỗi hàng 7 ngày) cho tháng [year-month].
+ */
 function getMonthMatrix(year, month) {
   const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
   const lastDate = new Date(year, month, 0).getDate();
@@ -21,53 +33,119 @@ function getMonthMatrix(year, month) {
   return weeks;
 }
 
-export default function Calendar_Main({ year, month, events, filters, onPrevMonth, onNextMonth, project, task }) {
+export default function Calendar_Main({
+  year,
+  month,
+  events,     // mảng dự án
+  filters,    // chứa filters[projectName], filters.taskType, ...
+  onPrevMonth,
+  onNextMonth,
+  project,    // tương tự events
+  task,       // mảng task chính (có subTask bên trong)
+}) {
   const weeks = getMonthMatrix(year, month);
 
-  // Lọc công việc theo filters và tháng
+  // State dùng để lưu ngày được hover
+  const [hoveredDay, setHoveredDay] = useState(null);
+
+  // State và hàm xử lý dialog
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedDay, setSelectedDay] = useState(null); // ví dụ: 10, 12,...
+  const [selectedTasks, setSelectedTasks] = useState([]); // danh sách task trong ngày
+
+  // Lọc công việc theo filters và tháng (chỉ lọc task chính, KHÔNG gộp subTask)
   const filteredTasks = task.filter((t) => {
+    // Tìm dự án của task
     const taskProject = project.find((p) => p._id === t.project);
     if (!taskProject) return false;
 
-    // Kiểm tra filter của project
+    // Kiểm tra filter dự án
     if (!filters[taskProject.name]) return false;
 
+    // Kiểm tra filter loại công việc (nếu != "Tất cả")
+    if (filters.taskType && filters.taskType !== "Tất cả") {
+      if (t.taskCategory !== filters.taskType) {
+        return false;
+      }
+    }
+
+    // Kiểm tra công việc thuộc tháng hiện tại?
     const taskStart = new Date(t.startDate);
     const taskEnd = new Date(t.endDate);
-
-    // Kiểm tra công việc thuộc tháng hiện tại
     return (
       (taskStart.getFullYear() === year && taskStart.getMonth() + 1 === month) ||
       (taskEnd.getFullYear() === year && taskEnd.getMonth() + 1 === month)
     );
   });
 
-  // Gom nhóm công việc theo ngày
+  // Gom nhóm công việc (task chính) theo từng ngày
   const eventMap = {};
   filteredTasks.forEach((t) => {
     const taskStart = new Date(t.startDate);
     const taskEnd = new Date(t.endDate);
 
-    // Lặp qua từng ngày trong khoảng startDate -> endDate
+    // Lặp qua từng ngày [startDate -> endDate]
     for (
       let date = new Date(taskStart);
       date <= taskEnd;
       date.setDate(date.getDate() + 1)
     ) {
-      if (date.getFullYear() === year && date.getMonth() + 1 === month) {
+      if (
+        date.getFullYear() === year &&
+        date.getMonth() + 1 === month
+      ) {
         const day = date.getDate();
         if (!eventMap[day]) eventMap[day] = [];
+
+        // Lưu cả subTask để hiển thị trong dialog, 
+        // nhưng ngày trên lịch chỉ hiển thị tên task chính
         eventMap[day].push({
           title: t.name,
-          color: "#ffcccb", // Bạn có thể tùy chỉnh màu sắc
+          color: "#ffcccb", // Bạn có thể tuỳ chỉnh
           project: project.find((p) => p._id === t.project)?.name || "Unknown",
+          subTask: t.subTask || [], // gắn subTask vào để hiển thị khi mở dialog
         });
       }
     }
   });
 
+  /**
+   * Khi người dùng click vào một ngày => mở Dialog hiển thị công việc
+   */
+  const handleDayClick = (day) => {
+    if (!day) return;
+    setSelectedDay(day);
+    // Lấy danh sách công việc trong ngày
+    if (eventMap[day]) {
+      setSelectedTasks(eventMap[day]);
+    } else {
+      setSelectedTasks([]);
+    }
+    setOpenDialog(true);
+  };
+
+  /**
+   * Đóng dialog
+   */
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+    setSelectedDay(null);
+    setSelectedTasks([]);
+  };
+
+  /**
+   * Khi di chuột vào / ra khỏi một dayCell
+   */
+  const handleMouseEnter = (day) => {
+    setHoveredDay(day);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredDay(null);
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       {/* Thanh điều hướng tháng */}
       <div
         style={{
@@ -101,75 +179,75 @@ export default function Calendar_Main({ year, month, events, filters, onPrevMont
           borderLeft: "1px solid #ddd",
           borderRadius: 3,
           flex: 1,
+          overflow: "hidden",
+          overflowY: "auto",
         }}
+        className="Wrap_Scroll_n"
       >
         {/* Header các ngày trong tuần */}
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 2</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 3</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 4</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 5</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 6</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Thứ 7</p>
-        </div>
-        <div style={headerCellStyle}>
-          <p className="text_4">Chủ nhật</p>
-        </div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 2</p></div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 3</p></div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 4</p></div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 5</p></div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 6</p></div>
+        <div style={headerCellStyle}><p className="text_4">Thứ 7</p></div>
+        <div style={headerCellStyle}><p className="text_4">Chủ nhật</p></div>
 
-        {/* Hiển thị các ngày trong lịch */}
+        {/* Body: 6 tuần x 7 ngày */}
         {weeks.map((week, widx) =>
           week.map((day, didx) => (
-            <div key={`${widx}-${didx}`} style={dayCellStyle}>
+            <div
+              key={`${widx}-${didx}`}
+              style={{
+                ...dayCellStyle,
+                // Nếu day = hoveredDay => đổi màu (hover effect)
+                backgroundColor: day && day === hoveredDay ? "#f0f8ff" : "transparent",
+                cursor: day ? "pointer" : "default",
+              }}
+              onMouseEnter={() => day && handleMouseEnter(day)}
+              onMouseLeave={handleMouseLeave}
+              onClick={() => handleDayClick(day)}
+            >
               {day && (
                 <div style={{ padding: "5px", position: "relative" }}>
-                  <span
-                    style={{
-                      fontWeight: "bold",
-                      fontSize: "12px",
-                    }}
-                  >
+                  <span style={{ fontWeight: "bold", fontSize: "12px" }}>
                     {day}
                   </span>
-                  {/* Hiển thị công việc trong ngày */}
-                  {eventMap[day] &&
-                    eventMap[day].slice(0, 1).map((ev, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          backgroundColor: ev.color,
-                          color: "#000",
-                          padding: "2px 5px",
-                          borderRadius: "4px",
-                          marginTop: "2px",
-                          fontSize: "12px",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {ev.title}
-                      </div>
-                    ))}
-                  {/* Hiển thị số lượng công việc còn lại */}
-                  {eventMap[day] && eventMap[day].length > 1 && (
+                  {/* Hiển thị công việc trong ngày (chỉ là task chính) */}
+                  {eventMap[day]?.slice(0, 2).map((ev, idx) => (
                     <div
+                      key={idx}
                       style={{
-                        fontSize: "12px",
+                        backgroundColor: ev.color,
+                        color: "#000",
+                        padding: "3px 6px",
+                        borderRadius: "4px",
                         marginTop: "2px",
-                        color: "#666",
+                        fontSize: "12px",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                       }}
                     >
-                      +{eventMap[day].length - 1} more
+                      {ev.title}
+                    </div>
+                  ))}
+                  {/* Nếu có nhiều hơn 2 công việc */}
+                  {eventMap[day] && eventMap[day].length > 2 && (
+                    <div
+                      style={{
+                        backgroundColor: "#e6e6e6",
+                        color: "#000",
+                        padding: "3px 6px",
+                        borderRadius: "4px",
+                        marginTop: "5px",
+                        fontSize: "12px",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      +{eventMap[day].length - 2} more
                     </div>
                   )}
                 </div>
@@ -178,10 +256,49 @@ export default function Calendar_Main({ year, month, events, filters, onPrevMont
           ))
         )}
       </div>
+
+      {/* Dialog hiển thị chi tiết công việc (task chính + subTask) */}
+      <Dialog open={openDialog} onClose={handleCloseDialog} fullWidth maxWidth="sm">
+        <DialogTitle>Công việc ngày {selectedDay}</DialogTitle>
+        <DialogContent dividers>
+          {selectedTasks.length === 0 ? (
+            <p>Không có công việc nào</p>
+          ) : (
+            selectedTasks.map((taskItem, idx) => (
+              <div key={idx} style={{ marginBottom: "16px" }}>
+                <p style={{ fontWeight: "bold", marginBottom: 4 }}>
+                  {taskItem.title}
+                </p>
+                <p style={{ marginLeft: 16, marginTop: 0, color: "#888" }}>
+                  Dự án: {taskItem.project}
+                </p>
+
+                {/* Hiển thị subTask nếu có */}
+                {taskItem.subTask && taskItem.subTask.length > 0 && (
+                  <ul style={{ marginTop: 4, paddingLeft: "30px" }}>
+                    {taskItem.subTask.map((st, sidx) => (
+                      <li key={sidx} style={{ marginBottom: "4px" }}>
+                        <strong>{st.name}</strong> 
+                        {st.detail ? ` - ${st.detail}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog} variant="outlined" color="primary">
+            Đóng
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }
 
+// Style cho header (các thứ 2->CN)
 const headerCellStyle = {
   borderRight: "1px solid #ddd",
   borderBottom: "1px solid #ddd",
@@ -192,10 +309,11 @@ const headerCellStyle = {
   background: "#f9f9f9",
 };
 
+// Style cho mỗi ô ngày
 const dayCellStyle = {
   borderRight: "1px solid #ddd",
   borderBottom: "1px solid #ddd",
-  minHeight: "80px",
+  minHeight: "100px",
   overflow: "hidden",
 };
 

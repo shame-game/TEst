@@ -53,7 +53,7 @@ export default function Project_AddMember({ users, members, project }) {
         <Popup_Form
           button={
             <div className='flexCenter' style={{ height: 39, background: 'var(--main)', p: 0, borderRadius: 3, cursor: 'pointer', color: 'white', padding: '0 16px', gap: 8 }} >
-              <AddBoxRoundedIcon sx={{ color: 'white', fontSize: 18 }} /> Thêm dự án
+              <AddBoxRoundedIcon sx={{ color: 'white', fontSize: 18 }} />
             </div>
           }
           title="Thêm thành viên"
