@@ -2,6 +2,8 @@ import { Project_Read_One, Project_Read_Task, User_Read_all, Task_Read_Type } fr
 import Progress from "./ui/press"
 import WorkDistributionChart from "./ui/mtask"
 import { getFtoF } from '@/app/function';
+import Check from "./ui/check";
+
 export default async function Page({ params }) {
   const { id } = params
   const data = await Project_Read_One(id)
@@ -15,6 +17,7 @@ export default async function Page({ params }) {
     <div style={{ width: '100%' }}>
       <Progress subtask={subtask} />
       <WorkDistributionChart tasks={tasks} leader={leader} members={members} type={type} subtask={subtask} />
+      <Check tasks={tasks} />
     </div>
   )
 }

@@ -177,60 +177,6 @@ export default function HomePage() {
           {projectInfo.manager}
         </p>
       </section>
-
-      {/* *** Progress Overview *** */}
-      <section
-        style={{
-          backgroundColor: "#fff",
-          borderRadius: "8px",
-          padding: "20px",
-          marginBottom: "20px",
-          boxShadow: "0 0 5px rgba(0,0,0,0.1)",
-        }}
-      >
-        <h2 style={{ marginTop: 0 }}>Tiến Độ Dự Án</h2>
-        {/* Thanh progress bar */}
-        <div
-          style={{
-            backgroundColor: "#ddd",
-            borderRadius: "5px",
-            overflow: "hidden",
-            margin: "10px 0",
-            width: "100%",
-            height: "10px",
-          }}
-        >
-          <div
-            style={{
-              width: `${progressPercentage}%`,
-              backgroundColor: "#4CAF50",
-              height: "100%",
-              transition: "width 0.3s ease",
-            }}
-          ></div>
-        </div>
-        <p>{progressPercentage}% hoàn thành</p>
-
-        {/* Danh sách milestones */}
-        <ul style={{ paddingLeft: "20px" }}>
-          {milestones.map((milestone, index) => (
-            <li key={index} style={{ marginBottom: "8px" }}>
-              <strong>{milestone.name}</strong> -{" "}
-              <span
-                style={{
-                  color: getStatusColor(milestone.status),
-                  fontWeight: "bold",
-                }}
-              >
-                {milestone.status}
-              </span>{" "}
-              (Từ {milestone.startDate} đến {milestone.endDate})
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* *** Activity Timeline *** */}
       <section
         style={{
           backgroundColor: "#fff",
@@ -268,45 +214,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* *** Team Members + Biểu đồ *** */}
-      <section
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "20px",
-          marginBottom: "20px",
-        }}
-      >
-        {/* Biểu đồ tròn Pie Chart */}
-        <div
-          style={{
-            flex: "1 1 300px",
-            backgroundColor: "#fff",
-            borderRadius: "8px",
-            padding: "20px",
-            boxShadow: "0 0 5px rgba(0,0,0,0.1)",
-          }}
-        >
-          <h2 style={{ marginTop: 0 }}>Tổng Quan Công Việc</h2>
-          <Pie data={pieData} />
-        </div>
-
-        {/* Biểu đồ cột Bar Chart */}
-        <div
-          style={{
-            flex: "1 1 300px",
-            backgroundColor: "#fff",
-            borderRadius: "8px",
-            padding: "20px",
-            boxShadow: "0 0 5px rgba(0,0,0,0.1)",
-          }}
-        >
-          <h2 style={{ marginTop: 0 }}>Khối Lượng Nhiệm Vụ</h2>
-          <Bar data={barData} />
-        </div>
-      </section>
-
-      {/* *** Alerts / Notifications *** */}
       <section
         style={{
           backgroundColor: "#fff",

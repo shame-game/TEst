@@ -49,8 +49,8 @@ export default function WorkDistributionChartDiv({ subtask }) {
             status: isCompleted
               ? 'Hoàn thành'
               : isPending
-              ? 'Chờ duyệt'
-              : 'Đang thực hiện',
+                ? 'Chờ duyệt'
+                : 'Đang thực hiện',
           });
 
           if (!stats[userId]) {
@@ -101,7 +101,7 @@ export default function WorkDistributionChartDiv({ subtask }) {
   const maxTasks = Math.max(...totals);
 
   return (
-    <div style={{ border: '1px solid #ddd', borderRadius: 8, background: '#fff', padding: 24 }}>
+    <div style={{ border: '1px solid var(--background_1)', borderRadius: 8, background: '#fff', padding: 24, marginBottom: 16 }}>
       <p className='text_2' style={{ paddingBottom: 32 }}>Chi Tiết Công Việc Thành Viên</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {labels.map((label, index) => {
@@ -130,7 +130,7 @@ export default function WorkDistributionChartDiv({ subtask }) {
                   }}
                   onClick={() => handleClickOpen(taskDetails[userId].tasks, label)}
                 >
-                  <p className='text_4' style={{ margin: 0,  fontWeight: 'bold' }}>
+                  <p className='text_4' style={{ margin: 0, fontWeight: 'bold' }}>
                     Tổng: {total} công việc
                   </p>
                   <div

@@ -7,7 +7,7 @@ import React, { useState, useEffect } from "react";
 import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
 import { useRouter, usePathname } from 'next/navigation';
 import LayersIcon from '@mui/icons-material/Layers';
-
+import CircleNotificationsRoundedIcon from '@mui/icons-material/CircleNotificationsRounded';
 export default function Nav({ id }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +52,7 @@ export default function Nav({ id }) {
     >
       <BottomNavigationAction label="Thông Tin Dự Án" value="1" icon={<LayersIcon />} />
       <BottomNavigationAction label="Thành Viên" value="2" icon={<PeopleAltRoundedIcon />} />
-      <BottomNavigationAction label="Tổng Quan" value="3" icon={<FacebookRoundedIcon />} />
+      <BottomNavigationAction label="Cấu hình noti" value="3" icon={<CircleNotificationsRoundedIcon />} />
     </BottomNavigation>
   );
 }

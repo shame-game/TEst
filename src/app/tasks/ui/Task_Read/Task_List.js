@@ -17,6 +17,7 @@ import LibraryAddCheckRoundedIcon from '@mui/icons-material/LibraryAddCheckRound
 import TablePagination from '@mui/material/TablePagination';
 import Dialog from '@mui/material/Dialog';
 import Popup_Form from '@/utils/Extensions_UI/Popup_Form';
+import Popup_Form_0 from '@/utils/Extensions_UI/Popup_Form_0';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import Link from 'next/link';
@@ -149,17 +150,8 @@ export function Task_Detail({ data, projectName, taskType, startDate, endDate, c
     </>
   );
 }
-
 // GIAO DIỆN CHI TIẾT CÔNG VIỆC SUBTASK
-export function Task_Detailsb({ data, projectName, taskType, linkdrive }) {
-  let type = taskType;
-  // Tìm text hiển thị loại công việc
-  type.forEach((tt) => {
-    if (tt._id.toLowerCase() === data.taskCategory.toLowerCase()) {
-      type = tt.name;
-    }
-  });
-
+export function Task_Detailsb({ data, projectName, linkdrive }) {
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
@@ -183,7 +175,7 @@ export function Task_Detailsb({ data, projectName, taskType, linkdrive }) {
               <p className='text_3' style={{ fontWeight: 500 }}>Công việc:</p> {data.name}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <p className='text_3' style={{ fontWeight: 500 }}>Loại công việc:</p> {type}
+              <p className='text_3' style={{ fontWeight: 500 }}>Loại công việc:</p> {data.taskCategory.name}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <p className='text_3' style={{ fontWeight: 500 }}>Thời gian thực hiện: </p>
@@ -263,7 +255,12 @@ export function Task_Detailsb({ data, projectName, taskType, linkdrive }) {
   );
 }
 
-function UI_Student_List({ data, types, dataType, userss, token, user, project, dataFound }) {
+function UI_Student_List({ data, types, dataType, userss, token, project, dataFound }) {
+
+  /* Lưu trữ trạng thái form  */
+  const [u_Task, u_Taskset] = useState(false);
+  const [c_Taskc, c_Taskcset] = useState(false);
+
   const uniqueTypes = [];
 
   data.subTask.forEach((sub) => {
@@ -280,7 +277,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 
   let tr = 0, al = 0, pe = 0;
   data.subTask.forEach(t => {
-    if (t.done) tr++;
+    if (t.checkdone) tr++;
     al++;
   });
   if (al === 0) pe = '0%';
@@ -461,7 +458,6 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
       type: 'multi-select',
       name: 'hobbies',
       label: 'Nền tảng',
-      required: true,
       options: maxfoind,
       defaultValue: foundup,
     },
@@ -542,6 +538,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 
   // Sửa công việc Cha
   const handleSave = async (datas) => {
+    datas.id = data._id
     setIsLoading(true);
     try {
       let task_u_api = await fetchApi('/task_update',
@@ -592,6 +589,26 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
     }
     setIsLoading(false);
   };
+  const task_checkdoneclone_ = async (subId, done) => {
+    setIsLoading(true);
+    if (done) {
+      alert('Công việc này đã hoàn thành');
+      setIsLoading(false);
+    } else {
+      try {
+        await fetchApi('/task_cloneCheck',
+          {
+            method: 'POST',
+            body: JSON.stringify({ subId, id: data._id })
+          }
+        );
+        window.location.reload();
+      } catch (error) {
+        console.log(error);
+        setIsLoading(false);
+      }
+    }
+  };
 
   const task_checkdoneclone = async (subId, done) => {
     setIsLoading(true);
@@ -616,9 +633,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
 
   // TẠO CÔNG VIỆC CON
   const handleSave_t = async (datas) => {
-    const filteredData = datas.hobbies.map(id =>
-      dataFound.find(item => item._id === id)
-    );
+    const filteredData = datas.hobbies.map(id => dataFound.find(item => item._id === id));
     delete datas.hobbies;
     datas.foundation = filteredData;
     datas.id = data._id;
@@ -861,35 +876,25 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
             </MenuItem>
 
             {/* Sửa công việc */}
-            <Popup_Form
-              button={
-                <MenuItem sx={{ width: '100%' }}>
-                  <ListItemIcon>
-                    <BorderColorRoundedIcon fontSize="small" />
-                  </ListItemIcon>
-                  Sửa công việc
-                </MenuItem>
-              }
-              title="Sửa thông tin công việc"
-              fields={fields}
-              onSave={handleSave}
-            />
+            <MenuItem sx={{ width: '100%' }} onClick={() => {
+              handleCloseMainMenu();
+              u_Taskset(true);
+            }}>
+              <ListItemIcon>
+                <BorderColorRoundedIcon fontSize="small" />
+              </ListItemIcon>
+              Sửa công việc
+            </MenuItem>
 
-            {/* Tạo công việc con */}
-            <Popup_Form
-              button={
-                <MenuItem sx={{ width: '100%' }}>
-                  <ListItemIcon>
-                    <AddBoxIcon fontSize="small" />
-                  </ListItemIcon>
-                  Tạo công việc con
-                </MenuItem>
-              }
-              title="Tạo công việc con"
-              fields={create_t}
-              onSave={handleSave_t}
-            />
-
+            <MenuItem sx={{ width: '100%' }} onClick={() => {
+              handleCloseMainMenu();
+              c_Taskcset(true);
+            }}>
+              <ListItemIcon>
+                <AddBoxIcon fontSize="small" />
+              </ListItemIcon>
+              Tạo công việc con
+            </MenuItem>
             <Divider />
 
             {/* Xóa */}
@@ -900,9 +905,23 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
               Xóa công việc
             </MenuItem>
           </Menu>
+
         </Box>
       </Box>
-
+      <Popup_Form_0
+        open={u_Task}
+        onClose={() => u_Taskset(false)}
+        title="Sửa thông tin công việc"
+        fields={fields}
+        onSave={handleSave}
+      />
+      <Popup_Form_0
+        open={c_Taskc}
+        onClose={() => c_Taskcset(false)}
+        title="Tạo công việc con"
+        fields={create_t}
+        onSave={handleSave_t}
+      />
       {/* SUBTASK */}
       {subTask && (
         <Box sx={{ mx: 2, my: .3, border: 'thin solid var(--background_1)', display: 'flex', flexDirection: 'column', gap: 0.2 }}>
@@ -955,7 +974,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                       <p style={{ fontSize: 14 }}>{abbreviateName(t.doer.name)}</p>
                     </Box>
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
-                      <p style={{ fontSize: 14 }}>{t.done ? 'Đã hoàn thành' : 'Chưa hoàn thành'}</p>
+                      <p style={{ fontSize: 14 }}>{t.checkdone ? 'Đã hoàn thành' : 'Chưa hoàn thành'}</p>
                     </Box>
                     <Box sx={{ flex: '.5', display: 'flex', alignItems: 'center', color: 'var(--text)' }}>
                       <p style={{ fontSize: 14 }}>{abbreviateName(users)}</p>
@@ -1005,12 +1024,10 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                           <AssignmentTurnedInRoundedIcon fontSize="small" sx={{ color: t.done ? 'green' : 'unset' }} />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Drive">
-                        <Link href={`https://drive.google.com/drive/folders/${data.linkDrive}`} target="_blank">
-                          <IconButton size="small">
-                            <FolderRoundedIcon fontSize="small" />
-                          </IconButton>
-                        </Link>
+                      <Tooltip title="Duyệt công việc">
+                        <IconButton size="small" onClick={() => task_checkdoneclone_(t._id, t.done)}>
+                          <LibraryAddCheckRoundedIcon fontSize="small" sx={{ color: t.checkdone ? 'green' : 'unset' }} />
+                        </IconButton>
                       </Tooltip>
                       <Tooltip title="Gửi thông báo" sx={{ p: 1 }}>
                         <IconButton size="small" onClick={() => handleOpenSendDialog(t)}>
@@ -1088,9 +1105,7 @@ function UI_Student_List({ data, types, dataType, userss, token, user, project, 
                           </MenuItem>
                         }
                         title="Sửa thông tin công việc"
-                        // fields = form của subTask TẠI THỜI ĐIỂM MAP
                         fields={form}
-                        // Truyền kèm subTaskId khi lưu
                         onSave={(datax) => update_taskclone_save(datax, t._id)}
                       />
                       <Divider />

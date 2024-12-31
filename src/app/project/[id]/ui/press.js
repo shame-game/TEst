@@ -1,31 +1,17 @@
 "use client";
 import React from "react";
 
-// Hàm tính màu cho trạng thái
-function getStatusColor(status) {
-  switch (status) {
-    case "Hoàn thành":
-      return "#4CAF50"; // xanh lá
-    case "Chờ duyệt":
-      return "#eec800"; // vàng
-    case "Đang thực hiện":
-      return "#2196F3"; // xanh dương
-    default:
-      return "#000";
-  }
-}
-
 export default function ProgressCard({ subtask }) {
   // Tính toán các giá trị từ `subtask`
   const totalTasks = subtask.length;
 
   // Phân loại công việc theo trạng thái
-  const completedTasks = subtask.filter((task) => task.doerDone).length; // Hoàn thành
+  const completedTasks = subtask.filter((task) => task.checkdone).length; // Hoàn thành
   const pendingApprovalTasks = subtask.filter(
-    (task) => !task.doerDone && task.done
+    (task) => !task.checkdone && task.done
   ).length; // Chờ duyệt
   const inProgressTasks = subtask.filter(
-    (task) => !task.doerDone && !task.done
+    (task) => !task.checkdone && !task.done
   ).length; // Đang thực hiện
 
   // Tính phần trăm từng loại công việc
@@ -45,7 +31,7 @@ export default function ProgressCard({ subtask }) {
         backgroundColor: "#fff",
         borderRadius: "8px",
         padding: 24,
-        marginBottom: "20px",
+        marginBottom: 16,
         border: "thin solid var(--background_1)",
         fontFamily: "system-ui, sans-serif",
       }}
