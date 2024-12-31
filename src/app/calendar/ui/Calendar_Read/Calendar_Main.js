@@ -1,14 +1,19 @@
 "use client";
-
+import { formatDateToDDMMYYYY } from "@/app/function";
 import { useState } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
 } from "@mui/material";
-
+import {
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Typography,
+} from "@mui/material";
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 /** 
  * Tạo ma trận 6 hàng (mỗi hàng 7 ngày) cho tháng [year-month].
  */
@@ -96,14 +101,12 @@ export default function Calendar_Main({
       ) {
         const day = date.getDate();
         if (!eventMap[day]) eventMap[day] = [];
-
-        // Lưu cả subTask để hiển thị trong dialog, 
-        // nhưng ngày trên lịch chỉ hiển thị tên task chính
         eventMap[day].push({
           title: t.name,
-          color: "#ffcccb", // Bạn có thể tuỳ chỉnh
+          color: "#ffcccb",
           project: project.find((p) => p._id === t.project)?.name || "Unknown",
-          subTask: t.subTask || [], // gắn subTask vào để hiển thị khi mở dialog
+          subTask: t.subTask || [],
+          checkerDone: t.checkerDone
         });
       }
     }
@@ -143,6 +146,7 @@ export default function Calendar_Main({
   const handleMouseLeave = () => {
     setHoveredDay(null);
   };
+  console.log(selectedTasks);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
@@ -258,41 +262,109 @@ export default function Calendar_Main({
       </div>
 
       {/* Dialog hiển thị chi tiết công việc (task chính + subTask) */}
-      <Dialog open={openDialog} onClose={handleCloseDialog} fullWidth maxWidth="sm">
-        <DialogTitle>Công việc ngày {selectedDay}</DialogTitle>
-        <DialogContent dividers>
+      <Dialog open={openDialog} onClose={handleCloseDialog} fullWidth maxWidth="md">
+        <div className="Title_Popup" style={{ padding: 16, borderBottom: 'thin solid var(--background_1)' }}>
+          Công việc ngày {selectedDay}
+        </div>
+        <DialogContent dividers className="Wrap_Scroll_n" style={{ background: 'var(--background)' }}>
           {selectedTasks.length === 0 ? (
             <p>Không có công việc nào</p>
           ) : (
             selectedTasks.map((taskItem, idx) => (
-              <div key={idx} style={{ marginBottom: "16px" }}>
-                <p style={{ fontWeight: "bold", marginBottom: 4 }}>
-                  {taskItem.title}
-                </p>
-                <p style={{ marginLeft: 16, marginTop: 0, color: "#888" }}>
-                  Dự án: {taskItem.project}
-                </p>
+              <Accordion key={idx} sx={{ marginBottom: 1 }}>
+                <AccordionSummary
+                  expandIcon={<ExpandMoreIcon />}
+                  aria-controls={`panel-content-${idx}`}
+                  id={`panel-header-${idx}`}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: '12px' }}>
+                    <p className="text_3" >
+                      {taskItem.title.length > 200
+                        ? `${taskItem.title.substring(0, 200)}...`
+                        : taskItem.title} ({taskItem.project})
+                    </p>
+                    <span
+                      style={{
+                        backgroundColor: taskItem.checkerDone ? "#28a745" : "red",
+                        color: "#fff",
+                        borderRadius: "16px",
+                        padding: '3px 5px',
+                        fontSize: "13px",
+                        height: 'max-content',
+                        display: 'flex',
+                        alignItems: 'center',
+                        paddingRight: 8,
+                        gap: 3
+                      }}
+                    >
+                      {taskItem.checkerDone ? <><CheckCircleRoundedIcon sx={{ fontSize: 18 }} />Đã duyệt</> :
+                        <><CancelRoundedIcon sx={{ fontSize: 19, color: 'white' }} />Chưa duyệt</>}
+                    </span>
+                  </div>
+                </AccordionSummary>
 
-                {/* Hiển thị subTask nếu có */}
-                {taskItem.subTask && taskItem.subTask.length > 0 && (
-                  <ul style={{ marginTop: 4, paddingLeft: "30px" }}>
-                    {taskItem.subTask.map((st, sidx) => (
-                      <li key={sidx} style={{ marginBottom: "4px" }}>
-                        <strong>{st.name}</strong> 
-                        {st.detail ? ` - ${st.detail}` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                <AccordionDetails>
+                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "10px" }}>
+                    {taskItem.subTask && taskItem.subTask.length > 0 ? (
+                      taskItem.subTask.map((subTask, sIdx) => (
+                        <div key={sIdx} style={{ padding: "8px 0", borderBottom: "1px solid #eee" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              marginBottom: "5px",
+                              gap: 8,
+                            }}
+                          >
+                            <strong>{subTask.name}</strong>
+                            <span
+                              style={{
+                                backgroundColor: "#28a745",
+                                color: "#fff",
+                                borderRadius: "8px",
+                                padding: "2px 8px",
+                                fontSize: "12px",
+                              }}
+                            >
+                              {subTask.taskCategory.name}
+                            </span>
+                            <span
+                              style={{
+                                backgroundColor: "#28a745",
+                                color: "#fff",
+                                borderRadius: "8px",
+                                padding: "2px 8px",
+                                fontSize: "12px",
+                              }}
+                            >
+                              {subTask.checkdone === true && subTask.done === true
+                                ? "Hoàn thành"
+                                : subTask.checkdone === false && subTask.done === false
+                                  ? "Đang thực hiện"
+                                  : "Chờ duyệt"}
+                            </span>
+                          </div>
+
+                          {/* Thông tin chi tiết subTask */}
+                          <div style={{ fontSize: "14px", color: "#777", marginBottom: 3 }}>
+                            Ngày bắt đầu: {formatDateToDDMMYYYY(subTask.startDate)}
+                          </div>
+                          <div style={{ fontSize: "14px" }}>
+                            Người thực hiện: {subTask.doer.name}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <Typography variant="body2" color="text.secondary">
+                        Không có công việc con
+                      </Typography>
+                    )}
+                  </div>
+                </AccordionDetails>
+              </Accordion>
             ))
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseDialog} variant="outlined" color="primary">
-            Đóng
-          </Button>
-        </DialogActions>
       </Dialog>
     </div>
   );
