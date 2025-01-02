@@ -10,9 +10,6 @@ export default async function Page({ params }) {
   const leader = getFtoF(data.leader, user, '_id')
   return (
     <div style={{ width: '100%', background: 'white', padding: 16 }}>
-      <p className='text_2' style={{ borderBottom: '1px solid #ccc', paddingBottom: '8px', fontWeight: 'bold' }}>
-        Thành viên trong dự án
-      </p>
       <Main user={user} members={members} leader={leader} data={data} />
     </div>
   )

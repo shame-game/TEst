@@ -469,3 +469,25 @@ a {
 .custom-checkbox input:checked+.checkmark::after {
   display: block;
 }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 50%;
+  cursor: pointer;
+  background-color: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.icon-button:hover {
+  background-color: #f0f0f0;
+}
+
+.icon-svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  transition: fill 0.2s ease;
+}
