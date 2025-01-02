@@ -198,65 +198,81 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   // ==============================
   const fetchAISuggestions = async () => {
     setLoading(true);
-    try {
-      let aiContent = promptText || 'Hãy đề xuất các bước cụ thể để thực hiện công việc khoảng 300 kí tự:';
-
-      if (formData.name) aiContent += ` {name}`;
-      const taskCategoryName = dataType.find(item => item._id === formData.taskCategory)?.name || '';   //Task Category Name
-      if (taskCategoryName) aiContent += ` {taskCategory}`;
-      const doerName = users.find(item => item._id === formData.doer)?.Name || '';   //Doer Name
-      if (doerName) aiContent += ` {doer}`;
-      const projectName = projects.find(item => item._id === formData.project)?.name || '';   //Project Name
-      if (projectName) aiContent += ` {project}`;
-      if (formData.startDate) aiContent += ` {startDate}`;
-      if (formData.endDate) aiContent += ` {endDate}`;
-      if (formData.notes) aiContent += ` {notes}`;
-
-      // const d = projects.find(item => item._id === formData.project)?.members
-      // console.log(d)
-      if (projectDescription) aiContent += ` {projectDescription}`;
-
-      let contentWithValues = aiContent
-        .replace('{name}', formData.name || '')
-        .replace('{taskCategory}', taskCategoryName || '')
-        .replace('{doer}', doerName || '')
-        .replace('{startDate}', formData.startDate || '')
-        .replace('{endDate}', formData.endDate || '')
-        .replace('{project}', projectName || '')
-        .replace('{notes}', formData.notes || '')
-        .replace('{projectDescription}', projectDescription || '')
-      contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}| {projectDescription}/g, '');
-      // console.log(contentWithValues);
-      const res = await fetch('/api/openAi', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: 'user',
-              content: contentWithValues,
-            },
-          ],
-        }),
-      });
-
-      if (!res.ok) {
-        alert('Bạn không có quyền thực hiện tính năng này');
-      } else {
-        const datas = await res.json();
-        const suggestion = datas.choices[0].message.content || 'Không có gợi ý từ AI';
-        setFormData((prev) => ({
-          ...prev,
-          detail: prev.detail + suggestion,
-        }));
+    const maxRetries = 3;
+    const baseDelay = 2000; // 2 seconds
+  
+    const fetchWithRetry = async (retryCount = 0) => {
+      try {
+        let aiContent = promptText || 'Hãy đề xuất các bước cụ thể để thực hiện công việc khoảng 300 kí tự:';
+        if (formData.name) aiContent += ` {name}`;
+        const taskCategoryName = dataType.find(item => item._id === formData.taskCategory)?.name || '';
+        if (taskCategoryName) aiContent += ` {taskCategory}`;
+        const doerName = users.find(item => item._id === formData.doer)?.Name || '';
+        if (doerName) aiContent += ` {doer}`;
+        const projectName = projects.find(item => item._id === formData.project)?.name || '';
+        if (projectName) aiContent += ` {project}`;
+        if (formData.startDate) aiContent += ` {startDate}`;
+        if (formData.endDate) aiContent += ` {endDate}`;
+        if (formData.notes) aiContent += ` {notes}`;
+        if (projectDescription) aiContent += ` {projectDescription}`;
+  
+        let contentWithValues = aiContent
+          .replace('{name}', formData.name || '')
+          .replace('{taskCategory}', taskCategoryName || '')
+          .replace('{doer}', doerName || '')
+          .replace('{startDate}', formData.startDate || '')
+          .replace('{endDate}', formData.endDate || '')
+          .replace('{project}', projectName || '')
+          .replace('{notes}', formData.notes || '')
+          .replace('{projectDescription}', projectDescription || '');
+        contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}| {projectDescription}/g, '');
+  
+        const res = await fetch('/api/openAi', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: [
+              {
+                role: 'user',
+                content: contentWithValues,
+              },
+            ],
+          }),
+        });
+  
+        if (!res.ok) {
+          if (res.status === 504 && retryCount < maxRetries) {
+            const delay = baseDelay * Math.pow(2, retryCount);
+            console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            return fetchWithRetry(retryCount + 1);
+            } else {
+              alert('Không có gợi ý từ ai');
+          }
+        } else {
+          const datas = await res.json();
+          const suggestion = datas.choices[0].message.content || 'Không có gợi ý từ AI';
+          setFormData((prev) => ({
+            ...prev,
+            detail: prev.detail + suggestion,
+          }));
+        }
+      } catch (error) {
+        if (retryCount < maxRetries) {
+          const delay = baseDelay * Math.pow(2, retryCount);
+console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          return fetchWithRetry(retryCount + 1);
+        } else {
+          setAiError('Không thể lấy gợi ý từ AI. Vui lòng thử lại sau.');
+        }
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      setAiError('Không thể lấy gợi ý từ AI. Vui lòng thử lại sau.');
-    } finally {
-      setLoading(false);
-    }
+    };
+    await fetchWithRetry();
   };
 
   const handleDropdownClick = (event) => {
