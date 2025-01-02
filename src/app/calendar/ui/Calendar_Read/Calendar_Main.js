@@ -189,13 +189,14 @@ export default function Calendar_Main({
         className="Wrap_Scroll_n"
       >
         {/* Header các ngày trong tuần */}
+        <div style={headerCellStyle}><p className="text_4">Chủ nhật</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 2</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 3</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 4</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 5</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 6</p></div>
         <div style={headerCellStyle}><p className="text_4">Thứ 7</p></div>
-        <div style={headerCellStyle}><p className="text_4">Chủ nhật</p></div>
+
 
         {/* Body: 6 tuần x 7 ngày */}
         {weeks.map((week, widx) =>
