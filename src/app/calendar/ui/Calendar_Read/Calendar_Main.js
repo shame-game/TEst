@@ -1,9 +1,11 @@
 "use client";
-import { formatDateToDDMMYYYY } from "@/app/function";
+import Box from "@mui/material/Box";
 import { useState } from "react";
+import { formatDateToDDMMYYYY } from "@/app/function";
 import {
   Dialog,
   DialogContent,
+  IconButton,
 } from "@mui/material";
 import {
   Accordion,
@@ -15,7 +17,7 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import Link from "next/link";
-
+import InfoIcon from '@mui/icons-material/Info';
 function getMonthMatrix(year, month) {
   const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
   const lastDate = new Date(year, month, 0).getDate();
@@ -51,12 +53,21 @@ export default function Calendar_Main({
 
   // State dùng để lưu ngày được hover
   const [hoveredDay, setHoveredDay] = useState(null);
-
+  const [openSubtaskDialog, setOpenSubtaskDialog] = useState(false);
+  const [selectedSubtask, setSelectedSubtask] = useState(null);
+  const [selectedParentDetails, setSelectedParentDetails] = useState({ projectName: "", linkDrive: "" });
   // State và hàm xử lý dialog
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedDay, setSelectedDay] = useState(null); // ví dụ: 10, 12,...
   const [selectedTasks, setSelectedTasks] = useState([]); // danh sách task trong ngày
-
+  const handleSubtaskClick = (subTask, parentTask) => {
+    setSelectedSubtask(subTask);
+    setSelectedParentDetails({
+      projectName: parentTask.project,
+      linkDrive: parentTask.linkDrive,
+    });
+    setOpenSubtaskDialog(true);
+  };
   // Lọc công việc theo filters và tháng (chỉ lọc task chính, KHÔNG gộp subTask)
   const filteredTasks = task.filter((t) => {
     // Tìm dự án của task
@@ -334,11 +345,22 @@ export default function Calendar_Main({
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              marginBottom: "5px",
                               gap: 8,
                             }}
                           >
-                            <strong>{subTask.name}</strong>
+                            <p className="text_3">{subTask.name}</p>
+
+                            <div
+                              style={{
+                                cursor: "pointer",
+                              }}
+                              onClick={() => handleSubtaskClick(subTask, taskItem)}
+                            >
+                              <IconButton size="small">
+                                <InfoIcon style={{ fontSize: '22px' }} />
+                              </IconButton>
+
+                            </div>
                             <span
                               style={{
                                 backgroundColor: "#28a745",
@@ -353,8 +375,10 @@ export default function Calendar_Main({
                             <span
                               style={{
                                 backgroundColor: subTask.checkdone === true && subTask.done === true
-                                  ? "#28a745" : subTask.checkdone === false && subTask.done === false
-                                    ? "var(--main)" : "#dbc200",
+                                  ? "#28a745"
+                                  : subTask.checkdone === false && subTask.done === false
+                                    ? "var(--main)"
+                                    : "#dbc200",
                                 color: "#fff",
                                 borderRadius: "8px",
                                 padding: "2px 8px",
@@ -368,14 +392,8 @@ export default function Calendar_Main({
                                   : "Chờ duyệt"}
                             </span>
                           </div>
-
-                          {/* Thông tin chi tiết subTask */}
-                          <div style={{ fontSize: "14px", color: "#777", marginBottom: 3 }}>
-                            Ngày bắt đầu: {formatDateToDDMMYYYY(subTask.startDate)}
-                          </div>
-                          <div style={{ fontSize: "14px" }}>
-                            Người thực hiện: {subTask.doer.name}
-                          </div>
+                          <div style={{ fontSize: "14px", color: "#777", paddingBottom: 5 }}> Ngày bắt đầu: {formatDateToDDMMYYYY(subTask.startDate)} </div>
+                          <div className="text_4"> Người thực hiện: {subTask.doer.name} </div>
                         </div>
                       ))
                     ) : (
@@ -390,7 +408,120 @@ export default function Calendar_Main({
           )}
         </DialogContent>
       </Dialog>
-    </div>
+      <Dialog open={openSubtaskDialog} onClose={() => setOpenSubtaskDialog(false)} fullWidth maxWidth="sm">
+        {selectedSubtask && (
+          <Task_Detailsb
+            data={selectedSubtask}
+            projectName={selectedParentDetails.projectName}
+            linkdrive={selectedParentDetails.linkDrive}
+          />
+        )}
+      </Dialog>
+    </div >
+  );
+}
+
+export function Task_Detailsb({ data, projectName, linkdrive }) {
+  return (
+    <>
+      <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
+        Chi tiết công việc
+      </Box>
+      <Box sx={{ p: 2, bgcolor: 'var(--background)', pt: 1, maxHeight: '80vh' }}>
+        <div style={{ flex: 1 }}>
+          <p className="Title_Popup" style={{ padding: '4px 0 12px 0' }}>Thông tin</p>
+          <div
+            style={{
+              display: 'flex',
+              gap: 8,
+              flexDirection: 'column',
+              padding: 12,
+              border: 'thin solid var(--background_1)',
+              borderRadius: 3,
+              background: 'white'
+            }}
+          >
+            <div style={{}}>
+              <span className='text_3' style={{ fontWeight: 500, marginRight: 6 }}>Công việc:</span><span> {data.name}</span>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <p className='text_3' style={{ fontWeight: 500 }}>Loại công việc:</p> {data.taskCategory.name}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <p className='text_3' style={{ fontWeight: 500 }}>Thời gian thực hiện: </p>
+              {data.startDate === data.endDate ? data.startDate : `${data.startDate} - ${data.endDate}`}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <p className='text_3' style={{ fontWeight: 500 }}>Trạng thái hoàn thành:</p>
+              {data.doerDone ? 'Hoàn thành' : 'Chưa hoàn thành'}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <p className='text_3' style={{ fontWeight: 500 }}>Ghi chú:</p> {data.notes}
+            </div>
+          </div>
+        </div>
+        <p className="Title_Popup" style={{ padding: '12px 0 12px 0' }}>Chi tiết công việc</p>
+        <div
+          style={{
+            display: 'flex',
+            gap: 8,
+            flexDirection: 'column',
+            padding: 12,
+            border: 'thin solid var(--background_1)',
+            borderRadius: 3,
+            background: 'white'
+          }}
+        >
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div className='text_3' style={{ fontWeight: 500 }}>
+              Chi tiết công việc:
+              <div
+                style={{
+                  whiteSpace: 'pre-wrap',
+                  wordWrap: 'break-word',
+                  width: '100%',
+                  overflowWrap: 'break-word',
+                  padding: '10px',
+                  lineHeight: '1.5'
+                }}
+              >
+                {data.detail}
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="Title_Popup" style={{ margin: '12px 0 12px 0' }}>Tài nguyên</p>
+        <Link href={`https://drive.google.com/drive/folders/${linkdrive}`} target='_blank' sx={{ mb: 12 }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: 8,
+              padding: 12,
+              border: 'thin solid var(--background_1)',
+              borderRadius: 3,
+              background: 'white',
+              width: 'calc(100% - 24px)'
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                p: 0.5,
+              }}
+            >
+              <img
+                src='https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg'
+                alt='drive-icon'
+                loading="lazy"
+              />
+              <Box>{projectName} - {data.name}</Box>
+            </Box>
+          </div>
+        </Link>
+      </Box>
+    </>
   );
 }
 
