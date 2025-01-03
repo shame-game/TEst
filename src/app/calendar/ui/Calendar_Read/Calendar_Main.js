@@ -14,9 +14,8 @@ import {
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
-/** 
- * Tạo ma trận 6 hàng (mỗi hàng 7 ngày) cho tháng [year-month].
- */
+import Link from "next/link";
+
 function getMonthMatrix(year, month) {
   const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
   const lastDate = new Date(year, month, 0).getDate();
@@ -305,7 +304,29 @@ export default function Calendar_Main({
                 </AccordionSummary>
 
                 <AccordionDetails>
-                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "10px" }}>
+                  <Link href={`https://drive.google.com/drive/folders/${taskItem.linkDrive}`} target="_blank">
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 16,
+                        padding: 12,
+                        border: 'thin solid var(--background_1)',
+                        borderRadius: 3,
+                        background: 'white',
+                        width: 'calc(100% - 24px)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 0.5 }}>
+                        <img
+                          src="https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg"
+                          alt="drive-icon"
+                          loading="lazy"
+                        />
+                        <div>Tài nguyên công việc</div>
+                      </div>
+                    </div>
+                  </Link>
+                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "10px", marginTop: 16 }}>
                     {taskItem.subTask && taskItem.subTask.length > 0 ? (
                       taskItem.subTask.map((subTask, sIdx) => (
                         <div key={sIdx} style={{ padding: "8px 0", borderBottom: "1px solid #eee" }}>
