@@ -25,7 +25,7 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   const [prompt, setPrompt] = useState([]);
   const [promptText, setPromptText] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
-  const [selectedAI, setSelectedAI] = useState('ChatGPT');
+  const [selectedAI, setSelectedAI] = useState('Gemini');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [subTasks, setSubTasks] = useState([]);
 
@@ -604,10 +604,10 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
           Xác nhận
         </div>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: '16px' }}>
-          <p className="text_3_m">Bạn có muốn tạo công việc này không?</p>
+          <p className="text_3_m">Bạn có muốn tạo công việc con này không?</p>
           {subTasks.length > 0 && (
             <p className="text_3_m">
-              Có {subTasks.length} task clone: {subTasks.join(', ')}
+              Có {subTasks.length} task con: {subTasks.join(', ')}
             </p>
           )}
         </Box>
