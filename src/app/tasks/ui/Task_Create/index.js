@@ -570,10 +570,34 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
                 </Grid>
 
                 <Grid item xs={6}>
+                  <div style={{ position: 'relative' }}>
                   <TextField label="Chi tiết công việc *" name="details" value={formData.detail} variant="filled" onChange={handleChange('detail')} required multiline rows={17.8} fullWidth />
                   {aiError && (
                     <p style={{ color: 'red', marginTop: '8px' }}>{aiError}</p>
                   )}
+                  <Tooltip
+                      title={
+                        <div style={{ fontSize: '1.5em' }}>
+                          <p>Bạn có thể tạo task con bằng cách bắt đầu và kết thúc bằng dấu +.</p>
+                          <p>VD: +công việc 1+.</p>
+                        </div>
+                      }
+                      arrow
+                      placement="right"
+                    >
+                      <IconButton
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          right: 0,
+                          padding: 4,
+                        }}
+                        color="default"
+                      >
+                        <InfoIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
                 </Grid>
               </Grid>
             </Grid>

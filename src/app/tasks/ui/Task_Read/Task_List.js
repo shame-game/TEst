@@ -1023,7 +1023,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Duyệt công việc">
-                        <IconButton size="small" onClick={() => task_checkdoneclone_(t._id, t.done)}>
+                        <IconButton size="small" onClick={() => task_checkdoneclone_(t._id, t.checkdone)}>
                           <LibraryAddCheckRoundedIcon fontSize="small" sx={{ color: t.checkdone ? 'green' : 'unset' }} />
                         </IconButton>
                       </Tooltip>
