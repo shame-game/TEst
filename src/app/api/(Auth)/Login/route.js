@@ -46,7 +46,6 @@ export async function POST(request) {
           Email: email,
           Name: data.lastName + ' ' + data.firstName,
           Phone: data.phone ? data.phone : '',
-          Address: data.address ? data.address : '',
           Avatar: data.avatarUrl ? data.avatarUrl : '',
           Role: 'Nhân viên'
         });

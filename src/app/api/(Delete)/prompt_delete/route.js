@@ -2,6 +2,7 @@ import PostPrompt from "@/models/postPrompt"
 import { authenticate } from '@/utils/authenticate'
 import { NextResponse } from 'next/server'
 import connectDB from "@/config/database"
+
 export const preferredRegion = process.env.area
 
 
