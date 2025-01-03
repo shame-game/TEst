@@ -490,36 +490,6 @@ export function Task_Detailsb({ data, projectName, linkdrive }) {
             </div>
           </div>
         </div>
-        <p className="Title_Popup" style={{ margin: '12px 0 12px 0' }}>Tài nguyên</p>
-        <Link href={`https://drive.google.com/drive/folders/${linkdrive}`} target='_blank' sx={{ mb: 12 }}>
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              padding: 12,
-              border: 'thin solid var(--background_1)',
-              borderRadius: 3,
-              background: 'white',
-              width: 'calc(100% - 24px)'
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                p: 0.5,
-              }}
-            >
-              <img
-                src='https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg'
-                alt='drive-icon'
-                loading="lazy"
-              />
-              <Box>{projectName} - {data.name}</Box>
-            </Box>
-          </div>
-        </Link>
       </Box>
     </>
   );
