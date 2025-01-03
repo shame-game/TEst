@@ -29,14 +29,14 @@ export default function Main({ dbprompt = [] }) {
   const fields = useMemo(() => {
     return [
       { type: "input", name: "name", label: "Tên prompt" },
-      { type: "input", name: "prompt", label: "prompt" },
       {
         type: "select",
         name: "tag",
-        label: "tag",
+        label: "Tag",
         options: mappedDbPrompt,
         required: true,
       },
+      { type: "textarea", name: "prompt", label: "prompt" },
     ];
   }, [mappedDbPrompt]);
 
