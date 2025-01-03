@@ -331,7 +331,9 @@ export default function Calendar_Main({
                             </span>
                             <span
                               style={{
-                                backgroundColor: "#28a745",
+                                backgroundColor: subTask.checkdone === true && subTask.done === true
+                                  ? "#28a745" : subTask.checkdone === false && subTask.done === false
+                                    ? "var(--main)" : "#dbc200",
                                 color: "#fff",
                                 borderRadius: "8px",
                                 padding: "2px 8px",
