@@ -20,13 +20,14 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import dayjs from 'dayjs';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { infoBoxStyle, infoBoxTitle, infoBoxNumber } from '../ui/press';
 import { Pie_Chart } from '@/components/svg';
 import Project_AddMember from '../components/Project_ID_Create';
 import fetchApi from '@/utils/API_suport/fetchData';
 import Popup_Form_0 from '@/utils/Extensions_UI/Popup_Form_0';
+import "@/../public/Roboto-Light-normal";
+import { jsPDF } from "jspdf";
+import "jspdf-autotable";
 
 function formatDateToDDMMYYYY(dateString) {
   if (!dateString) return '';
@@ -246,7 +247,7 @@ export default function Main({ data, members, leader, user }) {
     }
     try {
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-      doc.setFont('helvetica', 'normal');
+      doc.setFont("Roboto-Light", "normal");
       doc.setFontSize(14);
       const title = 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM';
       const pageWidth = doc.internal.pageSize.getWidth();
@@ -267,12 +268,15 @@ export default function Main({ data, members, leader, user }) {
         },
         margin: { left: 40, right: 40 },
       });
+      console.log(doc);
+      
       doc.save('BaoCaoCongViec.pdf');
     } catch (error) {
       console.error('Lỗi khi xuất PDF:', error);
       alert('Có lỗi xảy ra khi xuất PDF. Vui lòng kiểm tra console.');
     }
   };
+
 
   const handleEditRole = (userItem) => {
     setSelectedUserForRole(userItem);
