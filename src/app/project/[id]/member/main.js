@@ -372,7 +372,7 @@ export default function Main({ data, members, leader, user }) {
             >
               <div style={{ display: 'flex', gap: 8, padding: 16, alignItems: 'center' }}>
                 <Image
-                  src={userItem.avatar || 'https://lh3.googleusercontent.com/d/1IG0rlPXPN9Perh8rvvQGT4_9kqcbixLz'}
+                  src={userItem.avatar || 'https://lh3.googleusercontent.com/d/1S0ozenwGvDwjWs4F0hbe3E87MUt6cFvQ'}
                   alt="Avatar"
                   width={50}
                   height={50}

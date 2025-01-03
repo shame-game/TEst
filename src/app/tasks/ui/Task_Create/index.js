@@ -214,11 +214,15 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
 
         for (const subTaskName of subTasks) {
           try {
+            const taskCategoryName = dataType.find(item => item._id === formData.taskCategory)?.name || '';
             const subTaskData = {
               ...formData,
-              taskCategory: formData.taskCategory,
+              taskCategory: {
+                name: taskCategoryName,
+                _id: formData.taskCategory,
+              },
               name: subTaskName,
-              detail:subTaskName,
+              detail: subTaskName,
               doer: { 
                 id: formData.doer, 
                 name: getFtoF(formData.doer, users, '_id')[0].Name 
