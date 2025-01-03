@@ -10,8 +10,6 @@ import { setValueInpue } from '@/app/function';
 import fetchApi from '@/utils/API_suport/fetchData';
 
 export default function Project_AddMember({ users, members, project }) {
-
-
   const idsInArray2 = new Set(members.map(item => item._id));
   const filteredArray = users.filter(item => !idsInArray2.has(item._id));
   const SelectUser = setValueInpue(filteredArray, 'Name', '_id')

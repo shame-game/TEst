@@ -2,6 +2,7 @@
 import React from "react";
 
 export default function ProgressCard({ subtask }) {
+  
   // Tính toán các giá trị từ `subtask`
   const totalTasks = subtask.length;
 
@@ -126,7 +127,7 @@ export default function ProgressCard({ subtask }) {
 }
 
 // Một số style tái sử dụng
-const infoBoxStyle = (bgColor) => ({
+export const infoBoxStyle = (bgColor) => ({
   backgroundColor: bgColor,
   color: "#fff",
   padding: "10px 15px",
@@ -136,13 +137,13 @@ const infoBoxStyle = (bgColor) => ({
   minWidth: "120px",
 });
 
-const infoBoxTitle = {
+export const infoBoxTitle = {
   fontSize: "0.9rem",
   fontWeight: "bold",
   marginBottom: "5px",
 };
 
-const infoBoxNumber = {
+export const infoBoxNumber = {
   fontSize: "1.2rem",
   fontWeight: "bold",
   lineHeight: "1.2",

@@ -7,12 +7,8 @@ export const preferredRegion = process.env.area
 
 export async function POST(request) {
   try {
-    // Xác thực người dùng
     const { user, body } = await authenticate(request)
-    // Kết nối DB
     await connectDB();
-
-    // Lấy dữ liệu từ body
     const { members, role, project } = body
 
     if (!members || role == undefined) {

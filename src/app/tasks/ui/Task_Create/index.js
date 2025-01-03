@@ -13,6 +13,7 @@ import AddIcon from '@mui/icons-material/Add';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import InfoIcon from '@mui/icons-material/Info';
+import { getFtoF } from '@/app/function';
 
 export default function TaskCreate({ dataProject, users, dataType, token, user, projects }) {
   const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +25,9 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   const [prompt, setPrompt] = useState([]);
   const [promptText, setPromptText] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
+  const [selectedAI, setSelectedAI] = useState('ChatGPT');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [subTasks, setSubTasks] = useState([]);
 
   useEffect(() => {
     const fetchPrompt = async () => {
@@ -156,19 +160,37 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
   //  5. Lưu (Save)
   // ==============================
   const handleSave = async () => {
-    let h;
-    for (let i in projects) {
-      if (projects[i]._id == formData.project) {
-        h = projects[i].leader[0]
-        break
-      }
-    }
-    formData.checker = h
     if (!validateForm()) {
       setOpenx(true);
       return;
     }
+
+    // Extract subTasks from detail
+    const detailText = formData.detail;
+    const regex = /\+(.*?)\+/g;
+    let match;
+    const extractedSubTasks = [];
+    while ((match = regex.exec(detailText)) !== null) {
+      extractedSubTasks.push(match[1].trim());
+    }
+    setSubTasks(extractedSubTasks);
+
+    // Open confirmation dialog
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmSave = async () => {
+    setConfirmOpen(false);
     setIsLoading(true);
+
+    let h;
+    for (let i in projects) {
+      if (projects[i]._id == formData.project) {
+        h = projects[i].leader[0];
+        break;
+      }
+    }
+    formData.checker = h;
 
     try {
       const response = await fetch(`https://todo.tr1nh.net/api/task`, {
@@ -180,8 +202,51 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
         body: JSON.stringify(formData),
       });
       if (response.ok) {
-        handleClose();
+        const datas = await response.json(); 
+        const detailText = formData.detail;
+        const subTasks = [];
+
+        const regex = /\+(.*?)\+/g;
+        let match;
+        while ((match = regex.exec(detailText)) !== null) {
+          subTasks.push(match[1].trim());
+        }
+
+        for (const subTaskName of subTasks) {
+          try {
+            const subTaskData = {
+              ...formData,
+              taskCategory: formData.taskCategory,
+              name: subTaskName,
+              detail:subTaskName,
+              doer: { 
+                id: formData.doer, 
+                name: getFtoF(formData.doer, users, '_id')[0].Name 
+              }
+            };
+            const response = await fetch(`/api/Task_create_clone`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                taskId: datas.data._id,
+                subTask: subTaskData,
+                source: 1,
+              }),
+            });
+            if (!response.ok) {
+              const errorData = await response.json();
+              alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+            }
+          } catch (error) {
+            alert(`Đã xảy ra lỗi: ${error.message}`);
+          }
+        }
         window.location.reload();
+        setIsLoading(false);
+        handleClose();
       } else {
         setMesE('Tạo công việc không thành công!');
         setOpenx(true);
@@ -192,42 +257,47 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
     } finally {
       setIsLoading(false);
     }
-  }
+  };
+
+
   // ==============================
   //  6. Gọi OpenAI (nếu cần)
   // ==============================
+  const handleAIChange = (event) => {
+    setSelectedAI(event.target.value);
+  };
+
   const fetchAISuggestions = async () => {
     setLoading(true);
-    const maxRetries = 3;
-    const baseDelay = 2000; // 2 seconds
-  
-    const fetchWithRetry = async (retryCount = 0) => {
-      try {
-        let aiContent = promptText || 'Hãy đề xuất các bước cụ thể để thực hiện công việc khoảng 300 kí tự:';
-        if (formData.name) aiContent += ` {name}`;
-        const taskCategoryName = dataType.find(item => item._id === formData.taskCategory)?.name || '';
-        if (taskCategoryName) aiContent += ` {taskCategory}`;
-        const doerName = users.find(item => item._id === formData.doer)?.Name || '';
-        if (doerName) aiContent += ` {doer}`;
-        const projectName = projects.find(item => item._id === formData.project)?.name || '';
-        if (projectName) aiContent += ` {project}`;
-        if (formData.startDate) aiContent += ` {startDate}`;
-        if (formData.endDate) aiContent += ` {endDate}`;
-        if (formData.notes) aiContent += ` {notes}`;
-        if (projectDescription) aiContent += ` {projectDescription}`;
-  
-        let contentWithValues = aiContent
-          .replace('{name}', formData.name || '')
-          .replace('{taskCategory}', taskCategoryName || '')
-          .replace('{doer}', doerName || '')
-          .replace('{startDate}', formData.startDate || '')
-          .replace('{endDate}', formData.endDate || '')
-          .replace('{project}', projectName || '')
-          .replace('{notes}', formData.notes || '')
-          .replace('{projectDescription}', projectDescription || '');
-        contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}| {projectDescription}/g, '');
-  
-        const res = await fetch('/api/openAi', {
+    try {
+      let aiContent = promptText || 'Hãy đề xuất các bước cụ thể để thực hiện công việc khoảng 300 kí tự:';
+      if (formData.name) aiContent += ` {name}`;
+      const taskCategoryName = dataType.find(item => item._id === formData.taskCategory)?.name || '';   //Task Category Name
+      if (taskCategoryName) aiContent += ` {taskCategory}`;
+      const doerName = users.find(item => item._id === formData.doer)?.Name || '';   //Doer Name
+      if (doerName) aiContent += ` {doer}`;
+      const projectName = projects.find(item => item._id === formData.project)?.name || '';   //Project Name
+      if (projectName) aiContent += ` {project}`;
+      if (formData.startDate) aiContent += ` {startDate}`;
+      if (formData.endDate) aiContent += ` {endDate}`;
+      if (formData.notes) aiContent += ` {notes}`;
+      if (projectDescription) aiContent += ` {projectDescription}`;
+
+      let contentWithValues = aiContent
+        .replace('{name}', formData.name || '')
+        .replace('{taskCategory}', taskCategoryName || '')
+        .replace('{doer}', doerName || '')
+        .replace('{startDate}', formData.startDate || '')
+        .replace('{endDate}', formData.endDate || '')
+        .replace('{project}', projectName || '')
+        .replace('{notes}', formData.notes || '')
+        .replace('{projectDescription}', projectDescription || '')
+      contentWithValues = contentWithValues.replace(/ {name}| {taskCategory}| {doer}| {project}| {startDate}| {endDate}| {notes}| {projectDescription}/g, '');
+      // console.log(contentWithValues);
+
+      let response;
+      if (selectedAI === 'ChatGPT') {
+        response = await fetch('/api/openAi', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -241,38 +311,41 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
             ],
           }),
         });
-  
-        if (!res.ok) {
-          if (res.status === 504 && retryCount < maxRetries) {
-            const delay = baseDelay * Math.pow(2, retryCount);
-            console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
-            await new Promise(resolve => setTimeout(resolve, delay));
-            return fetchWithRetry(retryCount + 1);
-            } else {
-              alert('Không có gợi ý từ ai');
-          }
-        } else {
-          const datas = await res.json();
-          const suggestion = datas.choices[0].message.content || 'Không có gợi ý từ AI';
-          setFormData((prev) => ({
-            ...prev,
-            detail: prev.detail + suggestion,
-          }));
-        }
-      } catch (error) {
-        if (retryCount < maxRetries) {
-          const delay = baseDelay * Math.pow(2, retryCount);
-console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
-          await new Promise(resolve => setTimeout(resolve, delay));
-          return fetchWithRetry(retryCount + 1);
-        } else {
-          setAiError('Không thể lấy gợi ý từ AI. Vui lòng thử lại sau.');
-        }
-      } finally {
-        setLoading(false);
+      } else if (selectedAI === 'Gemini') {
+        response = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ body: contentWithValues }),
+        });
       }
-    };
-    await fetchWithRetry();
+
+      if (!response.ok) {
+        throw new Error('Không có gợi ý từ AI');
+      } else {
+        const datas = await response.json();
+        let suggestion = '';
+
+        if (selectedAI === 'ChatGPT') {
+          suggestion = datas.choices[0]?.message?.content || 'Không có gợi ý từ AI';
+        } else if (selectedAI === 'Gemini') {
+          suggestion = datas.output || 'Không có gợi ý từ AI';
+        }
+
+        setFormData((prev) => ({
+          ...prev,
+          detail: prev.detail + suggestion,
+        }));
+      }
+    } catch (error) {
+      setAiError('Không thể lấy gợi ý từ AI. Vui lòng thử lại sau.');
+      setTimeout(() => {
+        setAiError('');
+      }, 2000);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDropdownClick = (event) => {
@@ -308,8 +381,23 @@ console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
           }}
         >
           <p className='text_2'>Tạo công việc</p>
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'flex-end' }}>
-            <Button sx={{ ml: 1 }} variant="outlined" color="primary" onClick={handleDropdownClick}>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+            <FormControl variant="filled" fullWidth margin="normal" size="small" sx={{ width: 'auto', m: 0 }}>
+              <InputLabel id="ai-select-label">Chọn AI</InputLabel>
+              <Select
+                labelId="ai-select-label"
+                value={selectedAI}
+                onChange={handleAIChange}
+                size="small"
+                sx={{ width: '150px' }}
+              >
+                <MenuItem value="ChatGPT">ChatGPT</MenuItem>
+                <MenuItem value="Gemini">Gemini</MenuItem>
+              </Select>
+            </FormControl>
+
+            <Button sx={{ ml: 1 }} size="small" variant="outlined" color="primary" onClick={handleDropdownClick}>
               Gợi ý prompt AI cho loại công việc
             </Button>
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleDropdownClose}>
@@ -507,6 +595,26 @@ console.warn(`Retrying API call... Attempt ${retryCount + 1} after ${delay}ms`);
         <div style={{ borderTop: '2px solid var(--background_1)', padding: '8px 16px', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={handleClosex} variant="contained" color="primary">
             Tiếp tục
+          </Button>
+        </div>
+      </Dialog>
+      {/* Confirmation Dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="sm" fullWidth>
+        <div className="text_2" style={{ borderBottom: '2px solid var(--background_1)', padding: 16 }}>
+          Xác nhận
+        </div>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: '16px' }}>
+          <p className="text_3_m">Bạn có muốn tạo công việc này không?</p>
+          {subTasks.length > 0 && (
+            <p className="text_3_m">
+              Có {subTasks.length} task clone: {subTasks.join(', ')}
+            </p>
+          )}
+        </Box>
+        <div style={{ borderTop: '2px solid var(--background_1)', padding: '8px 16px', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <Button onClick={() => setConfirmOpen(false)}>Hủy</Button>
+          <Button onClick={handleConfirmSave} variant="contained" color="primary">
+            Xác nhận
           </Button>
         </div>
       </Dialog>

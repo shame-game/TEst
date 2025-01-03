@@ -1,99 +1,313 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import Button from "@mui/material/Button";
-import Tooltip from "@mui/material/Tooltip";
-import IconButton from "@mui/material/IconButton";
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
 import InfoRoundedIcon from '@mui/icons-material/InfoRounded';
 import LockPersonRoundedIcon from '@mui/icons-material/LockPersonRounded';
-import { Accordion, AccordionSummary, AccordionDetails, Typography } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
-import Link from "next/link";
+import Image from 'next/image';
+import { Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import Link from 'next/link';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
+import dayjs from 'dayjs';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { infoBoxStyle, infoBoxTitle, infoBoxNumber } from '../ui/press';
+import { Pie_Chart } from '@/components/svg';
+import Project_AddMember from '../components/Project_ID_Create';
+import fetchApi from '@/utils/API_suport/fetchData';
+import Popup_Form_0 from '@/utils/Extensions_UI/Popup_Form_0';
 
-import { Pie_Chart } from "@/components/svg";
-// import Project_AddMember từ file của bạn
-import Project_AddMember from "../components/Project_ID_Create";
-// import hàm fetchApi
-import fetchApi from "@/utils/API_suport/fetchData";
-
-// Ví dụ hàm formatDate đơn giản
 function formatDateToDDMMYYYY(dateString) {
-  if (!dateString) return "";
+  if (!dateString) return '';
   const date = new Date(dateString);
-  const d = date.getDate().toString().padStart(2, "0");
-  const m = (date.getMonth() + 1).toString().padStart(2, "0");
+  const d = date.getDate().toString().padStart(2, '0');
+  const m = (date.getMonth() + 1).toString().padStart(2, '0');
   const y = date.getFullYear();
   return `${d}/${m}/${y}`;
 }
 
+function getStartOfWeek() {
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const diff = now.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+  const start = new Date(now.setDate(diff));
+  start.setHours(0, 0, 0, 0);
+  return start;
+}
+function getEndOfWeek() {
+  const start = getStartOfWeek();
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+  return end;
+}
+function getStartOfMonth() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+}
+function getEndOfMonth() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+}
+
 export default function Main({ data, members, leader, user }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [roleFilter, setRoleFilter] = useState("");
-
-  // Lưu kết quả công việc của từng user vào cache
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
   const [tasksCache, setTasksCache] = useState({});
-  // Mảng task đang được chọn để hiển thị
   const [selectedTasks, setSelectedTasks] = useState([]);
-
-  // Mở/đóng dialog
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
-
-  // Dùng để lưu userId đang xem báo cáo
   const [selectedUserId, setSelectedUserId] = useState(null);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date());
+  const [filteredTasks, setFilteredTasks] = useState([]);
+  const [filterType, setFilterType] = useState('day');
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedUserForRole, setSelectedUserForRole] = useState(null);
+  const [isLoadingForm, setIsLoadingForm] = useState(false);
 
-  // Chuẩn bị danh sách tất cả thành viên
+  const fieldsRole = useMemo(() => {
+    return [
+      {
+        type: 'select',
+        name: 'role',
+        label: 'Vai trò',
+        required: true,
+        options: [
+          { label: 'Quản lý', value: 1 },
+          { label: 'Thành viên', value: 2 },
+        ],
+      },
+    ];
+  }, []);
+
   const allUsers = useMemo(() => {
     return [
-      ...leader.map(item => ({ ...item, DisplayRole: "Quản lý" })),
-      ...members.map(item => ({ ...item, DisplayRole: "Thành viên" }))
+      ...leader.map((item) => ({ ...item, DisplayRole: 'Quản lý' })),
+      ...members.map((item) => ({ ...item, DisplayRole: 'Thành viên' })),
     ];
   }, [members, leader]);
 
-  // Lọc theo searchTerm và roleFilter
   const filteredUsers = useMemo(() => {
-    return allUsers.filter(userItem => {
+    return allUsers.filter((userItem) => {
       const matchSearch = userItem.Name?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchFilter = roleFilter ? userItem.DisplayRole === roleFilter : true;
       return matchSearch && matchFilter;
     });
   }, [allUsers, searchTerm, roleFilter]);
 
-  // Xử lý mở Dialog báo cáo
-  const handleOpenReport = useCallback(async (userId) => {
-    setSelectedUserId(userId);
-    setReportDialogOpen(true);
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    setSelectedUser(null);
+  };
+  const handleUserClick = (user) => {
+    setSelectedUser(user);
+    setDialogOpen(true);
+  };
 
-    // Kiểm tra cache: nếu chưa có thì gọi API, có rồi thì dùng cache
-    if (!tasksCache[userId]) {
-      try {
-        const response = await fetchApi('/task_user', {
-          method: 'POST',
-          body: { project: data._id, userId },
-        });
-        setTasksCache((prev) => ({ ...prev, [userId]: response || [] }));
-        setSelectedTasks(response || []);
-      } catch (err) {
-        console.error("Lỗi khi tải dữ liệu công việc:", err);
+  const handleOpenReport = useCallback(
+    async (userId) => {
+      setSelectedUserId(userId);
+      setReportDialogOpen(true);
+      if (!tasksCache[userId]) {
+        try {
+          const response = await fetchApi('/task_user', {
+            method: 'POST',
+            body: { project: data._id, userId },
+          });
+          setTasksCache((prev) => ({ ...prev, [userId]: response || [] }));
+          setSelectedTasks(response || []);
+        } catch (err) {
+          console.error('Lỗi khi tải dữ liệu công việc:', err);
+        }
+      } else {
+        setSelectedTasks(tasksCache[userId]);
       }
-    } else {
-      setSelectedTasks(tasksCache[userId]);
-    }
-  }, [data._id, tasksCache]);
+      setFilterType('day');
+      setStartDate(new Date());
+      setEndDate(new Date());
+    },
+    [data._id, tasksCache]
+  );
 
-  // Đóng dialog
   const handleCloseReport = () => {
     setReportDialogOpen(false);
   };
 
+  const { totalTasks, completedTasks, pendingApprovalTasks, inProgressTasks } = useMemo(() => {
+    let total = 0,
+      completed = 0,
+      pending = 0,
+      inprogress = 0;
+    filteredTasks.forEach((task) => {
+      total++;
+      if (task.checkerDone) {
+        completed++;
+      } else {
+        if (task.done && !task.checkerDone) {
+          pending++;
+        } else {
+          inprogress++;
+        }
+      }
+    });
+    return {
+      totalTasks: total,
+      completedTasks: completed,
+      pendingApprovalTasks: pending,
+      inProgressTasks: inprogress,
+    };
+  }, [filteredTasks]);
+
+  const filterTasksByDate = useCallback(() => {
+    if (!startDate || !endDate) {
+      setFilteredTasks(selectedTasks);
+      return;
+    }
+    const filtered = selectedTasks.filter((task) => {
+      const taskDate = new Date(task.startDate);
+      return taskDate >= startDate && taskDate <= endDate;
+    });
+    setFilteredTasks(filtered);
+  }, [selectedTasks, startDate, endDate]);
+
+  useEffect(() => {
+    filterTasksByDate();
+  }, [startDate, endDate, selectedTasks, filterTasksByDate]);
+
+  const handleFilterRange = (type) => {
+    setFilterType(type);
+    switch (type) {
+      case 'day':
+        setStartDate(new Date());
+        setEndDate(new Date());
+        break;
+      case 'week':
+        setStartDate(getStartOfWeek());
+        setEndDate(getEndOfWeek());
+        break;
+      case 'month':
+        setStartDate(getStartOfMonth());
+        setEndDate(getEndOfMonth());
+        break;
+      case 'all':
+      default:
+        setStartDate(null);
+        setEndDate(null);
+        setFilteredTasks(selectedTasks);
+        break;
+    }
+  };
+
+  const buildPdfTableRows = (tasks) => {
+    const rows = [];
+    tasks.forEach((task, index) => {
+      rows.push([
+        `${index + 1}`,
+        task.name || 'N/A',
+        task.description || '',
+        task.taskCategory?.name || '',
+        task.checkerDone ? 'Đã duyệt' : 'Chưa duyệt',
+        formatDateToDDMMYYYY(task.startDate) || 'N/A',
+      ]);
+      if (task.subTask && task.subTask.length > 0) {
+        task.subTask.forEach((sub, sIndex) => {
+          rows.push([
+            `   ${index + 1}.${sIndex + 1}`,
+            sub.name || 'N/A',
+            sub.description || '',
+            sub.taskCategory?.name || '',
+            sub.done && sub.checkdone ? 'Hoàn thành' : sub.done && !sub.checkdone ? 'Chờ duyệt' : 'Đang thực hiện',
+            formatDateToDDMMYYYY(sub.startDate) || 'N/A',
+          ]);
+        });
+      }
+    });
+    return rows;
+  };
+
+  const exportToPDF = () => {
+    if (!filteredTasks || filteredTasks.length === 0) {
+      alert('Không có công việc để xuất PDF.');
+      return;
+    }
+    try {
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(14);
+      const title = 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM';
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const titleWidth = doc.getTextWidth(title);
+      doc.text(title, (pageWidth - titleWidth) / 2, 50);
+      doc.setFontSize(12);
+      const start = startDate ? formatDateToDDMMYYYY(startDate) : 'Tất cả';
+      const end = endDate ? formatDateToDDMMYYYY(endDate) : 'Tất cả';
+      doc.text('Báo cáo công việc', 40, 70);
+      doc.text(`Thời gian: ${start} - ${end}`, 40, 90);
+      const rows = buildPdfTableRows(filteredTasks);
+      autoTable(doc, {
+        startY: 110,
+        head: [['STT', 'Tên công việc', 'Mô tả', 'Loại công việc', 'Trạng thái', 'Ngày bắt đầu']],
+        body: rows,
+        styles: {
+          fontSize: 10,
+        },
+        margin: { left: 40, right: 40 },
+      });
+      doc.save('BaoCaoCongViec.pdf');
+    } catch (error) {
+      console.error('Lỗi khi xuất PDF:', error);
+      alert('Có lỗi xảy ra khi xuất PDF. Vui lòng kiểm tra console.');
+    }
+  };
+
+  const handleEditRole = (userItem) => {
+    setSelectedUserForRole(userItem);
+    setIsFormOpen(true);
+  };
+
+  const handleSaveRole = async (formData) => {
+    try {
+      setIsLoadingForm(true);
+      const payload = {
+        targetUserId: selectedUserForRole?._id,
+        role: formData.role,
+        projectId: data._id,
+      };
+      await fetch('/api/changeRole', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      router.refresh();
+      setIsFormOpen(false);
+      setSelectedUserForRole(null);
+    } catch (error) {
+      alert('Lỗi khi đổi quyền: ' + error.message);
+    } finally {
+      setIsLoadingForm(false);
+    }
+  };
+
   return (
     <div style={{ fontFamily: 'sans-serif', height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* HEADER */}
       <div style={{ background: 'white' }}>
-        <p className='text_2' style={{ borderBottom: '1px solid #ccc', paddingBottom: 8, fontWeight: 'bold' }}>
+        <p className="text_2" style={{ borderBottom: '1px solid #ccc', paddingBottom: 8, fontWeight: 'bold' }}>
           Thành viên trong dự án
         </p>
         <div style={{ display: 'flex', gap: 8, margin: '16px 0', alignItems: 'center' }}>
@@ -107,7 +321,7 @@ export default function Main({ data, members, leader, user }) {
               padding: '10.5px',
               borderRadius: 4,
               border: '1px solid #ccc',
-              outline: 'none'
+              outline: 'none',
             }}
           />
           <select
@@ -118,19 +332,17 @@ export default function Main({ data, members, leader, user }) {
               borderRadius: 4,
               border: '1px solid #ccc',
               minWidth: 150,
-              outline: 'none'
+              outline: 'none',
             }}
           >
             <option value="">Tất cả</option>
             <option value="Quản lý">Quản lý</option>
             <option value="Thành viên">Thành viên</option>
           </select>
-          {/* Nút thêm thành viên */}
           <Project_AddMember project={data._id} users={user} members={allUsers} />
         </div>
       </div>
 
-      {/* DANH SÁCH THÀNH VIÊN */}
       <div
         style={{
           listStyle: 'none',
@@ -159,10 +371,13 @@ export default function Main({ data, members, leader, user }) {
               }}
             >
               <div style={{ display: 'flex', gap: 8, padding: 16, alignItems: 'center' }}>
-                <img
-                  src={userItem.avatar || 'https://via.placeholder.com/100'}
+                <Image
+                  src={userItem.avatar || 'https://lh3.googleusercontent.com/d/1IG0rlPXPN9Perh8rvvQGT4_9kqcbixLz'}
                   alt="Avatar"
-                  style={{ width: 50, height: 50, borderRadius: '50%' }}
+                  width={50}
+                  height={50}
+                  style={{ borderRadius: '50%' }}
+                  priority
                 />
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 3 }}>
                   <h3 className="text_3" style={{ fontSize: 16, color: '#333', textAlign: 'start' }}>
@@ -184,12 +399,12 @@ export default function Main({ data, members, leader, user }) {
                 }}
               >
                 <Tooltip title="Thông tin">
-                  <IconButton size="small" onClick={() => console.log("Xem thông tin")}>
+                  <IconButton size="small" onClick={() => handleUserClick(userItem)}>
                     <InfoRoundedIcon style={{ fontSize: 22 }} />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Chỉnh sửa">
-                  <IconButton size="small" onClick={() => console.log("Chỉnh sửa")}>
+                  <IconButton size="small" onClick={() => handleEditRole(userItem)}>
                     <LockPersonRoundedIcon style={{ fontSize: 22 }} />
                   </IconButton>
                 </Tooltip>
@@ -207,7 +422,7 @@ export default function Main({ data, members, leader, user }) {
               color: '#555',
               fontStyle: 'italic',
               gridColumn: 'span 4',
-              textAlign: 'center'
+              textAlign: 'center',
             }}
           >
             Không tìm thấy thành viên nào.
@@ -215,162 +430,259 @@ export default function Main({ data, members, leader, user }) {
         )}
       </div>
 
-      {/* DIALOG BÁO CÁO */}
-      <Dialog
-        open={reportDialogOpen}
-        onClose={handleCloseReport}
-        maxWidth="lg"
-        fullWidth
-      >
+      <Dialog open={reportDialogOpen} onClose={handleCloseReport} maxWidth="lg" fullWidth>
         <div
           className="Title_Popup"
           style={{
             padding: '14px 16px',
             borderBottom: '1px solid #ddd',
             display: 'flex',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
           }}
         >
           Báo cáo công việc
-          <div style={{ display: "flex", gap: "16px" }}>
-            <Button size="small" variant="outlined" onClick={() => alert("Theo ngày")}>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DemoContainer components={['DatePicker', 'DatePicker']} sx={{ p: 0, alignItems: 'center' }}>
+                <DatePicker
+                  value={startDate ? dayjs(startDate) : null}
+                  onChange={(newValue) => setStartDate(newValue ? newValue.toDate() : null)}
+                  size="small"
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: { fontSize: '12px', width: '90px', marginLeft: '6px !important' },
+                    },
+                  }}
+                />
+                <div style={{ height: '100%', marginLeft: '8px' }} className="flexCenter text_2">
+                  -
+                </div>
+                <DatePicker
+                  value={endDate ? dayjs(endDate) : null}
+                  onChange={(newValue) => setEndDate(newValue ? newValue.toDate() : null)}
+                  size="small"
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: { fontSize: '12px', width: '90px', marginLeft: '6px !important' },
+                    },
+                  }}
+                />
+              </DemoContainer>
+            </LocalizationProvider>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => handleFilterRange('day')}
+              style={{
+                backgroundColor: filterType === 'day' ? '#d8e2ff' : '',
+                borderColor: filterType === 'day' ? '#3f51b5' : '',
+              }}
+            >
               Theo ngày
             </Button>
-            <Button size="small" variant="outlined" onClick={() => alert("Theo tuần")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => handleFilterRange('week')}
+              style={{
+                backgroundColor: filterType === 'week' ? '#d8e2ff' : '',
+                borderColor: filterType === 'week' ? '#3f51b5' : '',
+              }}
+            >
               Theo tuần
             </Button>
-            <Button size="small" variant="outlined" onClick={() => alert("Theo tháng")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => handleFilterRange('month')}
+              style={{
+                backgroundColor: filterType === 'month' ? '#d8e2ff' : '',
+                borderColor: filterType === 'month' ? '#3f51b5' : '',
+              }}
+            >
               Theo tháng
             </Button>
-            <Button size="small" variant="contained" onClick={() => alert("Xuất báo cáo PDF!")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => handleFilterRange('all')}
+              style={{
+                backgroundColor: filterType === 'all' ? '#d8e2ff' : '',
+                borderColor: filterType === 'all' ? '#3f51b5' : '',
+              }}
+            >
+              Tất cả
+            </Button>
+            <Button size="small" variant="contained" onClick={exportToPDF}>
               Xuất PDF
             </Button>
           </div>
         </div>
-
-        {/* Nơi hiển thị danh sách công việc */}
-        <DialogContent
-          className="Wrap_Scroll_n"
-          style={{ background: 'var(--background)' }}
-        >
-          {(!selectedTasks || selectedTasks.length === 0) ? (
-            <p>Không có công việc nào</p>
+        <DialogContent className="Wrap_Scroll_n" style={{ background: 'var(--background)' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              marginBottom: '20px',
+              gap: 10,
+            }}
+          >
+            <div style={infoBoxStyle('#2196F3')}>
+              <div style={infoBoxTitle}>Tổng</div>
+              <div style={infoBoxNumber}>{totalTasks}</div>
+            </div>
+            <div style={infoBoxStyle('#4CAF50')}>
+              <div style={infoBoxTitle}>Hoàn thành</div>
+              <div style={infoBoxNumber}>{completedTasks}</div>
+            </div>
+            <div style={infoBoxStyle('#eec800')}>
+              <div style={infoBoxTitle}>Chờ duyệt</div>
+              <div style={infoBoxNumber}>{pendingApprovalTasks}</div>
+            </div>
+            <div style={infoBoxStyle('#9E9E9E')}>
+              <div style={infoBoxTitle}>Đang thực hiện</div>
+              <div style={infoBoxNumber}>{inProgressTasks}</div>
+            </div>
+          </div>
+          {(!filteredTasks || filteredTasks.length === 0) ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px 0',
+              }}
+            >
+              <Image
+                src="https://lh3.googleusercontent.com/d/1U-VnSQPNONUr2jwuxg2eR0s4I7dLsF6o"
+                alt="Không tìm thấy công việc"
+                width={200}
+                height={200}
+                style={{ borderRadius: '50%' }}
+                priority
+              />
+              <p
+                style={{
+                  color: '#555',
+                  fontStyle: 'italic',
+                  gridColumn: 'span 4',
+                  textAlign: 'center',
+                }}
+              >
+                Không tìm thấy công việc nào!
+              </p>
+            </div>
           ) : (
-            selectedTasks.map((taskItem, idx) => (
-              <Accordion key={taskItem._id || idx} sx={{ marginBottom: 1 }}>
-                <AccordionSummary
-                  expandIcon={<ExpandMoreIcon />}
-                  aria-controls={`panel-content-${idx}`}
-                  id={`panel-header-${idx}`}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: '12px' }}>
-                    {/* Tên công việc chính (task) */}
-                    <p className="text_3" >
+            filteredTasks.map((taskItem, idx) => (
+              <Accordion key={taskItem._id || idx} sx={{ marginBottom: 1 }} defaultExpanded={idx === 0}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls={`panel-content-${idx}`} id={`panel-header-${idx}`}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <p className="text_3">
                       {taskItem.name?.length > 80 ? `${taskItem.name.substring(0, 80)}...` : taskItem.name}
                     </p>
                     <span
                       style={{
-                        backgroundColor: taskItem.checkerDone ? "#28a745" : "red",
-                        color: "#fff",
-                        borderRadius: "16px",
+                        backgroundColor: taskItem.checkerDone ? '#28a745' : 'red',
+                        color: '#fff',
+                        borderRadius: '16px',
                         padding: '3px 8px',
-                        paddingLeft: 3,
-                        paddingRight: 8,
-                        fontSize: "12px",
+                        fontSize: '12px',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 3
+                        gap: 3,
                       }}
                     >
-                      {taskItem.checkerDone
-                        ? <>
+                      {taskItem.checkerDone ? (
+                        <>
                           <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />
                           Đã duyệt
                         </>
-                        : <>
+                      ) : (
+                        <>
                           <CancelRoundedIcon sx={{ fontSize: 19, color: 'white' }} />
                           Chưa duyệt
                         </>
-                      }
+                      )}
                     </span>
                   </div>
                 </AccordionSummary>
-
-                {/* Chi tiết Accordion */}
                 <AccordionDetails>
-                  <Link href={`https://drive.google.com/drive/folders/${data.linkDrive}`} target='_blank' sx={{ marginBottom: 12 }}>
+                  <Link href={`https://drive.google.com/drive/folders/${data.linkDrive}`} target="_blank">
                     <div
                       style={{
                         display: 'flex',
-                        gap: 8,
+                        gap: 16,
                         padding: 12,
                         border: 'thin solid var(--background_1)',
                         borderRadius: 3,
                         background: 'white',
-                        width: 'calc(100% - 24px)'
+                        width: 'calc(100% - 24px)',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 0.5 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 0.5 }}>
                         <img
-                          src='https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg'
-                          alt='drive-icon'
+                          src="https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg"
+                          alt="drive-icon"
                           loading="lazy"
-                        /> <div>Tài nguyên</div>
+                        />
+                        <div>Tài nguyên công việc</div>
                       </div>
                     </div>
                   </Link>
-                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "10px" }}>
+                  {taskItem.description && (
+                    <div style={{ marginTop: 10, color: '#666', fontStyle: 'italic' }}>
+                      Mô tả: {taskItem.description}
+                    </div>
+                  )}
+                  <div style={{ borderLeft: '2px solid #ccc', paddingLeft: '10px', marginTop: 16 }}>
                     {taskItem.subTask && taskItem.subTask.length > 0 ? (
                       taskItem.subTask.map((subTask, sIdx) => (
-                        <div key={subTask._id || sIdx} style={{ padding: "8px 0" }}>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              marginBottom: "5px",
-                              gap: 8,
-                            }}
-                          >
+                        <div key={subTask._id || sIdx} style={{ padding: '8px 0' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '5px', gap: 8 }}>
                             <strong>{subTask.name}</strong>
-                            <span
-                              style={{
-                                backgroundColor: "#28a745",
-                                color: "#fff",
-                                borderRadius: "8px",
-                                padding: "2px 8px",
-                                fontSize: "12px",
-                              }}
-                            >
-                              {subTask.taskCategory?.name || "N/A"}
-                            </span>
+                            {subTask.taskCategory?.name && (
+                              <span
+                                style={{
+                                  backgroundColor: '#28a745',
+                                  color: '#fff',
+                                  borderRadius: '8px',
+                                  padding: '2px 8px',
+                                  fontSize: '12px',
+                                }}
+                              >
+                                {subTask.taskCategory.name}
+                              </span>
+                            )}
                             <span
                               style={{
                                 backgroundColor:
                                   subTask.done && subTask.checkdone
-                                    ? "#28a745"
+                                    ? '#28a745'
                                     : subTask.done && !subTask.checkdone
-                                      ? "orange"
-                                      : "red",
-                                color: "#fff",
-                                borderRadius: "8px",
-                                padding: "2px 8px",
-                                fontSize: "12px",
+                                    ? 'orange'
+                                    : 'red',
+                                color: '#fff',
+                                borderRadius: '8px',
+                                padding: '2px 8px',
+                                fontSize: '12px',
                               }}
                             >
-                              {/* Trạng thái hiển thị */}
                               {subTask.done && subTask.checkdone
-                                ? "Hoàn thành"
+                                ? 'Hoàn thành'
                                 : subTask.done && !subTask.checkdone
-                                  ? "Chờ duyệt"
-                                  : "Đang thực hiện"}
+                                ? 'Chờ duyệt'
+                                : 'Đang thực hiện'}
                             </span>
                           </div>
-                          {/* Thông tin chi tiết subTask */}
-                          <div style={{ fontSize: "14px", color: "#777", marginBottom: 3 }}>
+                          <div style={{ fontSize: '14px', color: '#777', marginBottom: 3 }}>
                             Ngày bắt đầu: {formatDateToDDMMYYYY(subTask.startDate)}
                           </div>
-                          <div style={{ fontSize: "14px" }}>
-                            Người thực hiện: {subTask.doer?.name || "N/A"}
+                          <div style={{ fontSize: '14px' }}>
+                            Người thực hiện: {subTask.doer?.name || 'N/A'}
                           </div>
                         </div>
                       ))
@@ -386,6 +698,55 @@ export default function Main({ data, members, leader, user }) {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={dialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+        <div
+          className="Title_Popup"
+          style={{
+            padding: 16,
+            borderBottom: 'thin solid var(--background_1)',
+            fontWeight: 'bold',
+            fontSize: '18px',
+          }}
+        >
+          Thông tin chi tiết
+        </div>
+        <DialogContent>
+          {selectedUser ? (
+            <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p>
+                <strong>Họ và tên:</strong> {selectedUser.Name}
+              </p>
+              <p>
+                <strong>Email:</strong> {selectedUser.Email || 'Không có thông tin'}
+              </p>
+              <p>
+                <strong>Số điện thoại:</strong> {selectedUser.Phone || 'Không có thông tin'}
+              </p>
+              <p>
+                <strong>Vai trò:</strong> {selectedUser.DisplayRole}
+              </p>
+              <p>
+                <strong>Địa chỉ:</strong> {selectedUser.Address || 'Không có thông tin'}
+              </p>
+            </div>
+          ) : (
+            <p>Không có thông tin chi tiết.</p>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Popup_Form_0
+        open={isFormOpen}
+        onClose={() => {
+          setIsFormOpen(false);
+          setSelectedUserForRole(null);
+        }}
+        title="Chỉnh sửa quyền"
+        fields={fieldsRole}
+        onSave={handleSaveRole}
+        isLoading={isLoadingForm}
+      />
     </div>
   );
 }
