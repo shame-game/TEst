@@ -5,6 +5,8 @@ import Calendar_Project from './Calendar_Project';
 import Calendar_Main from './Calendar_Main';
 
 export default function Calendar_Wrap({ initialYear, initialMonth, events, project, task, type }) {
+  console.log(task);
+
   const [year, setYear] = useState(initialYear);
   const [month, setMonth] = useState(initialMonth);
 

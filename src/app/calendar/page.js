@@ -15,6 +15,8 @@ export default async function Page() {
   try {
     datatasks = await fetchApi('/task', { method: 'POST', cache: 'no-store', body: { source: 1 } })
   } catch (error) { datatasks = [] }
+  if (!projectname) projectname = []
+  if (!datatasks) datatasks = []
   if (dataproject) projectname = Array.from(new Set(dataproject.map((item) => item.name)))
 
   return (
