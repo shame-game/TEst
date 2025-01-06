@@ -8,13 +8,13 @@ export default async function Page() {
   let dataproject;
   try {
     dataproject = await fetchApi('/project', { method: 'POST', cache: 'no-store', body: { source: 1 } })
-  } catch (error) { dataproject = null }
+  } catch (error) { dataproject = [] }
   try {
     type = await fetchApi('/task_type', { method: 'POST', body: { source: 1 } })
-  } catch (error) { type = null }
+  } catch (error) { type = [] }
   try {
     datatasks = await fetchApi('/task', { method: 'POST', cache: 'no-store', body: { source: 1 } })
-  } catch (error) { datatasks = null }
+  } catch (error) { datatasks = [] }
   if (dataproject) projectname = Array.from(new Set(dataproject.map((item) => item.name)))
 
   return (
