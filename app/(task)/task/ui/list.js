@@ -792,7 +792,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     } catch (error) { console.log(`Đã xảy ra lỗi: ${error.message}`) }
     setIsLoading(false);
   };
-  console.log(projects);
 
   // CHECKER DONE
   const checkerDone = async () => {
