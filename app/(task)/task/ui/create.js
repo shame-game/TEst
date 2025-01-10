@@ -210,7 +210,7 @@ export default function TaskCreate({
 
       if (response.ok) {
         const datas = await response.json();
-        if (projects.noti.a) {
+        if (pr[0].noti.a) {
           if (pr[0].noti.a == '1') {
             let mes = `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${pr[0].name} 📌]
 • Công việc: ${formData.name}
