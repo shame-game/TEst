@@ -1,0 +1,132 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+
+:root {
+  --background: #f7f7f9;
+  --text: #474747;
+  --main: #0060c1;
+  --main_b: #078dee14;
+  --border: #e7e7e7;
+  --bg_1: white
+}
+
+.Title_Popup {
+  font-family: "Roboto", sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  color: #37383e;
+}
+
+body {
+  background: var(--background);
+  font-family: "Roboto";
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.Wrap_Scroll::-webkit-scrollbar {
+  width: 5px;
+  background-color: white;
+}
+
+.Wrap_Scroll::-webkit-scrollbar-thumb {
+  width: 5px;
+  background-color: #bdbdbd;
+  border-radius: 5px;
+}
+
+.Wrap_Scroll_n::-webkit-scrollbar {
+  width: 0;
+}
+
+.Wrap_Scroll_n::-webkit-scrollbar-thumb {
+  width: 0;
+}
+
+.root-main {
+  height: 100vh;
+  width: calc(100vw - 70px);
+  margin-left: 70px;
+  overflow: hidden;
+}
+
+.flex_center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.text_3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text)
+}
+
+.text_1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text)
+}
+
+.text_1_m {
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--text)
+}
+
+.text_1_s {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text)
+}
+
+.text_3_m {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text)
+}
+
+
+.text_4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text)
+}
+
+.text_4_m {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text)
+}
+
+.text_2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text)
+}
+
+.text_2_m {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text)
+}
+
+.text_5 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text)
+}
