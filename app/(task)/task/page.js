@@ -32,8 +32,6 @@ export default async function Task_root() {
       g[2] = g[2].concat(e)
     }
   }) : fulltask = []
-  console.log(project);
-  
   return (
     <Grid container spacing={2} sx={{ m: -1, height: '100%', overflow: 'hidden', overflowY: 'auto', alignContent: 'start' }} className='Wrap_Scroll_n'>
       <Grid xs={3} sx={{ position: 'relative' }}>
