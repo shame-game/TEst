@@ -91,6 +91,36 @@ function getEndOfMonth() {
 }
 
 /**
+ * Lấy ngày bắt đầu sớm nhất (earliest) và ngày kết thúc muộn nhất (latest)
+ * từ danh sách công việc chính (không tính subTask).
+ * @param {Array} tasks - Mảng các công việc chính.
+ * @returns {{ earliest: Date|null, latest: Date|null }}
+ */
+function getEarliestAndLatest(tasks) {
+  if (!tasks || tasks.length === 0) return { earliest: null, latest: null };
+
+  let earliest = new Date(3000, 0, 1); // 1/1/3000
+  let latest = new Date(1970, 0, 1);   // 1/1/1970
+
+  tasks.forEach((t) => {
+    if (t.startDate) {
+      const start = new Date(t.startDate);
+      if (start < earliest) earliest = start;
+    }
+    if (t.endDate) {
+      const end = new Date(t.endDate);
+      if (end > latest) latest = end;
+    }
+  });
+
+  // Nếu không tìm được task nào có startDate/endDate hợp lệ, trả null
+  if (earliest.getFullYear() === 3000) earliest = null;
+  if (latest.getFullYear() === 1970) latest = null;
+
+  return { earliest, latest };
+}
+
+/**
  * Component chính (Main) đại diện cho trang hiển thị danh sách thành viên và báo cáo công việc.
  * @param {Object} props - Props được truyền vào component.
  * @param {any} props.data - Dữ liệu dự án, trong đó có _id, linkDrive, ...
@@ -100,7 +130,7 @@ function getEndOfMonth() {
  */
 export default function Main({ data, members, leader, user }) {
   const router = useRouter();
-
+  const [reportUserName, setReportUserName] = useState("");
   // Từ khoá tìm kiếm
   const [searchTerm, setSearchTerm] = useState("");
   // Bộ lọc vai trò: "Quản lý", "Thành viên" hoặc "" (hiển thị tất cả)
@@ -207,6 +237,8 @@ export default function Main({ data, members, leader, user }) {
   const handleOpenReport = useCallback(
     async (userId) => {
       setSelectedUserId(userId);
+      const userObj = allUsers.find((u) => u._id === userId);
+      setReportUserName(userObj?.Name || "N/A");
       setReportDialogOpen(true);
 
       // Nếu userId chưa có trong cache, thì fetch từ server
@@ -234,7 +266,7 @@ export default function Main({ data, members, leader, user }) {
       setStartDate(new Date());
       setEndDate(new Date());
     },
-    [data._id, tasksCache]
+    [data._id, tasksCache, allUsers]
   );
 
   /**
@@ -333,13 +365,41 @@ export default function Main({ data, members, leader, user }) {
    * Sau đó duyệt qua mảng filteredTasks, push vào rows.
    * Nếu có subTask thì push thêm dòng con.
    */
-  const buildExcelData = () => {
-    // Dòng 1: Tiêu đề lớn, gồm 6 ô
+  const exportToExcel = () => {
+    // 1) Xác định khoảng thời gian hiển thị ở dòng 3
+    let displayStart = startDate;
+    let displayEnd = endDate;
+
+    if (filterType === "all") {
+      // Tìm earliest & latest trong các công việc chính
+      const { earliest, latest } = getEarliestAndLatest(selectedTasks);
+      displayStart = earliest;
+      displayEnd = latest;
+    }
+
+    // Chuyển sang format dd/MM/yyyy
+    const startString = displayStart ? formatDateToDDMMYYYY(displayStart) : "";
+    const endString = displayEnd ? formatDateToDDMMYYYY(displayEnd) : "";
+
+    // 2) Tạo mảng rows (array of arrays)
     const rows = [
-      ["Bảng báo cáo công việc", "", "", "", "", ""],
-      ["STT", "Tên công việc", "Mô tả", "Loại công việc", "Trạng thái", "Ngày bắt đầu"],
+      ["Bảng báo cáo công việc dự án", "", "", "", "", "", "", ""],
+      // Dòng 2: Người thực hiện
+      [`Người thực hiện: ${reportUserName}`, "", "", "", "", "", "", ""],
+      // Dòng 3: Từ ngày ... -> Đến ngày ...
+      [`Từ ngày: ${startString}`, `Đến ngày: ${endString}`, "", "", "", "", "", ""],
+      // Dòng 4: Header cột
+      ["STT", "Tên công việc", "Mô tả", "Loại công việc", "Trạng thái", "Ngày bắt đầu", "Ngày kết thúc", "Tài nguyên"],
     ];
 
+    // 3) Gộp dòng đầu (A1:F1) để làm tiêu đề lớn (tùy ý)
+    const merges = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
+    ];
+
+    // 4) Duyệt qua danh sách công việc (filteredTasks) để ghi chi tiết
     filteredTasks.forEach((task, index) => {
       rows.push([
         `${index + 1}`,
@@ -348,11 +408,15 @@ export default function Main({ data, members, leader, user }) {
         task.taskCategory?.name || "",
         task.checkerDone ? "Đã duyệt" : "Chưa duyệt",
         formatDateToDDMMYYYY(task.startDate),
+        formatDateToDDMMYYYY(task.endDate),
+        task.linkDrive ? "https://drive.google.com/drive/folders/" + task.linkDrive : "",
       ]);
+
+      // Nếu có subTask thì ghi tiếp
       if (task.subTask && task.subTask.length > 0) {
         task.subTask.forEach((sub, sIndex) => {
           rows.push([
-            `   ${index + 1}.${sIndex + 1}`,
+            `${index + 1}.${sIndex + 1}`,
             sub.name || "N/A",
             sub.description || "",
             sub.taskCategory?.name || "",
@@ -362,44 +426,25 @@ export default function Main({ data, members, leader, user }) {
                 ? "Chờ duyệt"
                 : "Đang thực hiện",
             formatDateToDDMMYYYY(sub.startDate),
+            formatDateToDDMMYYYY(sub.endDate), // hoặc task.endDate
+            task.linkDrive ? "https://drive.google.com/drive/folders/" + task.linkDrive : "",
           ]);
         });
       }
     });
 
-    // Mảng merges: gộp dòng đầu (A1:F1)
-    const merges = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }, // Từ A1 đến F1
-    ];
-
-    return { rows, merges };
-  };
-
-  /**
-   * Hàm xuất Excel. Sử dụng thư viện xlsx (SheetJS).
-   * 1. Gọi buildExcelData() để lấy dữ liệu dưới dạng array of arrays (2D).
-   * 2. Tạo worksheet từ array.
-   * 3. Tạo workbook, append worksheet.
-   * 4. Ghi file với tên "BaoCaoCongViec.xlsx".
-   */
-  const exportToExcel = () => {
-    // ... Kiểm tra filteredTasks ...
-    const { rows, merges } = buildExcelData();
-
-    // Tạo worksheet
+    // 5) Tạo worksheet từ rows
     const worksheet = XLSX.utils.aoa_to_sheet(rows);
 
     // Gắn merges
-    if (merges && merges.length) {
-      if (!worksheet["!merges"]) worksheet["!merges"] = [];
-      merges.forEach((m) => worksheet["!merges"].push(m));
-    }
+    if (!worksheet["!merges"]) worksheet["!merges"] = [];
+    merges.forEach((m) => worksheet["!merges"].push(m));
 
-    // Tạo workbook và append sheet
+    // 6) Tạo workbook, append sheet
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Báo cáo công việc");
 
-    // Ghi file (tải xuống)
+    // 7) Ghi file (tải xuống)
     XLSX.writeFile(workbook, "BaoCaoCongViec.xlsx");
   };
 
