@@ -383,20 +383,17 @@ export default function Main({ data, members, leader, user }) {
 
     // 2) Tạo mảng rows (array of arrays)
     const rows = [
-      ["Bảng báo cáo công việc dự án", "", "", "", "", "", "", ""],
-      // Dòng 2: Người thực hiện
+      ["Bảng báo cáo công việc", "", "", "", "", "", "", ""],
       [`Người thực hiện: ${reportUserName}`, "", "", "", "", "", "", ""],
-      // Dòng 3: Từ ngày ... -> Đến ngày ...
-      [`Từ ngày: ${startString}`, `Đến ngày: ${endString}`, "", "", "", "", "", ""],
-      // Dòng 4: Header cột
+      [`Từ ngày: ${startString}` + `Đến ngày: ${endString}`, "", "", "", "", "", "", ""],
       ["STT", "Tên công việc", "Mô tả", "Loại công việc", "Trạng thái", "Ngày bắt đầu", "Ngày kết thúc", "Tài nguyên"],
     ];
 
     // 3) Gộp dòng đầu (A1:F1) để làm tiêu đề lớn (tùy ý)
     const merges = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
     ];
 
     // 4) Duyệt qua danh sách công việc (filteredTasks) để ghi chi tiết
