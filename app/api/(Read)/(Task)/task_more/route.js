@@ -1,5 +1,5 @@
 import connectDB from '@/data/connectDB'
-import PostTask from "@/data/models/postTask"
+import Posttaskmore from "@/data/models/postTaskmore"
 import { authenticate } from '@/utils/authenticate'
 import { NextResponse } from 'next/server'
 
@@ -10,7 +10,7 @@ export async function POST(request) {
     let message = 'Lấy dữ liệu thành công'
     let status = 200
     await connectDB();
-    data = await PostTask.find({ project: 'taskmore' });
+    data = await Posttaskmore.find({ status: 0 });
     return NextResponse.json({ air: status === 200 ? 2 : 1, mes: message, data }, { status });
   } catch (error) {
     return NextResponse.json(

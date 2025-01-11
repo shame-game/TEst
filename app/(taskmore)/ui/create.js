@@ -70,9 +70,7 @@ export default function Taskmore_Create({ type }) {
   const handleSave = async (data) => {
     setIsLoading(true)
     try {
-      await fetchApi('/group_c', { method: 'POST', body: JSON.stringify(data) });
-      route.refresh()
-      Re_Group_Read_All()
+      await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
     } catch (error) { console.log(error) }
     setIsLoading(false)
   };
