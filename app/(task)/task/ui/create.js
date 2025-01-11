@@ -210,27 +210,27 @@ export default function TaskCreate({
 
       if (response.ok) {
         const datas = await response.json();
-        if (pr[0].noti.a) {
-          if (pr[0].noti.a == '1') {
-            let mes = `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${pr[0].name} 📌]
-• Công việc: ${formData.name}
-• Thời gian thực hiện: ${formData.startDate + ' - ' + formData.endDate}
-• Người thực hiện: ${users.filter(t => formData.doer == t._id)[0].Name}
-• Mô tả công việc: ${formData.detail}
-• Thư mục tài nguyên: https://drive.google.com/drive/folders/${datas.data.linkDrive}`
-            mes = encodeURIComponent(mes);
+//         if (pr[0].noti['a']) {
+//           if (pr[0].noti.a == '1') {
+//             let mes = `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${pr[0].name} 📌]
+// • Công việc: ${formData.name}
+// • Thời gian thực hiện: ${formData.startDate + ' - ' + formData.endDate}
+// • Người thực hiện: ${users.filter(t => formData.doer == t._id)[0].Name}
+// • Mô tả công việc: ${formData.detail}
+// • Thư mục tài nguyên: https://drive.google.com/drive/folders/${datas.data.linkDrive}`
+//             mes = encodeURIComponent(mes);
 
-            let url = `https://script.google.com/macros/s/AKfycbwFhCjWNtn8RQ9-GQOXpTKJhm-3dc9IbIPq2q83munjjpu9-YCA6RWv7xOPl0KX51joFA/exec?mes=${mes}&group=${pr[0].noti.id}`;
-            try {
-              const response = await fetch(url);
-              if (response.ok) { }
-              else {
-                const errorData = await response.json();
-                alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
-              }
-            } catch (error) { alert(`Đã xảy ra lỗi: ${error.message}`); }
-          }
-        }
+//             let url = `https://script.google.com/macros/s/AKfycbwFhCjWNtn8RQ9-GQOXpTKJhm-3dc9IbIPq2q83munjjpu9-YCA6RWv7xOPl0KX51joFA/exec?mes=${mes}&group=${pr[0].noti.id}`;
+//             try {
+//               const response = await fetch(url);
+//               if (response.ok) { }
+//               else {
+//                 const errorData = await response.json();
+//                 alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+//               }
+//             } catch (error) { alert(`Đã xảy ra lỗi: ${error.message}`); }
+//           }
+//         }
 
 
         // 2. Nếu có subTask thì mới gọi tiếp API /Task_create_clone
