@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import jwt from 'jsonwebtoken';
 
 // Note: Đây là hàm check và lấy token được truyền vào api. 2 Trường hợp cho 2 đối tượng là client và sever

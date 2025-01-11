@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import Tool_Create from '../ui/main';
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';

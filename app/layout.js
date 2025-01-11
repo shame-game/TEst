@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import Navbar from "@/components/(big)/nav";
 import { cookies } from 'next/headers';
 import Login from "./(login)";

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 export default async function fetchApi(endpoint, options = {}) {
   const isServer = typeof window === 'undefined';
   const url = isServer ? `${process.env.URL}/api${endpoint}` : `/api${endpoint}`;

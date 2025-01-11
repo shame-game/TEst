@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Project_Read_One, Project_Read_Task, Task_Read_Type, User_Read_All } from "@/data/getdata"
 import Progress from "./ui/press"
 import WorkDistributionChart from "./ui/mtank"

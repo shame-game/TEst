@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Project_Read_User, Task_Read_User, Task_Read_One, Task_Read_Type, Found_Read_All, User_Read_All, Prompt_Read_All } from "@/data/getdata"
 import Grid from '@mui/material/Unstable_Grid2';
 import Box from '@mui/material/Box';
