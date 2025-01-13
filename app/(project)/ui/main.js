@@ -9,9 +9,9 @@ import React from 'react';
 import Link from 'next/link';
 import Project_Create from '../ui/create'
 import Grid from "@mui/material/Grid"
-import { Re_Project_Read_User } from '@/data/getdata';
 
 export default function CourseSideBar({ datax = [], department, user, token }) {
+  
   const [data, setdata] = useState(datax);
   const [tabValue, setTabValue] = useState(0);
   const courseCounts = data ? data.reduce(
