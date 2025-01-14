@@ -17,10 +17,10 @@ const posttaskmore = new Schema({
     type: String
   },
   description: {
-    type: Date,
+    type: String,
   },
   status: {
-    type: String,
+    type: Int16Array,
   },
   checker: {
     type: Object
@@ -29,6 +29,9 @@ const posttaskmore = new Schema({
     type: String,
   },
   interest: {
+    type: String
+  },
+  interestM: {
     type: String
   }
 })

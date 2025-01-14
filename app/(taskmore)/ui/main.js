@@ -9,7 +9,7 @@ import Image from "next/image";
 import CardContent from "@mui/material/CardContent";
 import Taskmore_Create from './create'
 
-export default function Main({ data, type }) {
+export default function Main({ data, type, user }) {
   const [filteredData, setFilteredData] = useState(data);
   const [activeFilter, setActiveFilter] = useState("all");
   // Hàm để xử lý lọc
@@ -120,7 +120,7 @@ export default function Main({ data, type }) {
                 e.target.style.boxShadow = 'none';
               }}
             />
-            <Taskmore_Create type={type} />
+            <Taskmore_Create type={type} user={user} />
           </Card>
           <div style={{ flex: 1, overflow: 'hidden', overflowY: 'auto' }} className="Wrap_Scroll_n" >
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 2, pt: 1, m: 1, }}>

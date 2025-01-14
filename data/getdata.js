@@ -38,7 +38,9 @@ export async function Re_Task_Read_User() {
 export async function Re_Task_Read_One(id) {
   revalidateTag(`task_one-${id}`);
 }
-
+export async function Re_Task_Read_More() {
+  revalidateTag(`task_more`);
+}
 // Xử lý gọi và cache api về dự án
 export async function Project_Read_User() {
   let data;

@@ -7,11 +7,11 @@ import AddBoxRoundedIcon from '@mui/icons-material/AddBoxRounded';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import fetchApi from '@/utils/fetchApi';
-import { Re_Group_Read_All } from '@/data/getdata';
 import { useRouter } from 'next/navigation';
 import { setValueInpue } from '@/function';
+import { Re_Task_Read_More } from '@/data/getdata';
 
-export default function Taskmore_Create({ type }) {
+export default function Taskmore_Create({ type, user }) {
   let typetask = setValueInpue(type, 'name', '_id')
   const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
@@ -41,8 +41,15 @@ export default function Taskmore_Create({ type }) {
       label: 'Link tài nguyên (nếu có)',
     },
     {
+      type: 'input',
+      name: 'contact',
+      label: 'Liên hệ',
+      defaultValue: user.user.Phone,
+      required: true,
+    },
+    {
       type: 'textarea',
-      name: 'detail',
+      name: 'description',
       label: 'Mô tả công việc',
       required: true,
     },
@@ -53,10 +60,28 @@ export default function Taskmore_Create({ type }) {
       required: true,
     },
     {
-      type: 'textarea',
+      type: 'select',
       name: 'interest',
-      label: 'Quyền lợi',
+      label: 'Quyền lợi (Điểm)',
+      options: [
+        { label: ' 1 điểm', value: 1 },
+        { label: ' 2 điểm', value: 2 },
+        { label: ' 3 điểm', value: 3 },
+        { label: ' 4 điểm', value: 4 },
+        { label: ' 5 điểm', value: 5 },
+        { label: ' 6 điểm', value: 6 },
+        { label: ' 7 điểm', value: 7 },
+        { label: ' 8 điểm', value: 8 },
+        { label: ' 9 điểm', value: 9 },
+        { label: '10 điểm', value: 10 }
+      ]
+      ,
       required: true,
+    },
+    {
+      type: 'textarea',
+      name: 'interestM',
+      label: 'Quyền lợi khác',
     },
   ];
 
@@ -64,6 +89,8 @@ export default function Taskmore_Create({ type }) {
     setIsLoading(true)
     try {
       await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
+      Re_Task_Read_More()
+      route.refresh()
     } catch (error) { console.log(error) }
     setIsLoading(false)
   };

@@ -55,8 +55,8 @@ export async function POST(request) {
         data = newPost
       }
 
-      const accessToken = jwt.sign({ id: data._id, role: data.Role }, process.env.JWT_SECRET);
-      const cookieStore = cookies();
+      const accessToken = jwt.sign({ id: data._id, role: data.Role, user: data }, process.env.JWT_SECRET);
+      const cookieStore = await cookies();
       cookieStore.set('dm_id', accessToken, {
         httpOnly: true,
         path: '/',
