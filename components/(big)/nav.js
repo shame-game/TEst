@@ -19,6 +19,7 @@ import fetchApi from '@/utils/fetchApi';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
+import Tooltip from '@mui/material/Tooltip';
 
 export default function Navbar({ data }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -75,15 +76,16 @@ export default function Navbar({ data }) {
         {/* Menu */}
         <div className="menuList">
           {menuItems.map((item, index) => (
-            <Link
-              key={index}
-              href={item.link}
-              className={`navItem ${isExpanded ? 'navItemExpanded' : ''} ${pathname === item.link ? 'active' : ''
-                }`}
-            >
-              <div className={`${isExpanded ? 'iconLeftExpanded' : ''}`}>{item.icon}</div>
-              {isExpanded && <p className="navItemLabel">{item.label}</p>}
-            </Link>
+            <Tooltip title="Delete" key={index}>
+              <Link
+                href={item.link}
+                className={`navItem ${isExpanded ? 'navItemExpanded' : ''} ${pathname === item.link ? 'active' : ''
+                  }`}
+              >
+                <div className={`${isExpanded ? 'iconLeftExpanded' : ''}`}>{item.icon}</div>
+                {isExpanded && <p className="navItemLabel">{item.label}</p>}
+              </Link>
+            </Tooltip>
           ))}
         </div>
 

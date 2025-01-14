@@ -6,7 +6,8 @@ import { NextResponse } from 'next/server'
 export async function POST(req) {
   try {
     const { user, body } = await authenticate(req)
-    const { name, description, link, deadline, type, contact, request, interest } = body
+    const { name, description, link, deadline, type, request, interest } = body
+    
     if (!name || !description || !link || !deadline || !type || !contact || !request || !interest) {
       return NextResponse.json(
         { air: 1, mes: 'Thiếu dữ liệu', data: null },

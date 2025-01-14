@@ -62,6 +62,21 @@ export default function Main({ data, type }) {
                 onClick={() => handleFilter(t.name)}
               >{t.name}</div>
             ))}
+            <div
+              style={{
+                width: '100% ',
+                padding: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                background: activeFilter === "ove" ? 'var(--main)' : 'transparent',
+                border: 'none',
+                borderRadius: '3px',
+                color: activeFilter === "ove" ? 'white' : 'var(--text)',
+                gap: 16,
+                cursor: 'pointer'
+              }}
+              onClick={() => handleFilter("ove")}
+            >Khác </div>
           </div>
         </Grid>
         <Grid xs={10} sx={{

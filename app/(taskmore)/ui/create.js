@@ -35,13 +35,6 @@ export default function Taskmore_Create({ type }) {
       label: 'Hạn chót',
       required: true,
     },
-    
-    {
-      type: 'input',
-      name: 'checker',
-      label: 'Liên hệ',
-      required: true,
-    },
     {
       type: 'input',
       name: 'linkDrive',
