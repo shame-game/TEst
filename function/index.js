@@ -74,7 +74,6 @@ export function abbreviateName(fullName) {
 
 
 export function formatDateToDDMMYYYY(inputDate) {
-  // Tạo đối tượng Date từ input
   const date = new Date(inputDate);
 
   // Lấy ngày, tháng, năm

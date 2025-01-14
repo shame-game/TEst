@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import CardContent from "@mui/material/CardContent";
 import Taskmore_Create from './create'
-
+import formatDateToDDMMYYYY from '@/function/index'
 export default function Main({ data, type, user }) {
   console.log(data);
 
@@ -154,16 +154,17 @@ export default function Main({ data, type, user }) {
                       </div>
                     </Link> : null}
                     <CardContent>
-                      <p className="text_3" style={{ marginBottom: 12 }}>
+                      <p className="text_3" >
                         {tool.name.length > 25
                           ? `${tool.name.substring(0, 25)}...`
                           : tool.name}
                       </p>
-                      <p className="text_4_m">
+                      <p className="text_4_m" style={{ marginBottom: 8 }}>
                         {tool.description.length > 60
                           ? `${tool.description.substring(0, 60)}...`
                           : tool.description}
                       </p>
+                      <p className="text_4_m" >  Hạn thực hiện: {formatDateToDDMMYYYY(tool.deadline)} </p>
                     </CardContent>
                   </Card>
                 );
