@@ -36,3 +36,18 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }} # Địa chỉ của server
+          username: ${{ secrets.USERNAME }} # Username để login vào server
+          key: ${{ secrets.SSH_KEY }} # Private key để login vào server
+
+          script: |
+#           Pull image về lại server
+            docker pull ${{ steps.meta.outputs.tags }}
+#           Xóa container cũ nếu có
+            docker rm -f digitalMarkProduct &amp;&gt;/dev/null
+#           Chạy container mới
+            docker run -it -d --name digitalMarkProduct -p 3000:3000 ${{ steps.meta.outputs.tags }}
