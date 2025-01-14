@@ -12,7 +12,7 @@ export async function Task_Read_User(project) {
 }
 export async function Task_Read_More() {
   let data;
-  try { data = await fetchApi('/task_more', { method: 'POST', next: { tags: ["task_more"] }, cache: "force-cache", body: { source: 1, project } }) }
+  try { data = await fetchApi('/task_more', { method: 'POST', next: { tags: ["task_more"] }, cache: "force-cache", body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data

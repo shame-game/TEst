@@ -20,7 +20,7 @@ const posttaskmore = new Schema({
     type: String,
   },
   status: {
-    type: Int16Array,
+    type: Number,
   },
   checker: {
     type: Object

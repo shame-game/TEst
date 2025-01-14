@@ -10,6 +10,8 @@ import CardContent from "@mui/material/CardContent";
 import Taskmore_Create from './create'
 
 export default function Main({ data, type, user }) {
+  console.log(data);
+
   const [filteredData, setFilteredData] = useState(data);
   const [activeFilter, setActiveFilter] = useState("all");
   // Hàm để xử lý lọc
@@ -132,7 +134,7 @@ export default function Main({ data, type, user }) {
                     }
                   }}>
                     <Box sx={{ position: 'relative', zIndex: 1 }}></Box>
-                    <Link href={tool.link} target="_blank" rel="noopener noreferrer">
+                    {tool.link ? <Link href={tool.link} target="_blank" rel="noopener noreferrer">
                       <div
                         style={{
                           width: '100%',
@@ -150,7 +152,7 @@ export default function Main({ data, type, user }) {
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         />
                       </div>
-                    </Link>
+                    </Link> : null}
                     <CardContent>
                       <p className="text_3" style={{ marginBottom: 12 }}>
                         {tool.name.length > 25
