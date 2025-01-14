@@ -11,7 +11,7 @@ import Project_Create from '../ui/create'
 import Grid from "@mui/material/Grid"
 
 export default function CourseSideBar({ datax = [], department, user, token }) {
-  
+
   const [data, setdata] = useState(datax);
   const [tabValue, setTabValue] = useState(0);
   const courseCounts = data ? data.reduce(
@@ -94,7 +94,7 @@ export default function CourseSideBar({ datax = [], department, user, token }) {
   ];
 
   return (
-    <>
+    <div style={{ height: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box
         sx={{
           display: 'flex',
@@ -119,12 +119,13 @@ export default function CourseSideBar({ datax = [], department, user, token }) {
       <SearchBar data={data} department={department} user={user} token={token} />
       <Box
         sx={{
-          height: 'calc(100% - 85px)',
+          flex: 1, overflow: 'hidden', overflowY: 'auto'
         }}
+        className='Wrap_Scroll_n'
       >
         {tabs[tabValue].content}
       </Box>
-    </>
+    </div>
   );
 }
 
