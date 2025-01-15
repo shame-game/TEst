@@ -41,12 +41,12 @@ jobs:
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
-          password: ${{ secrets.SSH_KEY }}
+          key: ${{ secrets.SSH_KEY }}
           script: |
             docker pull ${{ steps.meta.outputs.tags }}
             docker rm -f digital-mark > /dev/null || true
             docker run -it -d --name digital-mark -p 3000:3000 \
-              -e MONGODB_URI="mongodb+srv://vamnaone:mUvy5dTT1HQYM7Fu@marketing.fyanx.mongodb.net/marketing" \
+              -e MongoDB_URI="mongodb+srv://vamnaone:mUvy5dTT1HQYM7Fu@marketing.fyanx.mongodb.net/marketing" \
               -e JWT_SECRET="AIR_7f1c8a4c6bb0d4571d9848bcbb60596bff79555a7cb563" \
               -e URL="http://localhost:3000/" \
               -e API="https://todo.tr1nh.net" \
