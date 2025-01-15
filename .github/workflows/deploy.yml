@@ -41,9 +41,9 @@ jobs:
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
+          password: ${{ secrets.SSH_KEY }}
 
           script: |
             docker pull ${{ steps.meta.outputs.tags }}
-            docker rm -f digital-mark > /dev/null || true
-            docker run -it -d --name digital-mark -p 3000:3000 ${{ steps.meta.outputs.tags }}
+            docker rm -f digitalMarkProduct > /dev/null || true
+            docker run -it -d --name digitalMarkProduct -p 3000:3000 ${{ steps.meta.outputs.tags }}

@@ -76,7 +76,7 @@ export default function Navbar({ data }) {
         {/* Menu */}
         <div className="menuList">
           {menuItems.map((item, index) => (
-            <Tooltip title="Delete" key={index}>
+            <Tooltip title={item.label} key={index}>
               <Link
                 href={item.link}
                 className={`navItem ${isExpanded ? 'navItemExpanded' : ''} ${pathname === item.link ? 'active' : ''

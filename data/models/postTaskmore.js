@@ -34,7 +34,7 @@ const posttaskmore = new Schema({
   interestM: {
     type: String
   }
-})
+}, { timestamps: true })
 
 const Posttaskmore = models.taskmore || model('taskmore', posttaskmore)
 
