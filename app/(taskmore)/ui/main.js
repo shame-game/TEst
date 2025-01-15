@@ -352,8 +352,9 @@ export default function Main({ data, type, user }) {
                   <p style={{ fontSize: '1.1rem', fontWeight: 'bold', margin: 0 }}>
                     {selectedJob.name}
                   </p>
-                  <p style={{ fontSize: '0.9rem', color: '#666', margin: '4px 0' }}>
-                    {selectedJob.name}
+                  <p className="text_4_m" style={{ margin: '3px 0' }}>
+                    <strong>Người đăng tuyển:</strong>  {selectedJob.checker} &nbsp;|&nbsp;
+                    <strong>Hết hạn ngày:</strong>  {formatDateToDDMMYYYY(selectedJob.deadline)}
                   </p>
                 </Box>
               </Stack>
