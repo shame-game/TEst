@@ -17,7 +17,7 @@ import Grid from '@mui/material/Unstable_Grid2';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import InfoIcon from '@mui/icons-material/Info';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+import WorkRoundedIcon from '@mui/icons-material/WorkRounded';
 import AccessTimeFilledRoundedIcon from '@mui/icons-material/AccessTimeFilledRounded';
 // next
 import Link from 'next/link';
@@ -374,7 +374,12 @@ export default function Main({ data, type, user }) {
                 <p className="text_4_m" style={{ margin: 0 }}>
                   <strong>Kinh nghiệm:</strong> {selectedJob.name}
                 </p>
-
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <WorkRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <p className="text_4_m" style={{ margin: '6px 0' }}>
+                    <strong>Yêu cầu:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)} 
+                  </p>
+                </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <AccessTimeFilledRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
                   <p className="text_4_m" style={{ margin: '6px 0' }}>
