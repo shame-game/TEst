@@ -19,9 +19,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import InfoIcon from '@mui/icons-material/Info';
 import WorkRoundedIcon from '@mui/icons-material/WorkRounded';
 import AccessTimeFilledRoundedIcon from '@mui/icons-material/AccessTimeFilledRounded';
-// next
-import Link from 'next/link';
-import Image from 'next/image';
+import PaidRoundedIcon from '@mui/icons-material/PaidRounded';
 
 // Các hàm/func tuỳ chỉnh của bạn
 import { getFtoF, formatDateToDDMMYYYY } from '@/function';
@@ -374,17 +372,24 @@ export default function Main({ data, type, user }) {
                 <p className="text_4_m" style={{ margin: 0 }}>
                   <strong>Kinh nghiệm:</strong> {selectedJob.name}
                 </p>
+
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <WorkRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
-                  <p className="text_4_m" style={{ margin: '6px 0' }}>
-                    <strong>Yêu cầu:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)} 
+                  <AccessTimeFilledRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <p className="text_4_m" style={{ margin: '3px 0' }}>
+                    <strong>Ngày đăng tuyển:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)} &nbsp;|&nbsp;
+                    <strong>Hết hạn ngày:</strong>  {formatDateToDDMMYYYY(selectedJob.deadline)}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <AccessTimeFilledRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
-                  <p className="text_4_m" style={{ margin: '6px 0' }}>
-                    <strong>Ngày đăng tuyển:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)} &nbsp;|&nbsp;
-                    <strong>Hết hạn ngày:</strong>  {formatDateToDDMMYYYY(selectedJob.deadline)}
+                  <WorkRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <p className="text_4_m" style={{ margin: '3px 0' }}>
+                    <strong>Yêu cầu:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)}
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <PaidRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <p className="text_4_m" style={{ margin: '3px 0' }}>
+                    <strong>Quyền lợi:</strong>  {formatDateToDDMMYYYY(selectedJob.createdAt)}
                   </p>
                 </div>
               </Stack>

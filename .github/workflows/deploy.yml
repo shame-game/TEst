@@ -27,7 +27,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKER_USERNAME }}/digitalmark
+          images: ${{ secrets.DOCKER_USERNAME }}/digitalmark:latest
 
       - name: Build and push to Docker Hub
         uses: docker/build-push-action@v6
