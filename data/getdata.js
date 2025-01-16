@@ -157,3 +157,14 @@ export async function Re_Tool_Read_All() {
 }
 
 
+export async function Noti_Read_All() {
+  let data;
+  try { data = await fetchApi('/noti_all', { method: 'POST', next: { tags: ["noti_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  catch (error) { data = [] }
+  if (!data) data = []
+  return data
+}
+
+export async function Re_Noti_Read_All() {
+  revalidateTag(`noti_all`);
+}

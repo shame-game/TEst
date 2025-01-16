@@ -10,12 +10,10 @@ import { setValueInpue } from '@/function';
 import CreateIcon from '@mui/icons-material/Create';
 import fetchApi from '@/utils/fetchApi';
 import { useRouter } from 'next/navigation';
-import { usePathname } from 'next/navigation';
+import { Re_Project_Read_One } from '@/data/getdata';
 
 export default function Project_ID_Update({ department, data, status }) {
   const router = useRouter();
-  const pathname = usePathname();
-
   // Chuẩn bị dữ liệu
   department = setValueInpue(department, 'name', '_id');
   status = status.map((t) => ({ label: t, value: t }));
@@ -78,6 +76,7 @@ export default function Project_ID_Update({ department, data, status }) {
         method: 'POST',
         body: JSON.stringify(datax),
       });
+      Re_Project_Read_One(data._id)
       router.refresh()
     } catch (error) {
       alert(`Đã xảy ra lỗi: ${error.message}`);

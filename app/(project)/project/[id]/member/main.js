@@ -15,6 +15,10 @@ import {
   AccordionSummary,
   AccordionDetails,
   Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
@@ -24,14 +28,16 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
+import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
-import * as XLSX from "xlsx"; // Quan trọng: Import toàn bộ XLSX
+import * as XLSX from "xlsx";
 import { infoBoxStyle, infoBoxTitle, infoBoxNumber } from "../ui/press";
 import { Pie_Chart } from "@/components/(svg)";
 import fetchApi from "@/utils/fetchApi";
 import Popup_Form_0 from "@/utils/form_0";
 import Project_AddMember from "../ui/addmember";
 import { Re_Project_Read_One } from "@/data/getdata";
+import CircleNotificationsRoundedIcon from "@mui/icons-material/CircleNotificationsRounded";
 
 /**
  * Hàm chuyển đổi định dạng Date thành dd/MM/yyyy.
@@ -67,7 +73,7 @@ function getStartOfWeek() {
 function getEndOfWeek() {
   const start = getStartOfWeek();
   const end = new Date(start);
-  end.setDate(start.getDate() + 6); // Thêm 6 ngày tính từ thứ 2 để ra chủ nhật
+  end.setDate(start.getDate() + 6);
   end.setHours(23, 59, 59, 999);
   return end;
 }
@@ -99,8 +105,8 @@ function getEndOfMonth() {
 function getEarliestAndLatest(tasks) {
   if (!tasks || tasks.length === 0) return { earliest: null, latest: null };
 
-  let earliest = new Date(3000, 0, 1); // 1/1/3000
-  let latest = new Date(1970, 0, 1);   // 1/1/1970
+  let earliest = new Date(3000, 0, 1);
+  let latest = new Date(1970, 0, 1);
 
   tasks.forEach((t) => {
     if (t.startDate) {
@@ -113,7 +119,6 @@ function getEarliestAndLatest(tasks) {
     }
   });
 
-  // Nếu không tìm được task nào có startDate/endDate hợp lệ, trả null
   if (earliest.getFullYear() === 3000) earliest = null;
   if (latest.getFullYear() === 1970) latest = null;
 
@@ -130,46 +135,54 @@ function getEarliestAndLatest(tasks) {
  */
 export default function Main({ data, members, leader, user }) {
   const router = useRouter();
-  const [reportUserName, setReportUserName] = useState("");
+
   // Từ khoá tìm kiếm
   const [searchTerm, setSearchTerm] = useState("");
-  // Bộ lọc vai trò: "Quản lý", "Thành viên" hoặc "" (hiển thị tất cả)
+  // Bộ lọc vai trò
   const [roleFilter, setRoleFilter] = useState("");
 
-  // Cache công việc dựa theo userId, giúp tránh load lại từ server nhiều lần
+  // Cache công việc (userId => tasks[])
   const [tasksCache, setTasksCache] = useState({});
 
-  // Danh sách công việc đã chọn của một user
+  // Công việc đang xem báo cáo
   const [selectedTasks, setSelectedTasks] = useState([]);
-  // Mở / đóng hộp thoại báo cáo
+  // userId khi xem báo cáo
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  // Tên user khi xem báo cáo
+  const [reportUserName, setReportUserName] = useState("");
+
+  // Dialog Báo cáo
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
 
-  // userId được chọn khi xem báo cáo
-  const [selectedUserId, setSelectedUserId] = useState(null);
-
-  // Bộ lọc thời gian (startDate, endDate)
+  // Dải ngày lọc công việc
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
 
-  // Danh sách công việc sau khi lọc theo ngày
+  // Kết quả lọc
   const [filteredTasks, setFilteredTasks] = useState([]);
 
-  // Kiểu lọc nhanh: "day" | "week" | "month" | "all"
+  // Kiểu lọc nhanh: day | week | month | all
   const [filterType, setFilterType] = useState("day");
 
-  // Các state liên quan đến hiển thị thông tin 1 user
-  const [selectedUser, setSelectedUser] = useState(null);
+  // Dialog hiển thị thông tin user
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   // Popup form thay đổi vai trò
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedUserForRole, setSelectedUserForRole] = useState(null);
   const [isLoadingForm, setIsLoadingForm] = useState(false);
 
-  /**
-   * Tạo mảng fieldsRole để truyền cho form Popup_Form_0 (chỉnh sửa role).
-   * Dùng useMemo để tránh re-render không cần thiết.
-   */
+  // Dialog thông báo
+  const [openNoti, setopenNoti] = useState(false);
+
+  // Các state cài đặt thông báo
+  const [frequency, setFrequency] = useState("day");
+  const [selectedDayOfWeek, setSelectedDayOfWeek] = useState("monday");
+  const [selectedDayOfMonth, setSelectedDayOfMonth] = useState(1);
+  const [notificationTime, setNotificationTime] = useState(dayjs().hour(9).minute(0));
+
+  // Mảng fields cho popup form chỉnh sửa role
   const fieldsRole = useMemo(() => {
     return [
       {
@@ -185,11 +198,7 @@ export default function Main({ data, members, leader, user }) {
     ];
   }, []);
 
-  /**
-   * Tạo danh sách tất cả user (gồm leader + members), 
-   * đồng thời gắn DisplayRole = "Quản lý" hoặc "Thành viên" 
-   * để tiện hiển thị.
-   */
+  // Tạo mảng tất cả user
   const allUsers = useMemo(() => {
     const leaderList = leader.map((item) => ({
       ...item,
@@ -202,9 +211,7 @@ export default function Main({ data, members, leader, user }) {
     return [...leaderList, ...memberList];
   }, [members, leader]);
 
-  /**
-   * Lọc user dựa trên searchTerm (Name) và roleFilter (Quản lý, Thành viên).
-   */
+  // Lọc user theo searchTerm & roleFilter
   const filteredUsers = useMemo(() => {
     return allUsers.filter((userItem) => {
       const matchSearch = userItem.Name?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -213,27 +220,19 @@ export default function Main({ data, members, leader, user }) {
     });
   }, [allUsers, searchTerm, roleFilter]);
 
-  /**
-   * Đóng dialog thông tin chi tiết user.
-   */
-  const handleDialogClose = () => {
-    setDialogOpen(false);
-    setSelectedUser(null);
-  };
-
-  /**
-   * Khi bấm vào nút "Thông tin" để xem chi tiết 1 user.
-   * @param {Object} user - Đối tượng userItem.
-   */
+  // Mở dialog Thông tin user
   const handleUserClick = (user) => {
     setSelectedUser(user);
     setDialogOpen(true);
   };
 
-  /**
-   * Hàm mở dialog Báo cáo, gọi API lấy danh sách công việc của 1 user trong 1 project.
-   * Dữ liệu được cache lại, nếu đã có thì không gọi lại nữa.
-   */
+  // Đóng dialog Thông tin user
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    setSelectedUser(null);
+  };
+
+  // Mở dialog Báo cáo
   const handleOpenReport = useCallback(
     async (userId) => {
       setSelectedUserId(userId);
@@ -241,7 +240,6 @@ export default function Main({ data, members, leader, user }) {
       setReportUserName(userObj?.Name || "N/A");
       setReportDialogOpen(true);
 
-      // Nếu userId chưa có trong cache, thì fetch từ server
       if (!tasksCache[userId]) {
         try {
           const response = await fetchApi("/task_user_p", {
@@ -257,11 +255,9 @@ export default function Main({ data, members, leader, user }) {
           console.error("Lỗi khi tải dữ liệu công việc:", error);
         }
       } else {
-        // Nếu đã có cache thì chỉ cần set lại từ cache
         setSelectedTasks(tasksCache[userId]);
       }
 
-      // Mặc định filter theo ngày, setStartDate và setEndDate là hôm nay
       setFilterType("day");
       setStartDate(new Date());
       setEndDate(new Date());
@@ -269,17 +265,54 @@ export default function Main({ data, members, leader, user }) {
     [data._id, tasksCache, allUsers]
   );
 
-  /**
-   * Đóng dialog Báo cáo công việc.
-   */
+  // Đóng dialog Báo cáo
   const handleCloseReport = () => {
     setReportDialogOpen(false);
   };
 
-  /**
-   * Tính toán số liệu thống kê: tổng công việc, đã hoàn thành, chờ duyệt, đang thực hiện.
-   * Mỗi lần filteredTasks thay đổi, useMemo() sẽ chạy lại.
-   */
+  // Lọc công việc khi startDate/endDate thay đổi
+  const filterTasksByDate = useCallback(() => {
+    if (!startDate || !endDate) {
+      setFilteredTasks(selectedTasks);
+      return;
+    }
+    const newFiltered = selectedTasks.filter((task) => {
+      const taskDate = new Date(task.startDate);
+      return taskDate >= startDate && taskDate <= endDate;
+    });
+    setFilteredTasks(newFiltered);
+  }, [selectedTasks, startDate, endDate]);
+
+  useEffect(() => {
+    filterTasksByDate();
+  }, [startDate, endDate, selectedTasks, filterTasksByDate]);
+
+  // Khi chọn kiểu lọc nhanh day/week/month/all
+  const handleFilterRange = (type) => {
+    setFilterType(type);
+    switch (type) {
+      case "day":
+        setStartDate(new Date());
+        setEndDate(new Date());
+        break;
+      case "week":
+        setStartDate(getStartOfWeek());
+        setEndDate(getEndOfWeek());
+        break;
+      case "month":
+        setStartDate(getStartOfMonth());
+        setEndDate(getEndOfMonth());
+        break;
+      case "all":
+      default:
+        setStartDate(null);
+        setEndDate(null);
+        setFilteredTasks(selectedTasks);
+        break;
+    }
+  };
+
+  // Thống kê số lượng công việc
   const { totalTasks, completedTasks, pendingApprovalTasks, inProgressTasks } = useMemo(() => {
     let totalCount = 0;
     let completedCount = 0;
@@ -307,96 +340,33 @@ export default function Main({ data, members, leader, user }) {
     };
   }, [filteredTasks]);
 
-  /**
-   * Lọc danh sách công việc selectedTasks theo khoảng thời gian startDate và endDate.
-   * Nếu startDate hoặc endDate = null nghĩa là hiển thị tất cả.
-   */
-  const filterTasksByDate = useCallback(() => {
-    // Nếu người dùng chọn "Tất cả" => startDate, endDate = null => hiển thị hết
-    if (!startDate || !endDate) {
-      setFilteredTasks(selectedTasks);
-      return;
-    }
-    const newFiltered = selectedTasks.filter((task) => {
-      const taskDate = new Date(task.startDate);
-      return taskDate >= startDate && taskDate <= endDate;
-    });
-    setFilteredTasks(newFiltered);
-  }, [selectedTasks, startDate, endDate]);
-
-  /**
-   * Mỗi khi startDate, endDate, hoặc selectedTasks thay đổi, ta lọc lại công việc.
-   */
-  useEffect(() => {
-    filterTasksByDate();
-  }, [startDate, endDate, selectedTasks, filterTasksByDate]);
-
-  /**
-   * Hàm xử lý thay đổi bộ lọc nhanh: day, week, month, all.
-   * @param {string} type - day / week / month / all
-   */
-  const handleFilterRange = (type) => {
-    setFilterType(type);
-    switch (type) {
-      case "day":
-        setStartDate(new Date());
-        setEndDate(new Date());
-        break;
-      case "week":
-        setStartDate(getStartOfWeek());
-        setEndDate(getEndOfWeek());
-        break;
-      case "month":
-        setStartDate(getStartOfMonth());
-        setEndDate(getEndOfMonth());
-        break;
-      case "all":
-      default:
-        setStartDate(null);
-        setEndDate(null);
-        setFilteredTasks(selectedTasks);
-        break;
-    }
-  };
-
-  /**
-   * Hàm chuẩn bị dữ liệu (Array of Arrays) để ghi vào file Excel.
-   * Tiêu đề cột: [STT, Tên công việc, Mô tả, Loại công việc, Trạng thái, Ngày bắt đầu]
-   * Sau đó duyệt qua mảng filteredTasks, push vào rows.
-   * Nếu có subTask thì push thêm dòng con.
-   */
+  // Xuất Excel
   const exportToExcel = () => {
-    // 1) Xác định khoảng thời gian hiển thị ở dòng 3
     let displayStart = startDate;
     let displayEnd = endDate;
 
     if (filterType === "all") {
-      // Tìm earliest & latest trong các công việc chính
       const { earliest, latest } = getEarliestAndLatest(selectedTasks);
       displayStart = earliest;
       displayEnd = latest;
     }
 
-    // Chuyển sang format dd/MM/yyyy
     const startString = displayStart ? formatDateToDDMMYYYY(displayStart) : "";
     const endString = displayEnd ? formatDateToDDMMYYYY(displayEnd) : "";
 
-    // 2) Tạo mảng rows (array of arrays)
     const rows = [
       ["Bảng báo cáo công việc", "", "", "", "", "", "", ""],
       [`Người thực hiện: ${reportUserName}`, "", "", "", "", "", "", ""],
-      [`Từ ngày: ${startString}` + `Đến ngày: ${endString}`, "", "", "", "", "", "", ""],
+      [`Từ ngày: ${startString}` + ` Đến ngày: ${endString}`, "", "", "", "", "", "", ""],
       ["STT", "Tên công việc", "Mô tả", "Loại công việc", "Trạng thái", "Ngày bắt đầu", "Ngày kết thúc", "Tài nguyên"],
     ];
 
-    // 3) Gộp dòng đầu (A1:F1) để làm tiêu đề lớn (tùy ý)
     const merges = [
       { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
       { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
       { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
     ];
 
-    // 4) Duyệt qua danh sách công việc (filteredTasks) để ghi chi tiết
     filteredTasks.forEach((task, index) => {
       rows.push([
         `${index + 1}`,
@@ -409,7 +379,6 @@ export default function Main({ data, members, leader, user }) {
         task.linkDrive ? "https://drive.google.com/drive/folders/" + task.linkDrive : "",
       ]);
 
-      // Nếu có subTask thì ghi tiếp
       if (task.subTask && task.subTask.length > 0) {
         task.subTask.forEach((sub, sIndex) => {
           rows.push([
@@ -423,39 +392,71 @@ export default function Main({ data, members, leader, user }) {
                 ? "Chờ duyệt"
                 : "Đang thực hiện",
             formatDateToDDMMYYYY(sub.startDate),
-            formatDateToDDMMYYYY(sub.endDate), // hoặc task.endDate
+            formatDateToDDMMYYYY(sub.endDate),
             task.linkDrive ? "https://drive.google.com/drive/folders/" + task.linkDrive : "",
           ]);
         });
       }
     });
 
-    // 5) Tạo worksheet từ rows
     const worksheet = XLSX.utils.aoa_to_sheet(rows);
-
-    // Gắn merges
     if (!worksheet["!merges"]) worksheet["!merges"] = [];
     merges.forEach((m) => worksheet["!merges"].push(m));
 
-    // 6) Tạo workbook, append sheet
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Báo cáo công việc");
-
-    // 7) Ghi file (tải xuống)
     XLSX.writeFile(workbook, "BaoCaoCongViec.xlsx");
   };
 
-  /**
-   * Khi bấm "Chỉnh sửa" để chuyển vai trò Quản lý / Thành viên cho 1 user.
-   */
+  // Mở dialog cài đặt thông báo
+  const open_noti = (uid) => {
+    setSelectedUserId(uid);
+    setopenNoti(true);
+  };
+
+  // Xử lý thay đổi chu kỳ
+  const handleFrequencyChange = (event) => {
+    setFrequency(event.target.value);
+  };
+
+  // Xử lý chọn thứ trong tuần
+  const handleDayOfWeekChange = (event) => {
+    setSelectedDayOfWeek(event.target.value);
+  };
+
+  // Xử lý chọn ngày trong tháng
+  const handleDayOfMonthChange = (event) => {
+    setSelectedDayOfMonth(event.target.value);
+  };
+
+  // Xử lý thay đổi giờ thông báo
+  const handleNotificationTimeChange = (newValue) => {
+    setNotificationTime(newValue);
+  };
+
+  // Lưu cài đặt thông báo
+  const handleSaveNotification = async () => {
+    const payload = {
+      userId: selectedUserId,
+      projectId: data._id,
+      frequency,
+      dayOfWeek: frequency === "week" ? selectedDayOfWeek : null,
+      dayOfMonth: frequency === "month" ? selectedDayOfMonth : null,
+      time: notificationTime.format("HH:mm"),
+    };
+    await fetchApi('/noti_c', { method: 'POST', body: JSON.stringify(payload) })
+    console.log("Cấu hình thông báo:", payload);
+
+    setopenNoti(false);
+  };
+
+  // Mở form đổi quyền
   const handleEditRole = (userItem) => {
     setSelectedUserForRole(userItem);
     setIsFormOpen(true);
   };
 
-  /**
-   * Xử lý cập nhật quyền (role) khi người dùng bấm Lưu trên form Popup_Form_0.
-   */
+  // Lưu quyền
   const handleSaveRole = async (formData) => {
     try {
       setIsLoadingForm(true);
@@ -464,7 +465,6 @@ export default function Main({ data, members, leader, user }) {
         role: formData.role,
         projectId: data._id,
       };
-
       await fetch("/api/p_changerole", {
         method: "POST",
         headers: {
@@ -472,11 +472,8 @@ export default function Main({ data, members, leader, user }) {
         },
         body: JSON.stringify(payload),
       });
-
-      // Gọi Re_Project_Read_One để cập nhật dữ liệu mới
       Re_Project_Read_One(data._id);
       router.refresh();
-
       setIsFormOpen(false);
       setSelectedUserForRole(null);
     } catch (error) {
@@ -486,9 +483,6 @@ export default function Main({ data, members, leader, user }) {
     }
   };
 
-  /**
-   * Phần Render giao diện của trang.
-   */
   return (
     <div style={{ fontFamily: "sans-serif", height: "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ background: "white" }}>
@@ -496,7 +490,6 @@ export default function Main({ data, members, leader, user }) {
           Thành viên trong dự án
         </p>
         <div style={{ display: "flex", gap: 8, margin: "16px 0", alignItems: "center" }}>
-          {/* Ô input tìm kiếm theo tên */}
           <input
             type="text"
             placeholder="Tìm kiếm thành viên..."
@@ -510,7 +503,6 @@ export default function Main({ data, members, leader, user }) {
               outline: "none",
             }}
           />
-          {/* Ô select lọc vai trò (Quản lý, Thành viên, Tất cả) */}
           <select
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
@@ -527,13 +519,10 @@ export default function Main({ data, members, leader, user }) {
             <option value="Quản lý">Quản lý</option>
             <option value="Thành viên">Thành viên</option>
           </select>
-
-          {/* Nút thêm thành viên */}
           <Project_AddMember project={data._id} users={user} members={allUsers} />
         </div>
       </div>
 
-      {/* Danh sách user dạng lưới */}
       <div
         style={{
           listStyle: "none",
@@ -608,6 +597,11 @@ export default function Main({ data, members, leader, user }) {
                     <Pie_Chart w={20} h={20} c="#0000008a" />
                   </IconButton>
                 </Tooltip>
+                <Tooltip title="Thông báo">
+                  <IconButton size="small" onClick={() => open_noti(userItem._id)}>
+                    <CircleNotificationsRoundedIcon w={20} h={20} c="#0000008a" />
+                  </IconButton>
+                </Tooltip>
               </div>
             </div>
           ))
@@ -625,7 +619,102 @@ export default function Main({ data, members, leader, user }) {
         )}
       </div>
 
-      {/* Hộp thoại Báo cáo công việc */}
+      {/* Dialog cài đặt thông báo */}
+      <Dialog open={openNoti} onClose={() => setopenNoti(false)} maxWidth="md" fullWidth>
+        <div
+          className="Title_Popup"
+          style={{
+            padding: "14px 16px",
+            borderBottom: "1px solid #ddd",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <p className="text_3">Cài đặt thông báo</p>
+          <IconButton size="small" onClick={() => setopenNoti(false)}>
+            <CancelRoundedIcon />
+          </IconButton>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "14px",
+            padding: 16,
+            overflow: "hidden",
+            overflowY: "auto",
+          }}
+          className="Wrap_Scroll"
+        >
+          <FormControl fullWidth size="small">
+            <InputLabel>Chu kỳ</InputLabel>
+            <Select label="Chu kỳ" value={frequency} onChange={handleFrequencyChange}>
+              <MenuItem value="day">Thông báo hằng ngày</MenuItem>
+              <MenuItem value="week">Thông báo theo tuần</MenuItem>
+              <MenuItem value="month">Thông báo theo tháng</MenuItem>
+              <MenuItem value="none">Tắt thông báo</MenuItem>
+            </Select>
+          </FormControl>
+
+          {frequency === "week" && (
+            <FormControl fullWidth size="small">
+              <InputLabel>Chọn thứ</InputLabel>
+              <Select label="Chọn thứ" value={selectedDayOfWeek} onChange={handleDayOfWeekChange}>
+                <MenuItem value="monday">Thứ 2</MenuItem>
+                <MenuItem value="tuesday">Thứ 3</MenuItem>
+                <MenuItem value="wednesday">Thứ 4</MenuItem>
+                <MenuItem value="thursday">Thứ 5</MenuItem>
+                <MenuItem value="friday">Thứ 6</MenuItem>
+                <MenuItem value="saturday">Thứ 7</MenuItem>
+                <MenuItem value="sunday">Chủ nhật</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+
+          {frequency === "month" && (
+            <FormControl fullWidth size="small">
+              <InputLabel>Chọn ngày</InputLabel>
+              <Select label="Chọn ngày" value={selectedDayOfMonth} onChange={handleDayOfMonthChange}>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                  <MenuItem key={day} value={day}>
+                    Ngày {day}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+
+          {frequency != 'none' && (
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <TimePicker
+                label="Giờ thông báo"
+                value={notificationTime}
+                onChange={handleNotificationTimeChange}
+                slotProps={{ textField: { size: "small" } }}
+              />
+            </LocalizationProvider>
+          )}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: 8,
+            padding: "8px 16px",
+            borderTop: "1px solid #ddd",
+          }}
+        >
+          <Button variant="outlined" onClick={() => setopenNoti(false)}>
+            Hủy
+          </Button>
+          <Button variant="contained" onClick={handleSaveNotification}>
+            Lưu
+          </Button>
+        </div>
+      </Dialog>
+
+      {/* Dialog Báo cáo công việc */}
       <Dialog open={reportDialogOpen} onClose={handleCloseReport} maxWidth="lg" fullWidth>
         <div
           className="Title_Popup"
@@ -636,7 +725,7 @@ export default function Main({ data, members, leader, user }) {
             justifyContent: "space-between",
           }}
         >
-          Báo cáo công việc
+          <p className="text_3"> Báo cáo công việc</p>
           <div style={{ display: "flex", gap: "6px" }}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoContainer components={["DatePicker", "DatePicker"]} sx={{ p: 0, alignItems: "center" }}>
@@ -667,8 +756,6 @@ export default function Main({ data, members, leader, user }) {
                 />
               </DemoContainer>
             </LocalizationProvider>
-
-            {/* Các nút theo ngày / tuần / tháng / tất cả */}
             <Button
               size="small"
               variant="outlined"
@@ -713,16 +800,12 @@ export default function Main({ data, members, leader, user }) {
             >
               Tất cả
             </Button>
-
-            {/* Nút "Xuất Excel" thay vì "Xuất PDF" */}
             <Button size="small" variant="contained" onClick={exportToExcel}>
               Xuất Excel
             </Button>
           </div>
         </div>
-
         <DialogContent className="Wrap_Scroll_n" style={{ background: "var(--background)" }}>
-          {/* Khối tổng quan số lượng công việc: Tổng, Hoàn thành, Chờ duyệt, Đang thực hiện */}
           <div
             style={{
               display: "flex",
@@ -749,9 +832,7 @@ export default function Main({ data, members, leader, user }) {
               <div style={infoBoxNumber}>{inProgressTasks}</div>
             </div>
           </div>
-
-          {/* Nếu không có công việc nào */}
-          {(!filteredTasks || filteredTasks.length === 0) ? (
+          {!filteredTasks || filteredTasks.length === 0 ? (
             <div
               style={{
                 display: "flex",
@@ -769,24 +850,14 @@ export default function Main({ data, members, leader, user }) {
                 style={{ borderRadius: "50%" }}
                 priority
               />
-              <p
-                style={{
-                  color: "#555",
-                  fontStyle: "italic",
-                  textAlign: "center",
-                }}
-              >
+              <p style={{ color: "#555", fontStyle: "italic", textAlign: "center" }}>
                 Không tìm thấy công việc nào!
               </p>
             </div>
           ) : (
             filteredTasks.map((taskItem, index) => (
               <Accordion key={taskItem._id || index} sx={{ marginBottom: 1 }} defaultExpanded={index === 0}>
-                <AccordionSummary
-                  expandIcon={<ExpandMoreIcon />}
-                  aria-controls={`panel-content-${index}`}
-                  id={`panel-header-${index}`}
-                >
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                     <p className="text_3">
                       {taskItem.name?.length > 80
@@ -908,7 +979,7 @@ export default function Main({ data, members, leader, user }) {
         </DialogContent>
       </Dialog>
 
-      {/* Hộp thoại hiển thị thông tin chi tiết thành viên */}
+      {/* Dialog Thông tin chi tiết user */}
       <Dialog open={dialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
         <div
           className="Title_Popup"
@@ -946,7 +1017,7 @@ export default function Main({ data, members, leader, user }) {
         </DialogContent>
       </Dialog>
 
-      {/* Popup_Form_0: Form Chỉnh sửa quyền (Quản lý / Thành viên) */}
+      {/* Form đổi vai trò */}
       <Popup_Form_0
         open={isFormOpen}
         onClose={() => {
