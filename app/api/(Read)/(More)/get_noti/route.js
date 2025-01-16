@@ -1,6 +1,7 @@
 import connectDB from '@/data/connectDB';
 import Postnoti from '@/data/models/postNoti';
 import PostProject from '@/data/models/postProject';
+import PostTasks from '@/data/models/postTask';
 import PostUser from '@/data/models/postUser';
 import { NextResponse } from 'next/server';
 
@@ -22,6 +23,14 @@ function isInTimeRange(doc, startTime, endTime) {
   return docTime >= startTime && docTime <= endTime;
 }
 
+function isTaskInTimeRange(task, startTime, endTime) {
+  const taskStart = new Date(task.startDate);
+  const taskEnd = new Date(task.endDate);
+
+  // Kiểm tra nếu task có khoảng thời gian trùng với startTime và endTime
+  return taskEnd >= startTime && taskStart <= endTime;
+}
+
 export async function GET() {
   try {
     await connectDB();
@@ -29,7 +38,7 @@ export async function GET() {
     // Lấy thời gian hiện tại (VN)
     const currentTime = getCurrentTimeVN();
 
-    const intervalInMinutes = 2; // Khoảng thời gian lệch tối đa (2 phút)
+    const intervalInMinutes = 1; // Khoảng thời gian lệch tối đa (2 phút)
     const startTime = new Date(currentTime.getTime() - intervalInMinutes * 60 * 1000);
     const endTime = currentTime;
 
@@ -82,12 +91,33 @@ export async function GET() {
     if (notificationsToSend.length > 0) {
       const sendNotifications = notificationsToSend.map(async (notification) => {
         try {
-          let phone = await PostUser.findOne({ _id: notification.userId })
-          let mes = 'Đây là 1 văn bản thông báo công việc!'
-          let group = await PostProject.findOne({ _id: notification.projectId })
-          phone = phone.Phone
-          if (group.noti) group = group.noti.id
-          else group = '546395528005701301'
+          let phone = await PostUser.findOne({ _id: notification.userId });
+          let group = await PostProject.findOne({ _id: notification.projectId });
+
+          // Lấy khoảng thời gian phù hợp dựa trên frequency
+          const { startTime, endTime } = getTimeRangeForFrequency(
+            notification.frequency,
+            currentTime
+          );
+
+          // Lọc danh sách task dựa vào khoảng thời gian
+          let tasks = await PostTasks.find({
+            project: notification.projectId,
+            doer: notification.userId,
+          });
+
+          tasks = tasks.filter((task) => isTaskInTimeRange(task, startTime, endTime));
+
+          // Xây dựng nội dung thông báo (mes)
+          let mes = `[📌 BÁO CÁO CÔNG VIỆC ${notification.frequency === 'day' ? 'NGÀY' : notification.frequency === 'week' ? 'TUẦN' : 'THÁNG'} 📌]
+Tổng số công việc: ${tasks.length}
+`;
+          tasks.forEach((task, index) => {
+            mes += `\n${index + 1}. ${task.name} (${task.startDate} - ${task.endDate})`;
+          })
+
+          phone = phone.Phone;
+          group = group.noti ? group.noti.id : '546395528005701301';
           const response = await fetch(`https://script.google.com/macros/s/AKfycbzPgdXD0VkaSV4U4kh2ok1v7Q6b8lpGtIZk1etncSot0a6ISw7SQlZBoYSWsFMGXQA9Yw/exec?phone=${phone}&mes=${mes}&group=${group}`);
           if (!response.ok) { throw new Error(`Lỗi khi gửi thông báo cho userId: ${notification.userId}`) }
         } catch (error) {
