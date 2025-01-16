@@ -1,5 +1,7 @@
 import connectDB from '@/data/connectDB';
 import Postnoti from '@/data/models/postNoti';
+import PostProject from '@/data/models/postProject';
+import PostUser from '@/data/models/postUser';
 import { NextResponse } from 'next/server';
 
 // Lấy giờ hiện tại (giờ Việt Nam)
@@ -27,7 +29,7 @@ export async function GET() {
     // Lấy thời gian hiện tại (VN)
     const currentTime = getCurrentTimeVN();
 
-    const intervalInMinutes = 2;
+    const intervalInMinutes = 2; // Khoảng thời gian lệch tối đa (2 phút)
     const startTime = new Date(currentTime.getTime() - intervalInMinutes * 60 * 1000);
     const endTime = currentTime;
 
@@ -44,7 +46,9 @@ export async function GET() {
 
     // Lọc các thông báo cần gửi
     const notificationsToSend = data.filter((doc) => {
-      if (doc.frequency === 'day') { return isInTimeRange(doc, startTime, endTime) }
+      if (doc.frequency === 'day') {
+        return isInTimeRange(doc, startTime, endTime);
+      }
 
       if (doc.frequency === 'week') {
         // Gửi hàng tuần => Kiểm tra thêm ngày trong tuần
@@ -76,28 +80,33 @@ export async function GET() {
     });
 
     if (notificationsToSend.length > 0) {
-      // Gọi API gửi thông báo cho từng thông báo cần gửi
-      const NOTIFY_API_URL = 'https://example.com/api/sendMessage'; // Thay URL API của bạn
-
-      for (const notification of notificationsToSend) {
+      const sendNotifications = notificationsToSend.map(async (notification) => {
         try {
-          await fetch(NOTIFY_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              userId: notification.userId,
-              projectId: notification.projectId,
-              frequency: notification.frequency,
-              message: `Thông báo từ hệ thống!`, // Tùy chỉnh
-            }),
-          });
+          let phone = await PostUser.findOne({ _id: notification.userId })
+          let mes = 'Đây là 1 văn bản thông báo công việc!'
+          let group = await PostProject.findOne({ _id: notification.projectId })
+          phone = phone.Phone
+          if (group.noti) group = group.noti.id
+          else group = '546395528005701301'
+          const response = await fetch(`https://script.google.com/macros/s/AKfycbzPgdXD0VkaSV4U4kh2ok1v7Q6b8lpGtIZk1etncSot0a6ISw7SQlZBoYSWsFMGXQA9Yw/exec?phone=${phone}&mes=${mes}&group=${group}`);
+          if (!response.ok) { throw new Error(`Lỗi khi gửi thông báo cho userId: ${notification.userId}`) }
         } catch (error) {
-          console.error('Lỗi khi gọi NOTIFY_API_URL:', error.message);
+          console.error(
+            `Lỗi khi gọi NOTIFY_API_URL cho userId: ${notification.userId}, projectId: ${notification.projectId}`,
+            error.message
+          );
         }
-      }
+      });
+
+      // Chờ tất cả các thông báo được gửi xong
+      await Promise.all(sendNotifications);
 
       return NextResponse.json(
-        { air: 2, mes: 'Đã gửi thông báo cho các lịch đến giờ', data: notificationsToSend },
+        {
+          air: 2,
+          mes: 'Đã gửi thông báo cho các lịch đến giờ',
+          data: notificationsToSend,
+        },
         { status: 200 }
       );
     }
