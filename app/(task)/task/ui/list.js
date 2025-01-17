@@ -819,7 +819,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}`
               mes = encodeURIComponent(mes);
 
-              let url = `https://script.google.com/macros/s/AKfycbwFhCjWNtn8RQ9-GQOXpTKJhm-3dc9IbIPq2q83munjjpu9-YCA6RWv7xOPl0KX51joFA/exec?mes=${mes}&group=${projects.noti.id}`;
+              let url = `https://script.google.com/macros/s/AKfycby1yTqyH2vhH281z51caf8WciPPFxxPd_34LE6ZOe2M-UYWEILy7q3-O3lH7zhYnTBmPA/exec?mes=${mes}&group=${projects.noti.id}`;
               try {
                 const response = await fetch(url);
                 if (response.ok) { }
