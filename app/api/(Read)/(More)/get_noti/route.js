@@ -193,7 +193,7 @@ export async function GET() {
 
           // Gửi request
           const response = await fetch(
-            `https://script.google.com/macros/s/AKfycbwESivQKAtpdylkIqW3En5D7G3ImBdxoho-URGu4fttUmDjTpsWwb8sSGzdoX86_VAjmQ/exec?phone=${phone}&mes=${encodeURIComponent(
+            `https://script.google.com/macros/s/AKfycbx9zdY1BDEWOIleEM7XJvZIplL_wAPV_C6onhbvZ_ODMj1DRtZpHjtnuHo0OHzwJHotEQ/exec?phone=${phone}&mes=${encodeURIComponent(
               mes
             )}&group=${group}`
           );
