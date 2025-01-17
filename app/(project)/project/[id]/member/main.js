@@ -36,7 +36,7 @@ import { Pie_Chart } from "@/components/(svg)";
 import fetchApi from "@/utils/fetchApi";
 import Popup_Form_0 from "@/utils/form_0";
 import Project_AddMember from "../ui/addmember";
-import { Re_Project_Read_One } from "@/data/getdata";
+import { Re_Noti_Read_All, Re_Project_Read_One } from "@/data/getdata";
 import CircleNotificationsRoundedIcon from "@mui/icons-material/CircleNotificationsRounded";
 
 /**
@@ -471,8 +471,8 @@ export default function Main({ data, members, leader, user, noti }) {
       time: notificationTime.format("HH:mm"),
     };
     await fetchApi("/noti_c", { method: "POST", body: JSON.stringify(payload) });
-    console.log("Cấu hình thông báo:", payload);
-
+    router.refresh()
+    Re_Noti_Read_All()
     setopenNoti(false);
   };
 

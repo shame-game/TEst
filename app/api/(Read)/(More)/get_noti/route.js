@@ -172,12 +172,8 @@ export async function GET() {
             sub += t.subTask.length
           })
           // Tạo chuỗi báo cáo
-          let mes = `[📌 BÁO CÁO CÔNG VIỆC ${notification.frequency === 'day'
-            ? 'NGÀY'
-            : notification.frequency === 'week'
-              ? 'TUẦN'
-              : 'THÁNG'
-            } 📌]
+          let mes = `[📌 BÁO CÁO CÔNG VIỆC ${notification.frequency === 'day' ? `NGÀY` : notification.frequency === 'week' ? 'TUẦN' : 'THÁNG'} 📌]
+• Dự án: ${project.name}
 • Người thực hiện: ${user.Name}
 • Tổng số công việc đang thực hiện: ${sub}
 `;
@@ -186,7 +182,7 @@ export async function GET() {
               .toISOString()
               .slice(0, 10)})`;
           });
- 
+
           // Chuẩn bị tham số để gọi API Google Apps Script
           const phone = user.Phone; // Số điện thoại
           const group = project.noti ? project.noti.id : '546395528005701301'; // Id group
