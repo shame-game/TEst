@@ -20,11 +20,6 @@ function isInTimeRange(doc, startTime, endTime) {
   // Tạo 1 biến docTime có ngày = startTime (hoặc endTime đều được), nhưng giờ/phút = doc.time
   let docTime = new Date(startTime);
   docTime.setHours(docHours, docMinutes, 0, 0);
-
-  // Vì ta đang thao tác ở VN (UTC+7), nên có thể bù trừ thêm lần nữa
-  // (tùy cách bạn đang quản lý giờ, có thể bỏ dòng này nếu không cần)
-  docTime = new Date(docTime.getTime() + 7 * 60 * 60 * 1000);
-
   return docTime >= startTime && docTime <= endTime;
 }
 
@@ -89,7 +84,7 @@ export async function GET() {
     // Lấy thời điểm hiện tại
     const currentTime = getCurrentTimeVN();
     // Khoảng để kiểm tra "đến giờ" (2 phút)
-    const intervalInMinutes = 2;
+    const intervalInMinutes = 1;
     const startTime = new Date(
       currentTime.getTime() - intervalInMinutes * 60 * 1000
     );
