@@ -142,7 +142,7 @@ export async function GET() {
     });
 
     // Nếu có thông báo cần gửi
-    let g = null;
+    let g = 0;
     if (notificationsToSend.length > 0) {
       // Map qua từng notification để gửi
       const sendNotifications = notificationsToSend.map(async (notification) => {
