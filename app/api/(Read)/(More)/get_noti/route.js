@@ -223,7 +223,7 @@ export async function GET() {
 
     // Nếu không có thông báo cần gửi
     return NextResponse.json(
-      { air: 2, mes: 'Không có lịch đến giờ gửi thông báo', data: g },
+      { air: 2, mes: 'Không có lịch đến giờ gửi thông báo', data: data },
       { status: 200 }
     );
   } catch (error) {
