@@ -41,8 +41,6 @@ import CircleNotificationsRoundedIcon from "@mui/icons-material/CircleNotificati
 
 /**
  * Hàm chuyển đổi định dạng Date thành dd/MM/yyyy.
- * @param {string} dateString - Chuỗi ngày tháng (ISO string hoặc format bất kỳ).
- * @returns {string} - Chuỗi đã format theo dd/MM/yyyy hoặc chuỗi rỗng nếu không hợp lệ.
  */
 function formatDateToDDMMYYYY(dateString) {
   if (!dateString) return "";
@@ -55,7 +53,6 @@ function formatDateToDDMMYYYY(dateString) {
 
 /**
  * Hàm lấy thời điểm bắt đầu tuần (thứ 2).
- * @returns {Date} - Thời điểm 0h00 của ngày đầu tiên trong tuần (thứ 2).
  */
 function getStartOfWeek() {
   const currentDate = new Date();
@@ -68,7 +65,6 @@ function getStartOfWeek() {
 
 /**
  * Hàm lấy thời điểm cuối tuần (Chủ Nhật).
- * @returns {Date} - Thời điểm 23:59:59.999 của ngày cuối tuần (Chủ Nhật).
  */
 function getEndOfWeek() {
   const start = getStartOfWeek();
@@ -80,7 +76,6 @@ function getEndOfWeek() {
 
 /**
  * Hàm lấy thời điểm bắt đầu tháng hiện tại.
- * @returns {Date} - Thời điểm 0h00 của ngày 1 trong tháng hiện tại.
  */
 function getStartOfMonth() {
   const now = new Date();
@@ -89,7 +84,6 @@ function getStartOfMonth() {
 
 /**
  * Hàm lấy thời điểm cuối tháng hiện tại.
- * @returns {Date} - Thời điểm 23:59:59.999 của ngày cuối cùng tháng hiện tại.
  */
 function getEndOfMonth() {
   const now = new Date();
@@ -99,8 +93,6 @@ function getEndOfMonth() {
 /**
  * Lấy ngày bắt đầu sớm nhất (earliest) và ngày kết thúc muộn nhất (latest)
  * từ danh sách công việc chính (không tính subTask).
- * @param {Array} tasks - Mảng các công việc chính.
- * @returns {{ earliest: Date|null, latest: Date|null }}
  */
 function getEarliestAndLatest(tasks) {
   if (!tasks || tasks.length === 0) return { earliest: null, latest: null };
@@ -127,13 +119,8 @@ function getEarliestAndLatest(tasks) {
 
 /**
  * Component chính (Main) đại diện cho trang hiển thị danh sách thành viên và báo cáo công việc.
- * @param {Object} props - Props được truyền vào component.
- * @param {any} props.data - Dữ liệu dự án, trong đó có _id, linkDrive, ...
- * @param {Array} props.members - Danh sách thành viên (có DisplayRole = "Thành viên").
- * @param {Array} props.leader - Danh sách quản lý (có DisplayRole = "Quản lý").
- * @param {Object} props.user - Thông tin tài khoản người dùng hiện tại.
  */
-export default function Main({ data, members, leader, user }) {
+export default function Main({ data, members, leader, user, noti }) {
   const router = useRouter();
 
   // Từ khoá tìm kiếm
@@ -173,8 +160,11 @@ export default function Main({ data, members, leader, user }) {
   const [selectedUserForRole, setSelectedUserForRole] = useState(null);
   const [isLoadingForm, setIsLoadingForm] = useState(false);
 
-  // Dialog thông báo
+  // Dialog thông báo (cài đặt notification)
   const [openNoti, setopenNoti] = useState(false);
+
+  // *Thủ thuật* key để buộc TimePicker re-render
+  const [timeKey, setTimeKey] = useState(0);
 
   // Các state cài đặt thông báo
   const [frequency, setFrequency] = useState("day");
@@ -389,8 +379,8 @@ export default function Main({ data, members, leader, user }) {
             sub.done && sub.checkdone
               ? "Hoàn thành"
               : sub.done && !sub.checkdone
-                ? "Chờ duyệt"
-                : "Đang thực hiện",
+              ? "Chờ duyệt"
+              : "Đang thực hiện",
             formatDateToDDMMYYYY(sub.startDate),
             formatDateToDDMMYYYY(sub.endDate),
             task.linkDrive ? "https://drive.google.com/drive/folders/" + task.linkDrive : "",
@@ -408,9 +398,43 @@ export default function Main({ data, members, leader, user }) {
     XLSX.writeFile(workbook, "BaoCaoCongViec.xlsx");
   };
 
-  // Mở dialog cài đặt thông báo
+  /**
+   * Mở dialog cài đặt thông báo.
+   * Tìm trong mảng noti xem có cấu hình userId + projectId tương ứng không.
+   * Nếu có thì parse thời gian theo "HH:mm", nếu không thì set mặc định.
+   * Sau đó ép TimePicker re-render bằng cách tăng timeKey.
+   */
   const open_noti = (uid) => {
     setSelectedUserId(uid);
+
+    // Tìm cấu hình của user này cho dự án hiện tại
+    const userNoti = noti.find(
+      (item) => item.userId === uid && item.projectId === data._id
+    );
+
+    if (userNoti) {
+      setFrequency(userNoti.frequency || "none");
+      setSelectedDayOfWeek(userNoti.dayOfWeek || "monday");
+      setSelectedDayOfMonth(userNoti.dayOfMonth || 1);
+
+      // Parse thời gian nếu đã có
+      const parsedTime = dayjs(userNoti.time, "HH:mm");
+      if (userNoti.time && parsedTime.isValid()) {
+        setNotificationTime(parsedTime);
+      } else {
+        setNotificationTime(dayjs().hour(9).minute(0));
+      }
+    } else {
+      // Nếu chưa có cài đặt thì set giá trị mặc định
+      setFrequency("none");
+      setSelectedDayOfWeek("monday");
+      setSelectedDayOfMonth(1);
+      setNotificationTime(dayjs().hour(9).minute(0));
+    }
+
+    // Mỗi lần mở dialog, ép TimePicker render lại
+    setTimeKey((prev) => prev + 1);
+
     setopenNoti(true);
   };
 
@@ -431,7 +455,8 @@ export default function Main({ data, members, leader, user }) {
 
   // Xử lý thay đổi giờ thông báo
   const handleNotificationTimeChange = (newValue) => {
-    setNotificationTime(newValue);
+    // newValue có thể null nếu user xóa giờ → fallback 9:00
+    setNotificationTime(newValue || dayjs().hour(9).minute(0));
   };
 
   // Lưu cài đặt thông báo
@@ -442,9 +467,10 @@ export default function Main({ data, members, leader, user }) {
       frequency,
       dayOfWeek: frequency === "week" ? selectedDayOfWeek : null,
       dayOfMonth: frequency === "month" ? selectedDayOfMonth : null,
+      // format ra "HH:mm" để lưu
       time: notificationTime.format("HH:mm"),
     };
-    await fetchApi('/noti_c', { method: 'POST', body: JSON.stringify(payload) })
+    await fetchApi("/noti_c", { method: "POST", body: JSON.stringify(payload) });
     console.log("Cấu hình thông báo:", payload);
 
     setopenNoti(false);
@@ -685,12 +711,15 @@ export default function Main({ data, members, leader, user }) {
             </FormControl>
           )}
 
-          {frequency != 'none' && (
+          {frequency !== "none" && (
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <TimePicker
+                key={timeKey} // Quan trọng để re-render
                 label="Giờ thông báo"
                 value={notificationTime}
                 onChange={handleNotificationTimeChange}
+                ampm={false}
+                format="HH:mm"
                 slotProps={{ textField: { size: "small" } }}
               />
             </LocalizationProvider>
@@ -943,8 +972,8 @@ export default function Main({ data, members, leader, user }) {
                                   subTaskItem.done && subTaskItem.checkdone
                                     ? "#28a745"
                                     : subTaskItem.done && !subTaskItem.checkdone
-                                      ? "orange"
-                                      : "red",
+                                    ? "orange"
+                                    : "red",
                                 color: "#fff",
                                 borderRadius: "8px",
                                 padding: "2px 8px",
@@ -954,8 +983,8 @@ export default function Main({ data, members, leader, user }) {
                               {subTaskItem.done && subTaskItem.checkdone
                                 ? "Hoàn thành"
                                 : subTaskItem.done && !subTaskItem.checkdone
-                                  ? "Chờ duyệt"
-                                  : "Đang thực hiện"}
+                                ? "Chờ duyệt"
+                                : "Đang thực hiện"}
                             </span>
                           </div>
                           <div style={{ fontSize: "14px", color: "#777", marginBottom: 3 }}>

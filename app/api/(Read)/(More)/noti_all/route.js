@@ -2,7 +2,7 @@ import connectDB from '@/data/connectDB'
 import Postnoti from "@/data/models/postNoti"
 import { NextResponse } from 'next/server'
 
-export async function GET() {
+export async function POST() {
   try {
     let data
     let message = 'Lấy dữ liệu thành công'
