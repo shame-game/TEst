@@ -92,7 +92,7 @@ export default function WorkDistributionChartDiv({ subtask }) {
 
   if (!labels.length) {
     return (
-      <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8, textAlign: 'center', color: '#888' }}>
+      <div style={{ padding: 16, background: 'white', borderRadius: 8, textAlign: 'center', color: '#888', marginBottom: 16 }}>
         Chưa có công việc nào được phân công
       </div>
     );

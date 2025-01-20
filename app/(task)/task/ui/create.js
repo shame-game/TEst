@@ -15,15 +15,7 @@ import IconButton from '@mui/material/IconButton';
 import InfoIcon from '@mui/icons-material/Info';
 import { Re_Task_Read_User } from '@/data/getdata';
 
-export default function TaskCreate({
-  dataProject,
-  users,
-  dataType,
-  token,
-  user,
-  projects,
-  prompt,
-}) {
+export default function TaskCreate({ dataProject, users, dataType, token, user, projects, prompt }) {
   const [isLoading, setIsLoading] = useState(false);
   const [mesE, setMesE] = useState('');
   const [errors, setErrors] = useState({});
@@ -186,8 +178,6 @@ export default function TaskCreate({
   const handleConfirmSave = async () => {
     setConfirmOpen(false);
     setIsLoading(true);
-
-    // Lấy checker (leader của project)
     let checker = '';
     for (const proj of projects) {
       if (proj._id === formData.project) {
@@ -197,6 +187,8 @@ export default function TaskCreate({
     }
     formData.checker = checker;
     let pr = projects.filter(t => formData.project == t._id)
+    if (pr[0].leader.includes(user)) formData.checkerDone = true
+
     try {
       // 1. Tạo task chính
       const response = await fetch(`https://todo.tr1nh.net/api/task`, {
