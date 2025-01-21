@@ -1528,10 +1528,11 @@ export default function Task_Read_List({
   const indexOfLastStudent = (page + 1) * rowsPerPage;
   const indexOfFirstStudent = indexOfLastStudent - rowsPerPage;
   const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
-
+  console.log(currentStudents);
+  
   return (
     <Box sx={{ width: '100%' }}>
-      {currentStudents.map((item, index) => (
+      {currentStudents.reverse().map((item, index) => (
         <UI_Student_List
           key={index}
           userss={users}

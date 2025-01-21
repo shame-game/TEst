@@ -9,8 +9,8 @@ export default function SettingNoti({ data }) {
   const [isLoading, setIsLoading] = useState(false);
   const route = useRouter()
   // Lấy giá trị ban đầu (initial) cho 2 nhóm
-  const initialGroup1 = data.noti.a ? data.noti.a : "3";
-  const initialGroup2 = data.noti.b ? data.noti.b : "3";
+  const initialGroup1 = data.noti.a ? data.noti.a : "1";
+  const initialGroup2 = data.noti.b ? data.noti.b : "1";
 
   // Khởi tạo state với giá trị ban đầu
   const [group1, setGroup1] = useState(initialGroup1);
@@ -87,27 +87,26 @@ export default function SettingNoti({ data }) {
 
       <div>
         <p className="text_3" style={{ padding: "8px 16px" }}>
-          Thông báo công việc chính
+          Thông báo tạo công việc
         </p>
         {renderRadioGroup("group1", group1, setGroup1, [
-          { label: "Thông báo khi có công việc được tạo", value: "1" },
+          { label: "Thông báo khi có công việc được tạo", value: "3" },
           { label: "Chỉ thông báo khi có công việc được tạo và được duyệt", value: "2" },
-          { label: "Tắt thông báo", value: "3" },
+          { label: "Tắt thông báo", value: "1" },
         ])}
       </div>
 
-      {/* <div style={{ height: 1, background: "var(--border)", margin: "12px 0" }}></div>
+      <div style={{ height: 1, background: "var(--border)", margin: "12px 0" }}></div>
 
       <div>
         <p className="text_3" style={{ padding: "8px 16px" }}>
-          Thông báo công việc con
+          Thông báo công việc trễ
         </p>
         {renderRadioGroup("group2", group2, setGroup2, [
-          { label: "Thông báo khi có công việc hoàn thành", value: "1" },
-          { label: "Chỉ thông báo khi có công việc hoàn thành và được duyệt", value: "2" },
-          { label: "Tắt thông báo", value: "3" },
+          { label: "Thông báo khi có công việc trễ hạn", value: "2" },
+          { label: "Tắt thông báo", value: "1" }
         ])}
-      </div> */}
+      </div>
 
       {/* Nút Lưu, chỉ active khi hasChanged = true */}
       <div

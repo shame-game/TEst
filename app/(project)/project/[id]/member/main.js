@@ -36,7 +36,7 @@ import { Pie_Chart } from "@/components/(svg)";
 import fetchApi from "@/utils/fetchApi";
 import Popup_Form_0 from "@/utils/form_0";
 import Project_AddMember from "../ui/addmember";
-import { Re_Noti_Read_All, Re_Project_Read_One } from "@/data/getdata";
+import { Re_Noti_Read_All, Re_Project_Read_One, Re_Project_Read_User } from "@/data/getdata";
 import CircleNotificationsRoundedIcon from "@mui/icons-material/CircleNotificationsRounded";
 
 /**
@@ -499,6 +499,7 @@ export default function Main({ data, members, leader, user, noti }) {
         body: JSON.stringify(payload),
       });
       Re_Project_Read_One(data._id);
+      Re_Project_Read_User()
       router.refresh();
       setIsFormOpen(false);
       setSelectedUserForRole(null);
