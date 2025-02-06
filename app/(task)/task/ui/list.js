@@ -675,6 +675,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       });
       setSnackbarOpen(true);
       Re_Task_Read_One(data._id);
+      Re_Task_Read_All()
       router.refresh();
     } catch (error) { }
     setIsLoading(false);
@@ -1529,7 +1530,7 @@ export default function Task_Read_List({
   const indexOfFirstStudent = indexOfLastStudent - rowsPerPage;
   const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
   console.log(currentStudents);
-  
+
   return (
     <Box sx={{ width: '100%' }}>
       {currentStudents.reverse().map((item, index) => (

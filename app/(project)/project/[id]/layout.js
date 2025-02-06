@@ -2,7 +2,7 @@ import { getFtoF } from "@/function";
 import Chip from "@mui/material/Chip";
 import Project_ID_Update from "./ui/update";
 import Nav from './ui/nav';
-import { Project_Read_One, Dep_Read_All, Project_Read_Status, Task_Read_All, Task_Read_Type } from '@/data/getdata';
+import { Project_Read_One, Dep_Read_All, Project_Read_Status, Task_Read_All, Task_Read_Type, Task_Read_One } from '@/data/getdata';
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
 import AlarmOnRoundedIcon from '@mui/icons-material/AlarmOnRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
@@ -19,7 +19,11 @@ export default async function Page({ children, params }) {
   let f = getFtoF(data.department, department, '_id')
   let datatask = await Task_Read_All()
   let datatypetask = await Task_Read_Type()
+  for (let index = 0; index < datatask.length; index++) {
+    datatask[index] = await Task_Read_One(datatask[index]);
+  }
   datatask = datatask.filter(t => t.project == id)
+
   const details = [
     { icon: <EventNoteRoundedIcon />, label: "Thời gian bắt đầu", value: data.createdAt },
     { icon: <AlarmOnRoundedIcon />, label: "Mức độ ưu tiên", value: data.piority == 1 ? 'Cao' : 'Bình thường' },
@@ -101,7 +105,7 @@ export default async function Page({ children, params }) {
                 </div>
               </div>
             ))}
-            <Report data={datatask} type={datatypetask} project={data}/>
+            <Report data={datatask} type={datatypetask} project={data} />
           </div>
 
         </div>

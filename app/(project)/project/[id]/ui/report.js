@@ -23,6 +23,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import dayjs from "dayjs";
 import * as XLSX from "xlsx";
+import { Re_Task_Read_All } from "@/data/getdata";
 
 // --------------------------------------------------
 // Hàm hỗ trợ
@@ -90,8 +91,6 @@ export default function Report({
   type = [], 
   project// danh sách type (mảng) - truyền vào để lookup
 }) {
-  console.log(project);
-  
   const [open, setOpen] = useState(false);
 
   // Ngày lọc & loại lọc

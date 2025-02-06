@@ -13,7 +13,7 @@ import AddIcon from '@mui/icons-material/Add';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import InfoIcon from '@mui/icons-material/Info';
-import { Re_Task_Read_User } from '@/data/getdata';
+import { Re_Task_Read_All, Re_Task_Read_User } from '@/data/getdata';
 
 export default function TaskCreate({ dataProject, users, dataType, token, user, projects, prompt }) {
   const [isLoading, setIsLoading] = useState(false);
@@ -280,6 +280,7 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
         setIsLoading(false);
         handleClose();
         Re_Task_Read_User()
+        Re_Task_Read_All()
       } else {
         setMesE('Tạo công việc không thành công!');
         setOpenx(true);

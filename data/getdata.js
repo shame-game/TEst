@@ -18,7 +18,9 @@ export async function Task_Read_All() {
   if (!data) data = []
   return data
 }
-
+export async function Re_Task_Read_All() {
+  revalidateTag(`task_all`);
+}
 export async function Task_Read_More() {
   let data;
   try { data = await fetchApi('/task_more', { method: 'POST', next: { tags: ["task_more"] }, cache: "force-cache", body: { source: 1 } }) }
