@@ -23,6 +23,9 @@ export async function POST(req) {
             status: 200,
             headers: {
                 'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*', // Allow all origins
+                'Access-Control-Allow-Methods': 'POST, OPTIONS', // Specify allowed methods
+                'Access-Control-Allow-Headers': 'Content-Type, Authorization', // Specify allowed headers
             },
         });
     } catch (error) {
@@ -31,7 +34,22 @@ export async function POST(req) {
             status: 500,
             headers: {
                 'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*', // Allow all origins
+                'Access-Control-Allow-Methods': 'POST, OPTIONS', // Specify allowed methods
+                'Access-Control-Allow-Headers': 'Content-Type, Authorization', // Specify allowed headers
             },
         });
     }
+}
+
+// Handle OPTIONS preflight requests
+export async function OPTIONS(req) {
+    return new Response(null, {
+        status: 204,
+        headers: {
+            'Access-Control-Allow-Origin': '*', // Allow all origins
+            'Access-Control-Allow-Methods': 'POST, OPTIONS', // Specify allowed methods
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization', // Specify allowed headers
+        },
+    });
 }

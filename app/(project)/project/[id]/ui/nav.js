@@ -4,10 +4,10 @@ import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import React, { useState, useEffect } from "react";
-import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
 import { useRouter, usePathname } from 'next/navigation';
 import LayersIcon from '@mui/icons-material/Layers';
 import CircleNotificationsRoundedIcon from '@mui/icons-material/CircleNotificationsRounded';
+
 export default function Nav({ id }) {
   const router = useRouter();
   const pathname = usePathname();

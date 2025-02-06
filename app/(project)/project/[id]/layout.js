@@ -2,12 +2,13 @@ import { getFtoF } from "@/function";
 import Chip from "@mui/material/Chip";
 import Project_ID_Update from "./ui/update";
 import Nav from './ui/nav';
-import { Project_Read_One, Dep_Read_All, Project_Read_Status } from '@/data/getdata';
+import { Project_Read_One, Dep_Read_All, Project_Read_Status, Task_Read_All, Task_Read_Type } from '@/data/getdata';
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
 import AlarmOnRoundedIcon from '@mui/icons-material/AlarmOnRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import NotificationsActiveRoundedIcon from '@mui/icons-material/NotificationsActiveRounded';
+import Report from "./ui/report";
 
 export default async function Page({ children, params }) {
   const { id } = await params;
@@ -16,7 +17,9 @@ export default async function Page({ children, params }) {
   const department = await Dep_Read_All();
   const status = await Project_Read_Status()
   let f = getFtoF(data.department, department, '_id')
-
+  let datatask = await Task_Read_All()
+  let datatypetask = await Task_Read_Type()
+  datatask = datatask.filter(t => t.project == id)
   const details = [
     { icon: <EventNoteRoundedIcon />, label: "Thời gian bắt đầu", value: data.createdAt },
     { icon: <AlarmOnRoundedIcon />, label: "Mức độ ưu tiên", value: data.piority == 1 ? 'Cao' : 'Bình thường' },
@@ -24,7 +27,6 @@ export default async function Page({ children, params }) {
     { icon: <ManageAccountsRoundedIcon />, label: "Quản lý dự án", value: data.leader.length + ' Quản lý' },
     { icon: <NotificationsActiveRoundedIcon />, label: "Nhóm Zalo thông báo", value: data.noti.name }
   ];
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
       <div style={{ backgroundColor: 'white', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} >
@@ -99,7 +101,9 @@ export default async function Page({ children, params }) {
                 </div>
               </div>
             ))}
+            <Report data={datatask} type={datatypetask} project={data}/>
           </div>
+
         </div>
       </div>
     </div>

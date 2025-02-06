@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "DigiMark",
-  description: "Digi tool Marketing"
+  description: "Digi tool Marketing" 
 };
 
 export default async function RootLayout({ children }) {

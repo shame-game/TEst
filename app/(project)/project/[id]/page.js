@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 
-import { Project_Read_One, Project_Read_Task, Task_Read_Type, User_Read_All } from "@/data/getdata"
+import { Project_Read_One, Project_Read_Task, Task_Read_All, Task_Read_Type, User_Read_All } from "@/data/getdata"
 import Progress from "./ui/press"
 import WorkDistributionChart from "./ui/mtank"
 import Check from "./ui/check";
@@ -11,6 +11,8 @@ export default async function Page({ params }) {
   const cookieStore = await cookies();
   const token = cookieStore.get('dm_id');
   const { id } = await params
+
+  
   const data = await Project_Read_One(id)
   const tasks = await Project_Read_Task(id)
   const subtasks = tasks.flatMap((task) =>
