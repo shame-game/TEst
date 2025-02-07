@@ -19,6 +19,8 @@ export default async function Page({ params }) {
 
   if (id[0] == 'sub') {
     let g = await fetchApi('/check_clone', { method: 'POST', body: { subId: id[1], source: 1 } })
+    console.log(g);
+    
     if (g.air) {
       if (g.air != 2) {
         messenger = g.mes
@@ -44,6 +46,8 @@ export default async function Page({ params }) {
       },
       body: JSON.stringify({ source: 1, task: id[1] })
     })
+    console.log(t);
+    
     t = await t.json()
     if (t.air != 2) {
       messenger = t.mes
@@ -51,6 +55,8 @@ export default async function Page({ params }) {
       mes = ["Trống", "Trống", "Trống", "Trống", "Trống"]
     } else {
       let g = await fetchApi('/check_task', { method: 'POST', body: { _id: id[1], source: 1 } })
+      console.log(g);
+      
       if (g.air) {
         if (g.air != 2) {
           messenger = g.mes
