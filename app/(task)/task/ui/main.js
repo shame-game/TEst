@@ -39,8 +39,8 @@ export default function Task_table({
   const taskCountMap = {};
   if (dataTasks) {
     dataTasks.forEach((t) => {
-      if (!taskCountMap[t.project]) taskCountMap[t.project] = 0;
-      taskCountMap[t.project]++;
+      if (!taskCountMap[t.project._id]) taskCountMap[t.project._id] = 0;
+      taskCountMap[t.project._id]++;
     });
   }
   // Tạo mảng project + số lượng task
@@ -66,8 +66,10 @@ export default function Task_table({
     return dataTasks.filter((task) => {
       // Lọc theo dự án
       if (selectedAreas && selectedAreas.length > 0) {
+        console.log(selectedAreas);
+        
         const selectedIds = selectedAreas.map((area) => area.id);
-        if (!selectedIds.includes(task.project)) return false;
+        if (!selectedIds.includes(task.project._id)) return false;
       }
 
       // Lọc trạng thái
