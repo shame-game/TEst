@@ -9,6 +9,7 @@ import fetchApi from "@/utils/fetchApi";
 // Hoặc bạn có thể tự dùng fetch(...) nếu muốn
 
 export default function CheckerClient({ id, token, user }) {
+  const [load, setload] = useState(false)
   const [icon, setIcon] = useState(true);
   const [messenger, setMessenger] = useState("Đã duyệt công việc thành công");
   const [mes, setMes] = useState(["Trống", "Trống", "Trống", "Trống", "Trống"]);
@@ -125,6 +126,7 @@ export default function CheckerClient({ id, token, user }) {
             ]);
           }
         }
+        setload(true)
       } catch (err) {
         console.error(err);
         setIcon(false);
@@ -137,7 +139,7 @@ export default function CheckerClient({ id, token, user }) {
 
   return (
     <div style={{ marginRight: 70, width: "calc(100% - 70px)", height: "100%" }}>
-      <div
+      {load ? <div
         style={{
           margin: "0 auto",
           height: "100%",
@@ -262,7 +264,7 @@ export default function CheckerClient({ id, token, user }) {
             </div>
           </Link>
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }

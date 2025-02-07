@@ -7,7 +7,7 @@ import CheckerClient from "./checkclient";
 export const dynamic = 'force-dynamic';
 
 export default async function Page({ params }) {
-  // Lấy token từ cookies (chạy ở server)
+  
   const cookieStore = await cookies();
   const tokenCookie = cookieStore.get("dm_id");
   const token = tokenCookie?.value ?? null;
