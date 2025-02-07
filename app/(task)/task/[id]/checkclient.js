@@ -6,6 +6,7 @@ import { Logout, Close } from "./logout";
 import Link from "next/link";
 
 import fetchApi from "@/utils/fetchApi";
+import { Re_Task_Read_One } from "@/data/getdata";
 // Hoặc bạn có thể tự dùng fetch(...) nếu muốn
 
 export default function CheckerClient({ id, token, user }) {
@@ -122,11 +123,11 @@ export default function CheckerClient({ id, token, user }) {
               t.data.name,
               t.data.doer.name,
               day,
-              // Nút thứ 5 (nếu bạn muốn hiển thị) => tuỳ nhu cầu
             ]);
           }
         }
         setload(true)
+        Re_Task_Read_One(realId)
       } catch (err) {
         console.error(err);
         setIcon(false);
