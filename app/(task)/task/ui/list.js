@@ -595,14 +595,16 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
     let d = getFtoF(t.doer, userss, '_id');
+    console.log(d);
+
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
 • Công việc: ${t.name}
 • Thời gian thực hiện: ${t.startDate + ' - ' + t.endDate}
-• Người thực hiện: ${d[0].Name}
+• Người thực hiện: ${d.length ? d[0].Name : t.doer.name}
 • Mô tả công việc: ${t.detail}
-• Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}`
-
+• Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}
+• Link duyệt: https://dm.s4h.edu.vn/task/${t._id}`
     );
     setOpenSendDialog(true);
   };
@@ -614,6 +616,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   // Khi nhấn "Tiếp tục" => fetch Google Script
   const handleConfirmSend = async (sen) => {
+
     setIsLoading(true);
     sen = encodeURIComponent(sen);
     let url = `https://script.google.com/macros/s/AKfycbxIzUh_AcHaN87lonxg96Sh7fFK0aTc6ZWOAKnb7OqHlAdv3SE0Qclwz9bgjCEZ33SbuQ/exec?phone=${doerfull?.Phone}&mes=${sen}&group=${projects.noti.id}`;
@@ -817,7 +820,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   • Thời gian thực hiện: ${startDate + ' - ' + endDate}
   • Người thực hiện: ${doerfull?.Name}
   • Mô tả công việc: ${data.detail}
-  • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}`
+  • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}
+  • Trạng thái: Đã duyệt`
               mes = encodeURIComponent(mes);
 
               let url = `https://script.google.com/macros/s/AKfycby1yTqyH2vhH281z51caf8WciPPFxxPd_34LE6ZOe2M-UYWEILy7q3-O3lH7zhYnTBmPA/exec?mes=${mes}&group=${projects.noti.id}`;
@@ -1529,8 +1533,6 @@ export default function Task_Read_List({
   const indexOfLastStudent = (page + 1) * rowsPerPage;
   const indexOfFirstStudent = indexOfLastStudent - rowsPerPage;
   const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
-  console.log(currentStudents);
-
   return (
     <Box sx={{ width: '100%' }}>
       {currentStudents.reverse().map((item, index) => (

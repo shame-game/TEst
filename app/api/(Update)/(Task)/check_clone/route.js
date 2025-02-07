@@ -2,43 +2,56 @@ import PostTask from "@/data/models/postTask";
 import { authenticate } from "@/utils/authenticate";
 import { NextResponse } from "next/server";
 import connectDB from "@/data/connectDB";
+import PostProject from "@/data/models/postProject";
 import mongoose from "mongoose";
 const { ObjectId } = mongoose.Types;
 
 export async function POST(request) {
   try {
     const { user, body } = await authenticate(request);
-    const { id, subId } = body;
-    await connectDB();
+    const { subId } = body;
 
-    // Tìm document cha và subtask có _id tương ứng
-    const document = await PostTask.findOne({
-      _id: id,
-      "subTask._id": new ObjectId(subId),
-    });
+    await connectDB();
+    const document = await PostTask.findOne({ "subTask._id": new ObjectId(subId), });
 
     if (!document) {
       return NextResponse.json(
-        { air: 0, mes: "Không tìm thấy document hoặc subtask", data: null },
+        { air: 0, mes: "Công việc này không tồn tại hoặc đã bị xóa!", data: null },
         { status: 404 }
       );
     }
 
-    // Kiểm tra xem `done` đã là true chưa
+    const project = await PostProject.findOne({ _id: document.project })
+
+    if (!project.members.includes(user.id) && !project.leader.includes(user.id)) {
+      return NextResponse.json(
+        { air: 1, mes: 'Bạn không có quyền truy cập công việc này', data: null },
+        { status: 404 }
+      );
+    }
+
+    if (!project.leader.includes(user.id)) {
+      return NextResponse.json(
+        { air: 2, mes: 'Bạn không có quyền thực hiện tạo tác này', data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
+        { status: 404 }
+      );
+    }
+
+
+
     const subTask = document.subTask.find(
       (task) => task._id.toString() === subId
     );
 
     if (subTask.checkdone) {
       return NextResponse.json(
-        { air: 0, mes: "Trường 'done' đã là true, không thể cập nhật", data: null },
-        { status: 400 }
+        { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
+        { status: 404 }
       );
     }
 
-    // Cập nhật trường `done` thành true
-    const updated = await PostTask.findOneAndUpdate(
-      { _id: id, "subTask._id": new ObjectId(subId) },
+    let updated = await PostTask.findOneAndUpdate(
+      { "subTask._id": new ObjectId(subId) },
       { $set: { "subTask.$.checkdone": true, "subTask.$.done": true } },
       { new: true }
     );
@@ -49,9 +62,8 @@ export async function POST(request) {
         { status: 500 }
       );
     }
-
     return NextResponse.json(
-      { air: 2, mes: "Cập nhật thành công", data: updated },
+      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
       { status: 200 }
     );
   } catch (error) {

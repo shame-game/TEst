@@ -33,14 +33,12 @@ export default async function fetchApi(endpoint, options = {}) {
 
   try {
     const response = await fetch(url, defaultOptions);
-
+    let data = await response.json();
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Error fetching ${endpoint}: ${response.status} ${response.statusText} - ${errorText}`);
+      return data;
+    } else {
+      return data.data;
     }
-
-    const data = await response.json();
-    return data.data;
   } catch (error) {
     console.log(`Fetch API error: ${error.message}`);
     throw error;

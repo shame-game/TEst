@@ -11,7 +11,6 @@ import Project_Create from '../ui/create'
 import Grid from "@mui/material/Grid"
 
 export default function CourseSideBar({ datax = [], department, user, token }) {
-
   const [data, setdata] = useState(datax);
   const [tabValue, setTabValue] = useState(0);
   const courseCounts = data ? data.reduce(
@@ -148,7 +147,7 @@ function SearchBar({ data, department, user, token }) {
         size="small"
         sx={{ mr: 2, width: '400px', color: 'var(--main)' }}
       />
-      <Project_Create data={data} department={department} user={user} token={token} />
+      {user.role == 'Quản lý' ? <Project_Create data={data} department={department} user={user} token={token} /> : null}
     </Box>
   );
 }

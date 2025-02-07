@@ -25,7 +25,7 @@ export default function Navbar({ data }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [l, sl] = useState(false)
   const pathname = usePathname();
-
+  if (pathname.slice(0, 6) == '/task/') return null
   const toggleNavbar = () => setIsExpanded((prev) => !prev);
 
   // Menu items

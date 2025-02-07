@@ -87,6 +87,7 @@ export default function Project_Create({ department, user, token }) {
       if (response.ok) {
         Re_Project_Read_User()
         router.refresh();
+        window.location.reload()
       } else {
         const errorData = await response.json();
         alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
