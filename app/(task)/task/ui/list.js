@@ -49,7 +49,7 @@ export function Task_Detail({
   endDate,
   checkerName,
 }) {
-  
+
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
@@ -323,8 +323,7 @@ export function Task_Detailsb({ data, projectName, linkdrive }) {
 }
 
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
- 
-  if (!data.length) return
+  if (!data) return
   let checkrole = data.project?._id
     ? getFtoF(data.project._id, project, '_id')[0]?.leader?.filter(t => t == user)
     : getFtoF(data.project, project, '_id')[0]?.leader?.filter(t => t == user);
@@ -389,7 +388,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
 
   let userInProject = getUserByProject(userss, project, data);
-  console.log(data);
 
   let startDate =
     data.startDate.split('T')[0].slice(-2) +
@@ -620,8 +618,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
     let d = getFtoF(t.doer, userss, '_id');
-    console.log(d);
-
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
 • Công việc: ${t.name}

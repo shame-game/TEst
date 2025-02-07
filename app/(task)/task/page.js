@@ -19,8 +19,6 @@ export default async function Task_root() {
     Prompt_Read_All()
   ])
   const task = await Task_Read_User(project)
-  console.log(task);
-  
   const fulltask = await Promise.all(
     task.map((element) => (
       Task_Read_One(element._id)
