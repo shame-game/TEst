@@ -9,12 +9,17 @@ const { ObjectId } = mongoose.Types;
 export async function POST(request) {
   try {
     const { user, body } = await authenticate(request);
+
     const { subId } = body;
+    if (!ObjectId.isValid(subId)) {
+      console.log("subId không hợp lệ để convert sang ObjectId");
+    }
+
 
     await connectDB();
     const document = await PostTask.findOne({ "subTask._id": new ObjectId(subId) });
-    
-    
+
+
     if (!document) {
       return NextResponse.json(
         { air: 1, mes: "Công việc này không tồn tại hoặc đã bị xóa!", data: null },
@@ -33,7 +38,7 @@ export async function POST(request) {
 
     if (!project.leader.includes(user.id)) {
       return NextResponse.json(
-        { air: 2, mes: 'Bạn không có quyền thực hiện tạo tác này', data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
+        { air: 2, mes: 'Bạn không có quyền thực hiện tạo tác này', data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
         { status: 404 }
       );
     }

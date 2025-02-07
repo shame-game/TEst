@@ -8,10 +8,10 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page({ params }) {
   // Lấy token từ cookies (chạy ở server)
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const tokenCookie = cookieStore.get("dm_id");
   const token = tokenCookie?.value ?? null;
-
+  const { id } = await params
   // Decode hoặc verify token ở server để tránh lộ JWT_SECRET
   let user = null;
   if (token) {
@@ -25,5 +25,5 @@ export default async function Page({ params }) {
 
   // Trả token (nếu cần) và user sang client component qua props
   // user ở đây có cấu trúc { user: { Name: "...", ... }, ... } tuỳ JWT
-  return <CheckerClient id={params.id} token={token} user={user} />;
+  return <CheckerClient id={id} token={token} user={user} />;
 }

@@ -44,7 +44,7 @@ export default function CheckerClient({ id, token, user }) {
             } else {
               // air = 2
               setMessenger(g.mes);
-              setIcon(false); 
+              setIcon(false);
               const dataG = g.data;
               const day =
                 dataG.sub.startDate === dataG.sub.endDate
@@ -78,13 +78,9 @@ export default function CheckerClient({ id, token, user }) {
         } else {
           // type === "task"
           // Gọi /api/task_one
-          const tRes = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/task_one`, {
+          const tRes = await fetch(`/api/task_one`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ source: 1, task: realId }),
+            body: JSON.stringify({ task: realId }),
           });
 
           let t = await tRes.json();
@@ -98,7 +94,7 @@ export default function CheckerClient({ id, token, user }) {
             // air=2 => tiếp tục check_task
             const g = await fetchApi("/check_task", {
               method: "POST",
-              body: { _id: realId, source: 1 },
+              body: { _id: realId },
             });
             console.log("Result /check_task:", g);
 
