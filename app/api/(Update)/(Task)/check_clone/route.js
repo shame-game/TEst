@@ -51,7 +51,7 @@ export async function POST(request) {
 
     if (subTask.checkdone) {
       return NextResponse.json(
-        { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
+        { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
         { status: 404 }
       );
     }
@@ -69,7 +69,7 @@ export async function POST(request) {
       );
     }
     return NextResponse.json(
-      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name, checker: user.user.Name } },
+      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name } },
       { status: 200 }
     );
   } catch (error) {
