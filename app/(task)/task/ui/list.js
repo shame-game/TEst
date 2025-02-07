@@ -49,6 +49,7 @@ export function Task_Detail({
   endDate,
   checkerName,
 }) {
+  
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
@@ -322,8 +323,11 @@ export function Task_Detailsb({ data, projectName, linkdrive }) {
 }
 
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
-
-  let checkrole = data.project._id ? getFtoF(data.project._id, project, '_id')[0].leader.filter(t => (t == user)) : getFtoF(data.project, project, '_id')[0].leader.filter(t => (t == user))
+ 
+  if (!data.length) return
+  let checkrole = data.project?._id
+    ? getFtoF(data.project._id, project, '_id')[0]?.leader?.filter(t => t == user)
+    : getFtoF(data.project, project, '_id')[0]?.leader?.filter(t => t == user);
   let checkrole_doer = user == data.doer
   const router = useRouter();
 
@@ -339,24 +343,30 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   const handleSnackbarClose = () => setSnackbarOpen(false);
 
   const uniqueTypes = [];
-  data.subTask.forEach((sub) => {
-    if (Array.isArray(sub.foundation)) {
-      sub.foundation.forEach((f) => {
-        const t = f.type;
-        if (!uniqueTypes.includes(t)) {
-          uniqueTypes.push(t);
-        }
-      });
-    }
-  });
+
+  if (data?.subTask) {
+    data.subTask.forEach((sub) => {
+      if (Array.isArray(sub.foundation)) {
+        sub.foundation.forEach((f) => {
+          const t = f.type;
+          if (!uniqueTypes.includes(t)) {
+            uniqueTypes.push(t);
+          }
+        });
+      }
+    });
+  }
+
 
   let tr = 0,
     al = 0,
     pe = 0;
-  data.subTask.forEach((t) => {
-    if (t.checkdone) tr++;
-    al++;
-  });
+  if (data?.subTask) {
+    data.subTask.forEach((t) => {
+      if (t.checkdone) tr++;
+      al++;
+    });
+  }
   if (al === 0) pe = '0%';
   else {
     pe = (tr / al) * 100;
@@ -366,7 +376,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   let doerfull;
 
   for (let i in userss) {
-    if (data.doer._id) {
+    if (data.doer?._id) {
       if (userss[i]._id === data.doer._id) {
         doerfull = userss[i];
       }
@@ -379,6 +389,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
 
   let userInProject = getUserByProject(userss, project, data);
+  console.log(data);
 
   let startDate =
     data.startDate.split('T')[0].slice(-2) +

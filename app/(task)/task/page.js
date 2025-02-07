@@ -19,6 +19,8 @@ export default async function Task_root() {
     Prompt_Read_All()
   ])
   const task = await Task_Read_User(project)
+  console.log(task);
+  
   const fulltask = await Promise.all(
     task.map((element) => (
       Task_Read_One(element._id)
@@ -34,6 +36,8 @@ export default async function Task_root() {
       g[2] = g[2].concat(e)
     }
   }) : fulltask = []
+
+
   return (
     <Grid container spacing={2} sx={{ m: -1, height: '100%', overflow: 'hidden', overflowY: 'auto', alignContent: 'start' }} className='Wrap_Scroll_n'>
       <Grid xs={3} sx={{ position: 'relative' }}>

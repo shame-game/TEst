@@ -19,11 +19,10 @@ export async function POST(request) {
       mes = 'Công việc không tồn tại hoặc đã bị xóa'
       status = 201
     } else {
-      console.log(data, 2);
-
       let project = await PostProject.findOne({ _id: data.project })
       let doer = await PostUser.findOne({ _id: data.doer })
-      if (!(project.leader.includes(user.id) || !project.members.includes(user.id))) {
+
+      if (!project.leader.includes(user.id) && data.doer.toString() != user.id.toString()) {
         data = []
         mes = 'Không có quyền truy cập tài nguyên này'
         status = 201
