@@ -323,7 +323,7 @@ export function Task_Detailsb({ data, projectName, linkdrive }) {
 
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
 
-  let checkrole = getFtoF(data.project, project, '_id')[0].leader.filter(t => (t == user))
+  let checkrole = data.project._id ? getFtoF(data.project._id, project, '_id')[0].leader.filter(t => (t == user)) : getFtoF(data.project, project, '_id')[0].leader.filter(t => (t == user))
   let checkrole_doer = user == data.doer
   const router = useRouter();
 
@@ -364,11 +364,20 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   }
 
   let doerfull;
+
   for (let i in userss) {
-    if (userss[i]._id === data.doer) {
-      doerfull = userss[i];
+    if (data.doer._id) {
+      if (userss[i]._id === data.doer._id) {
+        doerfull = userss[i];
+      }
+    } else {
+      if (userss[i]._id === data.doer) {
+        doerfull = userss[i];
+      }
     }
   }
+
+
   let userInProject = getUserByProject(userss, project, data);
 
   let startDate =
@@ -388,8 +397,13 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   // TÌM TÊN PROJECT
   let projects = project;
   projects.forEach((p) => {
-    if (p._id === data.project) projects = p;
+    if (data.project._id) {
+      if (p._id === data.project._id) projects = p;
+    } else {
+      if (p._id === data.project) projects = p;
+    }
   });
+
   if (!projects.noti) projects.noti = { id: '546395528005701301', name: '[noti] DM.S4H.Edu.vn' }
 
   // TÌM TÊN CHECKER

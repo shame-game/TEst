@@ -45,8 +45,6 @@ export default async function Page({ params }) {
       body: JSON.stringify({ source: 1, task: id[1] })
     })
     t = await t.json()
-    console.log(t);
-    
     if (t.air != 2) {
       messenger = t.mes
       icon = false
@@ -63,7 +61,7 @@ export default async function Page({ params }) {
         }
       } else { icon = true }
       let day = t.data.startDate == t.data.endDate ? `Trong ngày ${t.data.endDate.split('T')[0]}` : `${t.data.startDate.split('T')[0]} - ${t.data.endDate.split('T')[0]}`
-      mes = [t.data.project, t.data.name, t.data.doer.name, day]
+      mes = [t.data.project.name, t.data.name, t.data.doer.name, day]
     }
   }
 

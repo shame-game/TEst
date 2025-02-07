@@ -29,7 +29,7 @@ export async function POST(request) {
         status = 201
       } else {
         data = data.toObject();
-        data.project = project.name;
+        data.project = { _id: project._id, name: project.name }
         data.doer = { _id: data.doer, name: doer.Name }
       }
     }
