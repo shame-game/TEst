@@ -617,6 +617,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
+    console.log(t);
+    
     let d = getFtoF(t.doer, userss, '_id');
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
@@ -625,7 +627,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 • Người thực hiện: ${d.length ? d[0].Name : t.doer.name}
 • Mô tả công việc: ${t.detail}
 • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}
-• Link duyệt: https://dm.s4h.edu.vn/task/${t._id}`
+• Link duyệt: https://dm.s4h.edu.vn/task/${t?.subTask ? 'tas_' : 'sub_'}${t._id}`
     );
     setOpenSendDialog(true);
   };

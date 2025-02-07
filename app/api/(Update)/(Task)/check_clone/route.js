@@ -12,11 +12,12 @@ export async function POST(request) {
     const { subId } = body;
 
     await connectDB();
-    const document = await PostTask.findOne({ "subTask._id": new ObjectId(subId), });
-
+    const document = await PostTask.findOne({ "subTask._id": new ObjectId(subId) });
+    
+    
     if (!document) {
       return NextResponse.json(
-        { air: 0, mes: "Công việc này không tồn tại hoặc đã bị xóa!", data: null },
+        { air: 1, mes: "Công việc này không tồn tại hoặc đã bị xóa!", data: null },
         { status: 404 }
       );
     }
