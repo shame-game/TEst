@@ -74,7 +74,6 @@ export default function Project_Create({ department, user, token }) {
   const handleSave = async (data) => {
     setIsLoading(true)
     data.leader = [user.id]
-    data.status = 'In Progress'
     try {
       const response = await fetch('https://todo.tr1nh.net/api/project', {
         method: 'POST',
