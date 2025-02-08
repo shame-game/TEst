@@ -187,7 +187,7 @@ export default function Popup_Form_0({
         {/* Header */}
         <Box
           className="Title_Popup"
-          sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}
+          sx={{ p: 2, borderBottom: 'thin solid var(--border)' }}
         >
           {title}
         </Box>
@@ -445,7 +445,7 @@ export default function Popup_Form_0({
             justifyContent: 'end',
             p: 2,
             py: 1,
-            borderTop: 'thin solid var(--background_1)',
+            borderTop: 'thin solid var(--border)',
             gap: 1,
           }}
         >

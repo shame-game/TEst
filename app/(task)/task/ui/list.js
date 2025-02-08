@@ -31,6 +31,10 @@ import { useRouter } from 'next/navigation';
 import { Re_Task_Read_One, Re_Task_Read_User } from '@/data/getdata';
 import Snackbar from '@mui/material/Snackbar';
 import FeedbackIcon from '@mui/icons-material/Feedback';
+import Badge from '@mui/material/Badge';
+import Drawer from '@mui/material/Drawer';
+import { Avatar } from '@mui/material';
+import mongoose from "mongoose";
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -322,16 +326,19 @@ export function Task_Detailsb({ data, projectName, linkdrive }) {
   );
 }
 
+
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
   if (!data) return
   let checkrole = data.project?._id
     ? getFtoF(data.project._id, project, '_id')[0]?.leader?.filter(t => t == user)
     : getFtoF(data.project, project, '_id')[0]?.leader?.filter(t => t == user);
-  
+
   let checkrole_doer = user == data.doer._id
   const router = useRouter();
 
   // Trạng thái chung cho Dialog form
+  const [c_feedback, c_feedbackset] = useState(false)
+  const [u_feedback, u_feedbackset] = useState(false)
   const [u_Task, u_Taskset] = useState(false);    // Mở form sửa Task cha
   const [c_Taskc, c_Taskcset] = useState(false);  // Mở form tạo Task con
   const [u_Taskc, u_Taskcset] = useState(false);  // Mở form sửa Task con
@@ -611,6 +618,36 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     },
   ];
 
+  // Form nhận xét
+  const feedback_c = [
+    {
+      type: 'input',
+      name: 'title',
+      label: 'Tiêu đề',
+      required: true,
+    },
+    {
+      type: 'textarea',
+      name: 'content',
+      label: 'Nội dung nhận xét',
+      required: true,
+    },
+    {
+      type: 'radio',
+      name: 'senZalo',
+      label: 'Gửi nhận xét tới người thực hiện',
+      options: [
+        { label: 'Gửi', value: 1 },
+        { label: 'Không gửi', value: 2 },
+      ],
+      defaultValue: 2,
+      required: true,
+      horizontal: true,
+    }
+  ]
+
+
+
   // Loading
   const [isLoading, setIsLoading] = useState(false);
   const [openSendDialog, setOpenSendDialog] = useState(false);
@@ -618,8 +655,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
-    console.log(t);
-
     let d = getFtoF(t.doer, userss, '_id');
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
@@ -821,6 +856,61 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     setIsLoading(false);
   };
 
+  // Gửi nhận xét
+  const feedback_back = async (datas) => {
+    setIsLoading(true);
+    if (datas.senZalo == 1) {
+      let mes = `[📌 NHẬN XÉT CÔNG VIỆC 📌]
+  • Công việc: ${Feedbackcontent.name}
+  • Thời gian thực hiện: ${Feedbackcontent.startDate + ' - ' + Feedbackcontent.endDate}
+  • Người thực hiện: ${doerfull?.Name}
+  • Mô tả công việc: ${Feedbackcontent.detail}
+  • Tiêu đề nhận xét: ${datas.title}
+  • Nội dung nhận xét: ${datas.content}
+  • Người nhận xét: ${getFtoF(user, userss, '_id')[0].Name}`
+      mes = encodeURIComponent(mes);
+      let url = `https://script.google.com/macros/s/AKfycbzT8Xv5_cFtyLZpYyu6czfMq9k_ej5dI4dWfvnOhwPuBLJNzLsIQ4AXK6-BPtZWx3SI/exec?mes=${mes}&phone=${doerfull.Phone}`;
+      try {
+        const response = await fetch(url);
+        if (response.ok) { }
+        else {
+          const errorData = await response.json();
+          alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+        }
+      } catch (error) { alert(`Đã xảy ra lỗi: ${error.message}`); }
+    }
+    const ID = new mongoose.Types.ObjectId();
+    delete datas.senZalo
+    datas.createBy = user
+    datas.createdAt = new Date().toISOString()
+    datas._id = ID.toString()
+
+    try {
+      let response = await fetch(`/api/feedback`, {
+        method: 'POST',
+        body: JSON.stringify({
+          subId: Feedbackcontent._id, feedback: datas
+        }),
+      });
+      if (response.ok) {
+        Re_Task_Read_One(data._id);
+        router.refresh();
+        setSnackbarOpen(true);
+      } else {
+        const errorData = await response.json();
+        alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+      }
+    } catch (error) { console.log(`Đã xảy ra lỗi: ${error.message}`) }
+    setIsLoading(false);
+    if (Feedbackcontent) {
+      setFeedbackcontent(prev => ({
+        ...prev,
+        feedback: prev.feedback ? [...prev.feedback, datas] : [datas]
+      }));
+    }
+  }
+
+
   // CHECKER DONE
   const checkerDone = async () => {
     if (checkrole.length) {
@@ -902,6 +992,131 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     }
   };
 
+  const [Feedback, setFeedback] = useState(false);
+  const [Feedbackcontent, setFeedbackcontent] = useState({})
+
+  const toggleDrawer = (newOpen) => () => {
+    setFeedback(newOpen);
+  };
+  const [menuAnchor, setMenuAnchor] = React.useState(null);
+
+  const handleMenuOpen = (event, t) => {
+    setMenuAnchor(event.currentTarget);
+    setSelectedFeedback(t);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+  };
+
+  const [selectedFeedback, setSelectedFeedback] = useState({ title: '1', content: '2' });
+  const feedback_up = [
+    {
+      type: 'input',
+      name: 'title',
+      label: 'Tiêu đề',
+      required: true,
+      defaultValue: selectedFeedback.title
+    },
+    {
+      type: 'textarea',
+      name: 'content',
+      label: 'Nội dung nhận xét',
+      required: true,
+      defaultValue: selectedFeedback.content
+    },
+    {
+      type: 'radio',
+      name: 'senZalo',
+      label: 'Gửi nhận xét tới người thực hiện',
+      options: [
+        { label: 'Gửi', value: 1 },
+        { label: 'Không gửi', value: 2 },
+      ],
+      defaultValue: 2,
+      required: true,
+      horizontal: true,
+    }
+  ]
+
+  const feedback_d = async () => {
+    let id = selectedFeedback._id
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(`/api/feedback_d`, {
+        method: 'DELETE',
+        body: JSON.stringify({ id }),
+      });
+      if (response.ok) {
+        setSnackbarOpen(true);
+        Re_Task_Read_One(data._id)
+        router.refresh();
+      } else {
+        const errorData = await response.json();
+        alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+      }
+    } catch (error) {
+      alert(`Đã xảy ra lỗi: ${error.message}`);
+    }
+    setIsLoading(false);
+    setFeedbackcontent(prev => ({
+      ...prev,
+      feedback: prev.feedback ? prev.feedback.filter(item => item._id !== id) : []
+    }));
+  }
+
+  const feedback_u = async (datas) => {
+    setIsLoading(true);
+    if (datas.senZalo == 1) {
+      let mes = `[📌 NHẬN XÉT CÔNG VIỆC 📌]
+  • Công việc: ${Feedbackcontent.name}
+  • Thời gian thực hiện: ${Feedbackcontent.startDate + ' - ' + Feedbackcontent.endDate}
+  • Người thực hiện: ${doerfull?.Name}
+  • Mô tả công việc: ${Feedbackcontent.detail}
+  • Tiêu đề nhận xét: ${datas.title}
+  • Nội dung nhận xét: ${datas.content}
+  • Người nhận xét: ${getFtoF(user, userss, '_id')[0].Name}`
+      mes = encodeURIComponent(mes);
+      let url = `https://script.google.com/macros/s/AKfycbzT8Xv5_cFtyLZpYyu6czfMq9k_ej5dI4dWfvnOhwPuBLJNzLsIQ4AXK6-BPtZWx3SI/exec?mes=${mes}&phone=${doerfull.Phone}`;
+      try {
+        const response = await fetch(url);
+        if (response.ok) { }
+        else {
+          const errorData = await response.json();
+          alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+        }
+      } catch (error) { alert(`Đã xảy ra lỗi: ${error.message}`); }
+    }
+    delete datas.senZalo
+    datas.createBy = user
+    datas.createdAt = new Date().toISOString()
+  
+    try {
+      const response = await fetch(`/api/feedback_u`, {
+        method: 'PUT',
+        body: JSON.stringify({ id: selectedFeedback._id, data: datas }),
+      });
+      if (response.ok) {
+        setSnackbarOpen(true);
+        Re_Task_Read_One(data._id)
+        router.refresh();
+      } else {
+        const errorData = await response.json();
+        alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+      }
+    } catch (error) {
+      alert(`Đã xảy ra lỗi: ${error.message}`);
+    }
+    setIsLoading(false);
+    setFeedbackcontent(prev => ({
+      ...prev,
+      feedback: prev.feedback
+        ? prev.feedback.map(item => item._id === selectedFeedback._id ? { ...item, ...datas } : item) // Update only the matching item
+        : []
+    }));
+
+  }
   return (
     <>
       {/* HÀNG CHA */}
@@ -1305,31 +1520,45 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         justifyContent: 'center',
                       }}
                     >
-                      <Tooltip title="Hoàn thành">
-                        <IconButton
-                          size="small"
-                          onClick={() => task_checkdoneclone(t._id, t.done)}
-                        >
-                          <AssignmentTurnedInRoundedIcon
-                            fontSize="small"
-                            sx={{ color: t.done ? 'green' : 'unset' }}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Duyệt công việc">
-                        <IconButton
-                          size="small"
-                          onClick={() => task_checkdoneclone_(t._id, t.checkdone)}
-                        >
-                          <LibraryAddCheckRoundedIcon
-                            fontSize="small"
-                            sx={{ color: t.checkdone ? 'green' : 'unset' }}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Gửi thông báo" sx={{ p: 1 }}>
+                      {checkrole_doer &&
+                        <Tooltip title="Hoàn thành">
+                          <IconButton
+                            size="small"
+                            onClick={() => task_checkdoneclone(t._id, t.done)}
+                          >
+                            <AssignmentTurnedInRoundedIcon
+                              fontSize="small"
+                              sx={{ color: t.done ? 'green' : 'unset' }}
+                            />
+                          </IconButton>
+                        </Tooltip>}
+                      {!checkrole.length ? null :
+                        <Tooltip title="Duyệt công việc">
+                          <IconButton
+                            size="small"
+                            onClick={() => task_checkdoneclone_(t._id, t.checkdone)}
+                          >
+
+                            <LibraryAddCheckRoundedIcon
+                              fontSize="small"
+                              sx={{ color: t.checkdone ? 'green' : 'unset' }}
+                            />
+
+                          </IconButton>
+                        </Tooltip>}
+                      <Tooltip title="Gửi thông báo">
                         <IconButton size="small" onClick={() => handleOpenSendDialog(t)}>
                           <EmailIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Nhận xét" onClick={() => {
+                        setFeedback(true)
+                        setFeedbackcontent(t)
+                      }}>
+                        <IconButton size="small">
+                          <Badge badgeContent={t.feedback ? t.feedback.length : 0} color="primary">
+                            <FeedbackIcon fontSize="small" />
+                          </Badge>
                         </IconButton>
                       </Tooltip>
                     </Box>
@@ -1426,11 +1655,9 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                       <MenuItem
                         sx={{ width: '100%' }}
                         onClick={() => {
-                          if (checkrole_doer || checkrole.length) {
-                            handleCloseMainMenu();
-                            c_Taskcset(true);
-                          }
-                          else { alert('Bạn không có quyền thực hiện thao tác này!') }
+                          handleCloseSubMenu();
+                          setFeedback(true)
+                          setFeedbackcontent(t)
                         }}
                       >
                         <ListItemIcon>
@@ -1465,11 +1692,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
               onClose={() => u_Taskcset(false)}
               title="Sửa thông tin công việc"
               fields={u_Taskc_form}
-              onSave={update_taskclone_save}
-            />
+              onSave={update_taskclone_save} />
           ) : null}
-        </Box>
-      )}
+        </Box >
+      )
+      }
 
       {/* Dialog xem chi tiết CHA */}
       <Dialog fullWidth maxWidth={'md'} open={detail} onClose={detailClose}>
@@ -1536,6 +1763,104 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
           </Button>
         </Box>
       </Dialog>
+
+      {/* Phần hiển thị nhận xét */}
+      <Drawer anchor="right" open={Feedback} onClose={toggleDrawer(false)}>
+        <Box sx={{ width: 700, display: 'flex', flexDirection: 'column', height: '100%' }} role="presentation" >
+          <div style={{ padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white', borderBottom: 'thin solid var(--border)' }}>
+            <div>
+              <p className='text_3'>Thông tin nhận xét</p>
+            </div>
+            <div>
+              {checkrole.length ?
+                <>
+                  <Tooltip title="Nhận xét" onClick={() => { c_feedbackset(true) }}>
+                    <IconButton size="small">
+                      <FeedbackIcon sx={{ fontSize: 24 }} />
+                    </IconButton>
+                  </Tooltip>
+                </>
+                : null}
+            </div>
+          </div>
+          <div style={{ flex: 1, background: 'var(--background)' }}>
+            {Feedbackcontent &&
+              <div style={{ height: '100%', height: '100%', overflow: 'hidden', overflowY: 'auto' }}>{Feedbackcontent.feedback && Feedbackcontent.feedback.length != 0 ?
+                <>
+                  {Feedbackcontent.feedback.map((t, index) => {
+                    let u = getFtoF(t.createBy, userss, '_id')[0]
+                    let m = u._id == t.createBy
+                    return (
+                      <div key={index} style={{ padding: 16 }}>
+                        <div style={{ display: 'flex', gap: 16, alignItems: 'start', borderBottom: '2px solid var(--border)', paddingBottom: 12 }}>
+                          <div style={{ height: 40, width: 40 }}>
+                            <Avatar src={u.Avt ? u.Avt : null} />
+                          </div>
+                          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            <p className='text_4'>{t.title}</p>
+                            <p className='text_4_m'>{t.content}</p>
+                            <p className='text_4_m' style={{ fontSize: 13, fontWeight: 500, color: '#878787' }}><strong style={{ color: 'var(--main)' }}>{u.Name}</strong> - {convertTime(t.createdAt)}</p>
+                          </div>
+                          {m &&
+                            <div style={{ justifySelf: 'end' }}>
+                              <Tooltip title="Thêm" onClick={(event) => handleMenuOpen(event, t)}>
+                                <IconButton size="small">
+                                  <MoreVertIcon sx={{ fontSize: 24 }} />
+                                </IconButton>
+                              </Tooltip>
+                              <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={handleMenuClose} anchorOrigin={{
+                                vertical: "bottom", horizontal: "left",
+                              }} transformOrigin={{ vertical: "top", horizontal: "left", }}>
+                                <MenuItem onClick={() => {
+                                  u_feedbackset(true);
+                                  handleMenuClose();
+                                }} >
+                                  <p>Sửa nhận xét</p>
+                                </MenuItem>
+                                <MenuItem onClick={() => {
+                                  feedback_d()
+                                  setMenuAnchor(null);
+                                }}>
+                                  <p>Xóa nhận xét</p>
+                                </MenuItem>
+                              </Menu>
+                            </div>}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </> :
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8 }}>
+                  <p className='text_3_m'>Không có nhận xét nào!</p>
+                  {checkrole.length ?
+                    <button style={{
+                      padding: '8px 16px', borderRadius: 8, background: 'var(--main)', color: 'white', border: 'none', cursor: 'pointer', display: 'flex',
+                      alignItems: 'center', gap: 8
+                    }} onClick={() => { c_feedbackset(true) }}>
+                      <FeedbackIcon sx={{ fontSize: 16 }} />
+                      Nhận xét
+                    </button> : null}
+                </div>
+              }
+              </div>}
+          </div>
+        </Box>
+      </Drawer >
+
+      <Popup_Form_0
+        open={c_feedback}
+        onClose={() => c_feedbackset(false)}
+        title="Viết nhận xét"
+        fields={feedback_c}
+        onSave={feedback_back}
+      />
+      <Popup_Form_0
+        open={u_feedback}
+        onClose={() => u_feedbackset(false)}
+        title="Viết nhận xét"
+        fields={feedback_up}
+        onSave={feedback_u}
+      />
 
       {/* SNACKBAR THÀNH CÔNG */}
       <Snackbar
@@ -1683,4 +2008,17 @@ export function Update_taskclone({
       label: 'Ghi chú',
     },
   ];
+}
+
+
+function convertTime(isoString) {
+  const date = new Date(isoString);
+  date.setHours(date.getHours());
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mmMonth = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+
+  return `${hh}:${mm} ngày ${dd}-${mmMonth}-${yyyy}`;
 }
