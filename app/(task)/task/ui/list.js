@@ -30,7 +30,7 @@ import { renderIcon } from '@/function/client';
 import { useRouter } from 'next/navigation';
 import { Re_Task_Read_One, Re_Task_Read_User } from '@/data/getdata';
 import Snackbar from '@mui/material/Snackbar';
-
+import FeedbackIcon from '@mui/icons-material/Feedback';
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -327,7 +327,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   let checkrole = data.project?._id
     ? getFtoF(data.project._id, project, '_id')[0]?.leader?.filter(t => t == user)
     : getFtoF(data.project, project, '_id')[0]?.leader?.filter(t => t == user);
-  let checkrole_doer = user == data.doer
+  
+  let checkrole_doer = user == data.doer._id
   const router = useRouter();
 
   // Trạng thái chung cho Dialog form
@@ -518,7 +519,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       name: 'doer',
       label: 'Người thực hiện',
       required: true,
-      defaultValue: data.doer,
+      defaultValue: data.doer._id,
       options: doers,
     },
     {
@@ -618,7 +619,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   // Mở dialog với nội dung soạn sẵn
   const handleOpenSendDialog = (t) => {
     console.log(t);
-    
+
     let d = getFtoF(t.doer, userss, '_id');
     setPreparedMessage(
       `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
@@ -1114,6 +1115,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
               </ListItemIcon>
               Tạo công việc con
             </MenuItem>
+
+
             <Divider />
 
             {/* Xóa */}
@@ -1419,6 +1422,21 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                           <AddBoxIcon fontSize="small" />
                         </ListItemIcon>
                         Sửa công việc
+                      </MenuItem>
+                      <MenuItem
+                        sx={{ width: '100%' }}
+                        onClick={() => {
+                          if (checkrole_doer || checkrole.length) {
+                            handleCloseMainMenu();
+                            c_Taskcset(true);
+                          }
+                          else { alert('Bạn không có quyền thực hiện thao tác này!') }
+                        }}
+                      >
+                        <ListItemIcon>
+                          <FeedbackIcon fontSize="small" />
+                        </ListItemIcon>
+                        Nhận xét
                       </MenuItem>
                       <Divider />
                       <MenuItem onClick={() => {
