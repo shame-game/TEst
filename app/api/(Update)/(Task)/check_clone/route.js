@@ -42,30 +42,45 @@ export async function POST(request) {
       );
     }
 
-    // const subTask = document.subTask.find(
-    //   (task) => task._id.toString() === subId
-    // );
 
-    // if (subTask.checkdone) {
-    //   return NextResponse.json(
-    //     { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
-    //     { status: 404 }
-    //   );
-    // }
 
-    let updated = await PostTask.findOneAndUpdate(
-      { "subTask._id": new ObjectId(subId) },
-      {
-        $push: {
-          "subTask.$.checkdone": {
-            point: point,
-            checkBy: user.id,
-            status: status
-          }
-        }
-      },
-      { new: true }
+    const subTask = document.subTask.find(
+      (task) => task._id.toString() === subId
     );
+    let updated;
+    if (subTask.checkdone.length != 0) {
+      if (subTask.checkdone[subTask.checkdone.length - 1].status) {
+        if (status) {
+          return NextResponse.json(
+            { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
+            { status: 404 }
+          );
+        } else {
+          updated = await PostTask.findOneAndUpdate(
+            { "subTask._id": new ObjectId(subId) },
+            { $push: { "subTask.$.checkdone": { point: point, checkBy: user.id, status: status } } },
+            { new: true }
+          );
+        }
+      } else {
+        if (!status) {
+          return NextResponse.json(
+            { air: 2, mes: "Không thể hủy duyệt vì công việc này đã hủy", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
+            { status: 404 }
+          );
+        } else {
+          updated = await PostTask.findOneAndUpdate(
+            { "subTask._id": new ObjectId(subId) },
+            { $push: { "subTask.$.checkdone": { point: point, checkBy: user.id, status: status } } },
+            { new: true }
+          );
+        }
+      }
+    } else {
+      
+    }
+
+
 
     if (!updated) {
       return NextResponse.json(

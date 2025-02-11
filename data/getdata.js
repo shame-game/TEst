@@ -30,7 +30,7 @@ export async function Task_Read_More() {
 }
 export async function Task_Read_One(task) {
   let data;
-  try { data = await fetchApi('/task_one', { method: 'POST', body: { source: 1, task } }) }
+  try { data = await fetchApi('/task_one', { method: 'POST', next: { tags: [`task_one-${task}`] }, cache: "force-cache", body: { source: 1, task } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data

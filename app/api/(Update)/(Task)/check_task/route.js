@@ -23,7 +23,7 @@ export async function POST(request) {
 
     if (!project.leader.includes(user.id)) {
       return NextResponse.json(
-        { air: 1, mes: 'Bạn không có quyền thực hiện tạo tác này', data: { sub: document.subTask.filter(t => t._id == _id)[0], project: project.name, checker: user.user.Name } },
+        { air: 1, mes: 'Bạn không có quyền thực hiện tạo tác này', data: { sub: document.subTask.filter(t => t._id == _id)[0], project: project.name } },
         { status: 404 }
       );
     }
@@ -37,7 +37,7 @@ export async function POST(request) {
 
     if (document.checkerDone) {
       return NextResponse.json(
-        { air: 1, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == _id)[0], project: project.name, checker: user.user.Name } },
+        { air: 1, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == _id)[0], project: project.name } },
         { status: 404 }
       );
     }
@@ -56,7 +56,7 @@ export async function POST(request) {
     }
 
     return NextResponse.json(
-      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == _id)[0], project: project.name, checker: user.user.Name } },
+      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == _id)[0], project: project.name } },
       { status: 200 }
     );
 
