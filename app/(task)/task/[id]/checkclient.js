@@ -34,7 +34,7 @@ export default function CheckerClient({ id, token, user }) {
           // Gọi API bên client => /check_clone
           const g = await fetchApi("/check_clone", {
             method: "POST",
-            body: { subId: realId },
+            body: { subId: realId, status: true },
           });
           console.log("Result /check_clone:", g);
 

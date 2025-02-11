@@ -22,8 +22,5 @@ export default async function Page({ params }) {
       // Xử lý token sai hoặc hết hạn nếu cần
     }
   }
-
-  // Trả token (nếu cần) và user sang client component qua props
-  // user ở đây có cấu trúc { user: { Name: "...", ... }, ... } tuỳ JWT
   return <CheckerClient id={id} token={token} user={user} />;
 }
