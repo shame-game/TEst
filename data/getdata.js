@@ -28,6 +28,13 @@ export async function Task_Read_More() {
   if (!data) data = []
   return data
 }
+export async function Task_Read_More_One(id) {
+  let data;
+  try { data = await fetchApi('/task_more_one', { method: 'POST', next: { tags: [`task_more${id}`] }, cache: "force-cache", body: { source: 1, id } }) }
+  catch (error) { data = [] }
+  if (!data) data = []
+  return data
+}
 export async function Task_Read_One(task) {
   let data;
   try { data = await fetchApi('/task_one', { method: 'POST', next: { tags: [`task_one-${task}`] }, cache: "force-cache", body: { source: 1, task } }) }
@@ -51,6 +58,9 @@ export async function Re_Task_Read_One(id) {
 }
 export async function Re_Task_Read_More() {
   revalidateTag(`task_more`);
+}
+export async function Re_Task_Read_More_One(id) {
+  revalidateTag(`task_more${id}`);
 }
 // Xử lý gọi và cache api về dự án
 export async function Project_Read_User() {

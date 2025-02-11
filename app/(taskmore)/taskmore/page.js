@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 
-import { Task_Read_More, Task_Read_Type } from "@/data/getdata";
+import { Task_Read_More, Task_Read_More_One, Task_Read_Type } from "@/data/getdata";
 import Main from "../ui/main";
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
@@ -11,7 +11,13 @@ export default async function TaskMore() {
   const user = jwt.verify(token.value, process.env.JWT_SECRET)
   const data = await Task_Read_More()
   const type = await Task_Read_Type()
+  console.log(data);
+
+  for (let i in data) {
+    data[i] = await Task_Read_More_One(data[i]._id)
+  }
+
   return (
-    <Main data={data} type={type} user={user}/>
+    <Main data={data} type={type} user={user} />
   );
 }

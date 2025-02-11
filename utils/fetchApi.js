@@ -40,7 +40,6 @@ export default async function fetchApi(endpoint, options = {}) {
       return data.data;
     }
   } catch (error) {
-    console.log(`Fetch API error: ${error.message}`);
     throw error;
   }
 }

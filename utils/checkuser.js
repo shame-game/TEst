@@ -6,8 +6,6 @@ export default async function CheckToken(request) {
   let source;
   let token;
   const body = await request.json()
-  console.log(body);
-  
   try {
     source = body?.source;
   } catch (err) {

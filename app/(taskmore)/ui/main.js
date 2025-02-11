@@ -26,6 +26,8 @@ import { getFtoF, formatDateToDDMMYYYY } from '@/function';
 
 // Component tạo mới công việc (nếu bạn dùng)
 import Taskmore_Create from './create';
+import { Re_Task_Read_More } from '@/data/getdata';
+
 
 export default function Main({ data, type, user }) {
 
