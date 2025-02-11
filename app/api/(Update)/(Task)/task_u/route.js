@@ -8,9 +8,9 @@ export async function POST(request) {
     const { user, body } = await authenticate(request)
     await connectDB();
 
-    const { id, name, doer, startDate, endDate, detail, notes } = body
+    const { id, name, doer, startDate, endDate, detail, notes, taskCategory } = body
     const taskupdate = await PostTask.findByIdAndUpdate(id, {
-      name, doer, startDate, endDate, detail, notes
+      name, doer, startDate, endDate, detail, notes, taskCategory
     }, { new: true });
 
     return NextResponse.json(

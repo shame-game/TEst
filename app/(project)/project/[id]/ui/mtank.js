@@ -5,8 +5,9 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import { getFtoF } from '@/function';
 
-export default function WorkDistributionChartDiv({ subtask }) {
+export default function WorkDistributionChartDiv({ subtask, user }) {
   const [open, setOpen] = useState(false);
   const [selectedUserTasks, setSelectedUserTasks] = useState([]);
   const [selectedUserName, setSelectedUserName] = useState('');
@@ -26,13 +27,14 @@ export default function WorkDistributionChartDiv({ subtask }) {
 
     const workStats = subtask.reduce(
       (stats, task) => {
-        const doer = task.doer;
+        const doer = getFtoF(task.doer, user, '_id')[0]
+        const checkdone = task.checkdone.length == 0 ? false : task.checkdone[task.checkdone.length - 1].status
         if (doer) {
-          const userId = doer.id;
-          const userName = doer.name;
-          const isCompleted = task.checkdone === true;
-          const isPending = task.checkdone === false && task.done === true;
-          const isInProgress = task.checkdone === false && task.done === false;
+          const userId = doer._id;
+          const userName = doer.Name;
+          const isCompleted = checkdone === true;
+          const isPending = checkdone === false && task.done === true;
+          const isInProgress = checkdone === false && task.done === false;
 
           if (!stats.taskDetails[userId]) {
             stats.taskDetails[userId] = {
@@ -114,7 +116,7 @@ export default function WorkDistributionChartDiv({ subtask }) {
           );
 
           return (
-            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div key={index} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ width: 180, textAlign: 'start', borderRight: '1px solid #ddd', padding: '8px 0' }}>
                   {label}

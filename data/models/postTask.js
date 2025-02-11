@@ -8,11 +8,25 @@ const FeedbackSchema = new Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+const CheckdoneSchema = new Schema({
+  point: { type: Number, default: 0 },
+  checkBy: { type: Schema.Types.ObjectId },
+  checkAt: { type: Date, default: Date.now },
+  status: { type: Boolean }
+});
+
 // SubTask Schema
 const SubTaskSchema = new Schema({
   name: { type: String },
-  status: { type: String, enum: ["pending", "in-progress", "done"], default: "pending" }, // Example status field
-  feedback: [FeedbackSchema] // ✅ Make feedback an array of objects
+  feedback: [FeedbackSchema],
+  taskCategory: { type: Schema.Types.ObjectId },
+  startDate: { type: String },
+  endDate: { type: String },
+  detail: { type: String },
+  notes: { type: String },
+  doer: { type: Schema.Types.ObjectId },
+  done: { type: Boolean },
+  checkdone: [CheckdoneSchema]
 });
 
 const postTask = new Schema({
@@ -28,10 +42,7 @@ const postTask = new Schema({
   checkerDone: { type: Boolean },
   linkDrive: { type: String },
   taskCategory: { type: Schema.Types.ObjectId },
-  foundation: {
-    type: Array,
-    default: []
-  },
+  foundation: { type: Array, default: [] },
   subTask: [SubTaskSchema]
 }, { timestamps: true });
 

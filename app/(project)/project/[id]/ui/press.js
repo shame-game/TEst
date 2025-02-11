@@ -2,20 +2,14 @@
 import React from "react";
 
 export default function ProgressCard({ subtask }) {
-  
-  // Tính toán các giá trị từ `subtask`
   const totalTasks = subtask.length;
-
-  // Phân loại công việc theo trạng thái
-  const completedTasks = subtask.filter((task) => task.checkdone).length; // Hoàn thành
+  const completedTasks = subtask.filter((task) => task.checkdone.length == 0 ? false : task.checkdone[task.checkdone.length - 1].status).length; // Hoàn thành
   const pendingApprovalTasks = subtask.filter(
-    (task) => !task.checkdone && task.done
-  ).length; // Chờ duyệt
+    (task) => !(task.checkdone.length == 0 ? false : task.checkdone[task.checkdone.length - 1].status) && task.done
+  ).length;
   const inProgressTasks = subtask.filter(
-    (task) => !task.checkdone && !task.done
-  ).length; // Đang thực hiện
-
-  // Tính phần trăm từng loại công việc
+    (task) => !(task.checkdone.length == 0 ? false : task.checkdone[task.checkdone.length - 1].status) && !task.done
+  ).length;
   const completedPercent = totalTasks
     ? (completedTasks / totalTasks) * 100
     : 0;
@@ -25,7 +19,6 @@ export default function ProgressCard({ subtask }) {
   const inProgressPercent = totalTasks
     ? (inProgressTasks / totalTasks) * 100
     : 0;
-
   return (
     <div
       style={{

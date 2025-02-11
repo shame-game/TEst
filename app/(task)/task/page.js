@@ -24,6 +24,7 @@ export default async function Task_root() {
       Task_Read_One(element._id)
     ))
   );
+
   let g = [[], [], []]
   fulltask ? fulltask.forEach(e => {
     if (e.checkerDone) {

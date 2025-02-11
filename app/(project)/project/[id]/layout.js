@@ -20,10 +20,10 @@ export default async function Page({ children, params }) {
   let datatask = await Task_Read_All()
   let datatypetask = await Task_Read_Type()
   for (let index = 0; index < datatask.length; index++) {
-    datatask[index] = await Task_Read_One(datatask[index]);
+    datatask[index] = await Task_Read_One(datatask[index]._id);
   }
-  datatask = datatask.filter(t => t.project == id)
-
+  datatask = datatask.filter(t => t.project && t.project._id == id)
+  
   const details = [
     { icon: <EventNoteRoundedIcon />, label: "Thời gian bắt đầu", value: data.createdAt },
     { icon: <AlarmOnRoundedIcon />, label: "Mức độ ưu tiên", value: data.piority == 1 ? 'Cao' : 'Bình thường' },

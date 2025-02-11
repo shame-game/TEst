@@ -12,7 +12,7 @@ export default async function Page({ params }) {
   const token = cookieStore.get('dm_id');
   const { id } = await params
 
-  
+
   const data = await Project_Read_One(id)
   const tasks = await Project_Read_Task(id)
   const subtasks = tasks.flatMap((task) =>
@@ -25,7 +25,7 @@ export default async function Page({ params }) {
   return (
     <div style={{ width: '100%', height: '100%' }}>
       <Progress subtask={subtasks} />
-      <WorkDistributionChart tasks={tasks} leader={leader} members={members} type={type} subtask={subtasks} />
+      <WorkDistributionChart user={user} tasks={tasks} leader={leader} members={members} type={type} subtask={subtasks} />
       <Check tasks={tasks} subtasks={subtasks} token={token.value} />
     </div>
   )

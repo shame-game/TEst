@@ -84,3 +84,16 @@ export function formatDateToDDMMYYYY(inputDate) {
   // Kết hợp theo format DD/MM/YYYY
   return `${day}/${month}/${year}`;
 }
+
+
+export function convertTime(isoString) {
+  const date = new Date(isoString);
+  date.setHours(date.getHours());
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mmMonth = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+
+  return `${hh}:${mm} ngày ${dd}-${mmMonth}-${yyyy}`;
+}

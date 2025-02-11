@@ -24,7 +24,7 @@ export async function POST(request) {
     }
 
     const ID = new mongoose.Types.ObjectId();
-    subTask.checkdone = false
+    subTask.checkdone = []
     subTask._id = ID
     subTask.done = false
 

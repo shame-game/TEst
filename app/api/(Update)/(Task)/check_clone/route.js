@@ -10,11 +10,10 @@ export async function POST(request) {
   try {
     const { user, body } = await authenticate(request);
 
-    const { subId } = body;
+    const { subId, point, status } = body;
     if (!ObjectId.isValid(subId)) {
       console.log("subId không hợp lệ để convert sang ObjectId");
     }
-
 
     await connectDB();
     const document = await PostTask.findOne({ "subTask._id": new ObjectId(subId) });
@@ -43,22 +42,28 @@ export async function POST(request) {
       );
     }
 
+    // const subTask = document.subTask.find(
+    //   (task) => task._id.toString() === subId
+    // );
 
-
-    const subTask = document.subTask.find(
-      (task) => task._id.toString() === subId
-    );
-
-    if (subTask.checkdone) {
-      return NextResponse.json(
-        { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
-        { status: 404 }
-      );
-    }
+    // if (subTask.checkdone) {
+    //   return NextResponse.json(
+    //     { air: 2, mes: "Không thể duyệt thì công việc này đã được duyệt trước đó", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
+    //     { status: 404 }
+    //   );
+    // }
 
     let updated = await PostTask.findOneAndUpdate(
       { "subTask._id": new ObjectId(subId) },
-      { $set: { "subTask.$.checkdone": true, "subTask.$.done": true } },
+      {
+        $push: {
+          "subTask.$.checkdone": {
+            point: point,
+            checkBy: user.id,
+            status: status
+          }
+        }
+      },
       { new: true }
     );
 
@@ -69,13 +74,15 @@ export async function POST(request) {
       );
     }
     return NextResponse.json(
-      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name } },
+      { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name, user } },
       { status: 200 }
     );
   } catch (error) {
+    console.log(error.message);
     return NextResponse.json(
       { air: 0, mes: error.message, data: null },
       { status: 500 }
     );
   }
 }
+

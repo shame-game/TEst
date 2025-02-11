@@ -87,10 +87,11 @@ function getThisMonthRange() {
 // Component
 // --------------------------------------------------
 export default function Report({
-  data = [],     // danh sách task
-  type = [], 
-  project// danh sách type (mảng) - truyền vào để lookup
+  data = [],
+  type = [],
+  project
 }) {
+
   const [open, setOpen] = useState(false);
 
   // Ngày lọc & loại lọc
@@ -211,14 +212,14 @@ export default function Report({
       [`Khoảng thời gian: ${startString} - ${endString}`, "", "", "", "", "", "", ""],
       ["", "", "", "", "", "", "", ""],
       [
-      "STT",
-      "Tên công việc (Task)",
-      "Mô tả",
-      "Loại công việc", // Lấy từ typeMap
-      "Trạng thái (Task)",
-      "Ngày bắt đầu",
-      "Ngày kết thúc",
-      "Tài nguyên",
+        "STT",
+        "Tên công việc (Task)",
+        "Mô tả",
+        "Loại công việc", // Lấy từ typeMap
+        "Trạng thái (Task)",
+        "Ngày bắt đầu",
+        "Ngày kết thúc",
+        "Tài nguyên",
       ],
     ];
 

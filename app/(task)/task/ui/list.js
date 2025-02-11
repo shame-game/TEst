@@ -21,7 +21,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import Link from 'next/link';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { getFtoF, getUserByProject, formatDateToDDMMYYYY } from '@/function';
+import { getFtoF, getUserByProject, formatDateToDDMMYYYY, convertTime } from '@/function';
 import EmailIcon from '@mui/icons-material/Email';
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import Button from '@mui/material/Button';
@@ -35,6 +35,9 @@ import Badge from '@mui/material/Badge';
 import Drawer from '@mui/material/Drawer';
 import { Avatar } from '@mui/material';
 import mongoose from "mongoose";
+import Checkdone from './checkdone';
+import Task_Detailsb from './detail_taskclone';
+import Task_Detail from './detail_task';
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -44,290 +47,8 @@ function abbreviateName(fullName) {
   return `${initials}.${lastName}`;
 }
 
-// GIAO DIỆN CHI TIẾT CÔNG VIỆC CHA
-export function Task_Detail({
-  data,
-  projectName,
-  taskType,
-  startDate,
-  endDate,
-  checkerName,
-}) {
-
-  return (
-    <>
-      <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
-        Công việc thuộc dự án {projectName}
-      </Box>
-      <Box sx={{ p: 2, bgcolor: 'var(--background)', pt: 1, maxHeight: '80vh' }}>
-        <div style={{ flex: 1 }}>
-          <p className="Title_Popup" style={{ padding: '4px 0 12px 0' }}>
-            Thông tin
-          </p>
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              flexDirection: 'column',
-              padding: 12,
-              border: 'thin solid var(--background_1)',
-              borderRadius: 3,
-              background: 'white',
-            }}
-          >
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Công việc:
-              </p>{' '}
-              {data.name}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Loại công việc:
-              </p>{' '}
-              {taskType}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Thời gian thực hiện:{' '}
-              </p>
-              {startDate === endDate ? startDate : `${startDate} - ${endDate}`}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Trạng thái hoàn thành:
-              </p>
-              {data.doerDone ? 'Hoàn thành' : 'Chưa hoàn thành'}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Trạng thái kiểm duyệt:
-              </p>
-              {data.checkerDone ? 'Đã duyệt' : 'Chưa duyệt'}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Người kiểm duyệt:
-              </p>{' '}
-              {checkerName}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Ghi chú:
-              </p>{' '}
-              {data.notes}
-            </div>
-          </div>
-        </div>
-        <p className="Title_Popup" style={{ padding: '12px 0 12px 0' }}>
-          Chi tiết công việc
-        </p>
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-            flexDirection: 'column',
-            padding: 12,
-            border: 'thin solid var(--background_1)',
-            borderRadius: 3,
-            background: 'white',
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div className="text_3" style={{ fontWeight: 500 }}>
-              Chi tiết công việc:
-              <div
-                style={{
-                  whiteSpace: 'pre-wrap',
-                  wordWrap: 'break-word',
-                  width: '100%',
-                  overflowWrap: 'break-word',
-                  padding: '10px',
-                  lineHeight: '1.5',
-                }}
-              >
-                {data.detail}
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="Title_Popup" style={{ margin: '12px 0 12px 0' }}>
-          Tài nguyên
-        </p>
-        <Link
-          href={`https://drive.google.com/drive/folders/${data.linkDrive}`}
-          target="_blank"
-          sx={{ mb: 12 }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              padding: 12,
-              border: 'thin solid var(--background_1)',
-              borderRadius: 3,
-              background: 'white',
-              width: 'calc(100% - 24px)',
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                p: 0.5,
-              }}
-            >
-              <img
-                src="https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg"
-                alt="drive-icon"
-                loading="lazy"
-              />
-              <Box>
-                {projectName} - {data.name}
-              </Box>
-            </Box>
-          </div>
-        </Link>
-      </Box>
-    </>
-  );
-}
-
-// GIAO DIỆN CHI TIẾT CÔNG VIỆC SUBTASK
-export function Task_Detailsb({ data, projectName, linkdrive }) {
-  return (
-    <>
-      <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>
-        Công việc thuộc dự án {projectName}
-      </Box>
-      <Box sx={{ p: 2, bgcolor: 'var(--background)', pt: 1, maxHeight: '80vh' }}>
-        <div style={{ flex: 1 }}>
-          <p className="Title_Popup" style={{ padding: '4px 0 12px 0' }}>
-            Thông tin
-          </p>
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              flexDirection: 'column',
-              padding: 12,
-              border: 'thin solid var(--background_1)',
-              borderRadius: 3,
-              background: 'white',
-            }}
-          >
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Công việc:
-              </p>{' '}
-              {data.name}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Loại công việc:
-              </p>{' '}
-              {data.taskCategory.name}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Thời gian thực hiện:{' '}
-              </p>
-              {data.startDate === data.endDate
-                ? data.startDate
-                : `${data.startDate} - ${data.endDate}`}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Trạng thái hoàn thành:
-              </p>
-              {data.doerDone ? 'Hoàn thành' : 'Chưa hoàn thành'}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <p className="text_3" style={{ fontWeight: 500 }}>
-                Ghi chú:
-              </p>{' '}
-              {data.notes}
-            </div>
-          </div>
-        </div>
-        <p className="Title_Popup" style={{ padding: '12px 0 12px 0' }}>
-          Chi tiết công việc
-        </p>
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-            flexDirection: 'column',
-            padding: 12,
-            border: 'thin solid var(--background_1)',
-            borderRadius: 3,
-            background: 'white',
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div className="text_3" style={{ fontWeight: 500 }}>
-              Chi tiết công việc:
-              <div
-                style={{
-                  whiteSpace: 'pre-wrap',
-                  wordWrap: 'break-word',
-                  width: '100%',
-                  overflowWrap: 'break-word',
-                  padding: '10px',
-                  lineHeight: '1.5',
-                }}
-              >
-                {data.detail}
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="Title_Popup" style={{ margin: '12px 0 12px 0' }}>
-          Tài nguyên
-        </p>
-        <Link
-          href={`https://drive.google.com/drive/folders/${linkdrive}`}
-          target="_blank"
-          sx={{ mb: 12 }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              padding: 12,
-              border: 'thin solid var(--background_1)',
-              borderRadius: 3,
-              background: 'white',
-              width: 'calc(100% - 24px)',
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                p: 0.5,
-              }}
-            >
-              <img
-                src="https://assets.minimals.cc/public/assets/icons/apps/ic-app-drive.svg"
-                alt="drive-icon"
-                loading="lazy"
-              />
-              <Box>
-                {projectName} - {data.name}
-              </Box>
-            </Box>
-          </div>
-        </Link>
-      </Box>
-    </>
-  );
-}
-
-
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
+  const [checkdone_clonepopup, setcheckdone_clonepopup] = useState(false);
   if (!data) return
   let checkrole = data.project?._id
     ? getFtoF(data.project._id, project, '_id')[0]?.leader?.filter(t => t == user)
@@ -370,7 +91,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     pe = 0;
   if (data?.subTask) {
     data.subTask.forEach((t) => {
-      if (t.checkdone) tr++;
+      if (t.checkdone.length != 0) {
+        if (t.checkdone) {
+          tr++;
+        }
+      }
       al++;
     });
   }
@@ -573,7 +298,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       required: true,
       options: dataType.map((item) => ({
         label: item.name,
-        value: { id: item._id, name: item.name },
+        value: item._id,
       })),
     },
     {
@@ -675,7 +400,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   // Khi nhấn "Tiếp tục" => fetch Google Script
   const handleConfirmSend = async (sen) => {
-
     setIsLoading(true);
     sen = encodeURIComponent(sen);
     let url = `https://script.google.com/macros/s/AKfycbxIzUh_AcHaN87lonxg96Sh7fFK0aTc6ZWOAKnb7OqHlAdv3SE0Qclwz9bgjCEZ33SbuQ/exec?phone=${doerfull?.Phone}&mes=${sen}&group=${projects.noti.id}`;
@@ -716,15 +440,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   // Sửa công việc Con
   const update_taskclone_save = async (datax) => {
-    datax.taskCategory = {
-      id: datax.taskCategory,
-      name: getFtoF(datax.taskCategory, dataType, '_id')[0].name,
-    };
     datax.id = id_sub;
-    datax.doer = {
-      id: datax.doer,
-      name: getFtoF(datax.doer, userss, '_id')[0].Name,
-    };
     datax.foundation = datax.hobbies.map((id) =>
       dataFound.find((item) => item._id === id)
     );
@@ -757,33 +473,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       console.log(error);
     }
     setIsLoading(false);
-  };
-
-  const task_checkdoneclone_ = async (subId, done) => {
-    if (done) {
-      alert('Công việc này đã kiểm duyệt');
-      setIsLoading(false);
-    } else {
-      if (checkrole.length) {
-        setIsLoading(true);
-        try {
-          await fetchApi('/check_clone', {
-            method: 'POST',
-            body: JSON.stringify({ subId, id: data._id }),
-          });
-          // Thao tác thành công => Mở Snackbar
-          setSnackbarOpen(true);
-
-          Re_Task_Read_One(data._id);
-          router.refresh();
-        } catch (error) {
-          console.log(error);
-        }
-        setIsLoading(false);
-      } else {
-        alert('Bạn không có quyền thực hiện thao tác này!');
-      }
-    }
   };
 
   // Check done (người dùng)
@@ -822,11 +511,6 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     delete datas.hobbies;
     datas.foundation = filteredData;
     datas.id = data._id;
-    datas.doer = {
-      id: datas.doer,
-      name: getFtoF(datas.doer, userss, '_id')[0].Name,
-    };
-
     setIsLoading(true);
     try {
       const response = await fetch(`/api/task_clone_c`, {
@@ -1091,7 +775,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     delete datas.senZalo
     datas.createBy = user
     datas.createdAt = new Date().toISOString()
-  
+
     try {
       const response = await fetch(`/api/feedback_u`, {
         method: 'PUT',
@@ -1117,6 +801,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     }));
 
   }
+
+
+  /* Tương tác với subtask */
+  const [subFS, setsubFS] = useState({})
+
   return (
     <>
       {/* HÀNG CHA */}
@@ -1377,6 +1066,9 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
         >
           {data.subTask && data.subTask.length > 0 ? (
             data.subTask.map((t, idx) => {
+
+              let checkdone = !t.checkdone.length ? false : t.checkdone[t.checkdone.length - 1].status
+
               let icon = [
                 ...(new Set(t.foundation?.map((item) => item.type) || [])),
               ];
@@ -1446,7 +1138,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         color: 'var(--text)',
                       }}
                     >
-                      <p style={{ fontSize: 14 }}>{t.taskCategory.name}</p>
+                      <p style={{ fontSize: 14 }}>{getFtoF(t.taskCategory, types, '_id')[0].name}</p>
                     </Box>
                     <Box
                       sx={{
@@ -1456,7 +1148,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         color: 'var(--text)',
                       }}
                     >
-                      <p style={{ fontSize: 14 }}>{abbreviateName(t.doer.name)}</p>
+                      <p style={{ fontSize: 14 }}>{abbreviateName(getFtoF(t.doer, userss, '_id')[0].Name)}</p>
                     </Box>
                     <Box
                       sx={{
@@ -1536,12 +1228,15 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         <Tooltip title="Duyệt công việc">
                           <IconButton
                             size="small"
-                            onClick={() => task_checkdoneclone_(t._id, t.checkdone)}
+                            onClick={() => {
+                              setsubFS(t)
+                              setcheckdone_clonepopup(true)
+                            }}
+                          // onClick={() => task_checkdoneclone_(t._id, checkdone)}
                           >
-
                             <LibraryAddCheckRoundedIcon
                               fontSize="small"
-                              sx={{ color: t.checkdone ? 'green' : 'unset' }}
+                              sx={{ color: checkdone ? 'green' : 'unset' }}
                             />
 
                           </IconButton>
@@ -1630,11 +1325,11 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                               Update_taskclone({
                                 id: t._id,
                                 name: t.name,
-                                type: t.taskCategory.id,
+                                type: t.taskCategory,
                                 optype: typess,
                                 found: maxfoindx,
                                 found_me: foundupx,
-                                doer: t.doer.id,
+                                doer: t.doer,
                                 opdoer: doers,
                                 startDate: t.startDate,
                                 endDate: t.endDate,
@@ -1718,6 +1413,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
             taskType={types}
             data={selectedSubTask}
             linkdrive={data.linkDrive}
+            taskCategory={types}
+            users={userss}
           />
         )}
       </Dialog>
@@ -1861,7 +1558,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
         fields={feedback_up}
         onSave={feedback_u}
       />
-
+      <Checkdone datauser={userss} id={data._id} open={checkdone_clonepopup} onClose={() => setcheckdone_clonepopup(false)} data={subFS} loading={setIsLoading} />
       {/* SNACKBAR THÀNH CÔNG */}
       <Snackbar
         open={snackbarOpen}
@@ -2011,14 +1708,3 @@ export function Update_taskclone({
 }
 
 
-function convertTime(isoString) {
-  const date = new Date(isoString);
-  date.setHours(date.getHours());
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mmMonth = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
-
-  return `${hh}:${mm} ngày ${dd}-${mmMonth}-${yyyy}`;
-}
