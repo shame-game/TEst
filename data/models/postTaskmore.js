@@ -8,6 +8,7 @@ const posttaskmore = new Schema({
   name: {
     type: String,
   },
+  status: { type: Boolean },
   type: {
     type: String,
   },

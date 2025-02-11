@@ -188,10 +188,10 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
     formData.checker = checker;
     let pr = projects.filter(t => formData.project == t._id)
     console.log(pr[0].leader);
-    
+
     if (pr[0].leader.includes(user)) formData.checkerDone = true
     console.log(formData);
-    
+
     try {
       // 1. Tạo task chính
       const response = await fetch(`https://todo.tr1nh.net/api/task`, {
@@ -238,17 +238,10 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
 
               const subTaskData = {
                 ...formData,
-                taskCategory: {
-                  name: taskCategoryName,
-                  _id: formData.taskCategory,
-                },
                 name: subTaskName,
-                detail: subTaskName,
-                doer: {
-                  id: formData.doer,
-                  name: getFtoF(formData.doer, users, '_id')[0].Name,
-                },
+                detail: subTaskName
               };
+              delete subTaskData.project
 
               const subTaskRes = await fetch(`/api/task_clone_c`, {
                 method: 'POST',

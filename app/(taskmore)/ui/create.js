@@ -15,6 +15,7 @@ export default function Taskmore_Create({ type, user }) {
   let typetask = setValueInpue(type, 'name', '_id')
   const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
+
   const fields = [
     {
       type: 'input',
@@ -61,7 +62,7 @@ export default function Taskmore_Create({ type, user }) {
     },
     {
       type: 'select',
-      name: 'interest',
+      name: 'point',
       label: 'Quyền lợi (Điểm)',
       options: [
         { label: ' 1 điểm', value: 1 },
@@ -80,12 +81,14 @@ export default function Taskmore_Create({ type, user }) {
     },
     {
       type: 'textarea',
-      name: 'interestM',
-      label: 'Quyền lợi khác',
+      name: 'interest',
+      label: 'Quyền lợi',
     },
   ];
 
   const handleSave = async (data) => {
+    data.createdBy = user.id
+    console.log(data);
     setIsLoading(true)
     try {
       await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });

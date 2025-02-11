@@ -11,7 +11,6 @@ export default async function TaskMore() {
   const user = jwt.verify(token.value, process.env.JWT_SECRET)
   const data = await Task_Read_More()
   const type = await Task_Read_Type()
-  console.log(data);
 
   for (let i in data) {
     data[i] = await Task_Read_More_One(data[i]._id)
