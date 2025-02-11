@@ -88,14 +88,15 @@ export default function Taskmore_Create({ type, user }) {
 
   const handleSave = async (data) => {
     data.createdBy = user.id
+    alert('Chức năng này chưa hoàn thiện, vui lòng chờ...')
     console.log(data);
-    setIsLoading(true)
-    try {
-      await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
-      Re_Task_Read_More()
-      route.refresh()
-    } catch (error) { console.log(error) }
-    setIsLoading(false)
+    // setIsLoading(true)
+    // try {
+    //   await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
+    //   Re_Task_Read_More()
+    //   route.refresh()
+    // } catch (error) { console.log(error) }
+    // setIsLoading(false)
   };
 
   return (
