@@ -77,10 +77,19 @@ export async function POST(request) {
         }
       }
     } else {
-      
+      if (!status) {
+        return NextResponse.json(
+          { air: 2, mes: "Không thể hủy duyệt vì công việc này chưa được duyệt", data: { sub: document.subTask.filter(t => t._id == subId)[0], project: project.name } },
+          { status: 404 }
+        );
+      } else {
+        updated = await PostTask.findOneAndUpdate(
+          { "subTask._id": new ObjectId(subId) },
+          { $push: { "subTask.$.checkdone": { point: point, checkBy: user.id, status: status } } },
+          { new: true }
+        );
+      }
     }
-
-
 
     if (!updated) {
       return NextResponse.json(
