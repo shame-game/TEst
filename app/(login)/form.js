@@ -8,7 +8,7 @@ import air from './index.module.css';
 
 const isValidEmail = (email) => { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); };
 
-export const InputField = ({ label, type, value, setValue }) => {
+export const InputField = ({ label, type, value, setValue, onKeyDown }) => {
   const [focused, setFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const handleFocus = () => setFocused(true)
@@ -32,6 +32,7 @@ export const InputField = ({ label, type, value, setValue }) => {
         onChange={(e) => setValue(e.target.value)}
         onFocus={handleFocus}
         onBlur={handleBlur}
+        onKeyDown={onKeyDown}
         style={{
           width: '100%',
           padding: '16px',
@@ -110,7 +111,11 @@ const LoginPage = () => {
     }
     setloading(false)
   };
-
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter' && isFormValid) {
+      handleSubmit();
+    }
+  };
   return (
     <>
       {loading ? null : <p className='text_2'>Đăng nhập</p>}
@@ -127,8 +132,8 @@ const LoginPage = () => {
             <CircularProgress color="inherit" />
           </div> :
           <>
-            <InputField label="Email" type="text" value={username} setValue={setUsername} />
-            <InputField label="Mật khẩu" type="password" value={password} setValue={setPassword} />
+            <InputField label="Email" type="text" value={username} setValue={setUsername} onKeyDown={handleKeyDown} />
+            <InputField label="Mật khẩu" type="password" value={password} setValue={setPassword} onKeyDown={handleKeyDown} />
 
             <div className="flex_center" style={{ justifyContent: 'start', gap: 8 }}>
               <label
@@ -146,6 +151,7 @@ const LoginPage = () => {
 
             <div className="flex_center" style={{ margin: '40px 0' }}>
               <div
+                tabIndex={0}
                 style={{
                   height: 60,
                   width: 60,
@@ -157,6 +163,11 @@ const LoginPage = () => {
                 }}
                 onClick={isFormValid ? handleSubmit : undefined}
                 className={isFormValid ? air.submit : air.unsubmit}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && isFormValid) {
+                    handleSubmit();
+                  }
+                }}
               >
                 <ArrowForwardRoundedIcon sx={{ fontSize: 26 }} />
               </div>

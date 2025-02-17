@@ -129,11 +129,10 @@ export default function Detail({ open, onClose, jobData, datauser, checkdone, me
                   <Button variant="contained" color="primary" onClick={taskmore_done} size='small'>
                     Hoàn thành
                   </Button> : <p style={{ padding: '12px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang chờ duyệt...</p>}</>}
-                {!checkdone == 1 && !me &&
+                {!jobData.doer && me.id != jobData.createdBy && !jobData.checkdone.some(t => t.status == 1 && t.doer == me.id) &&
                   <Button variant="contained" color="primary" onClick={taskmore_claim}>
                     Xin thực hiện
                   </Button>}
-
                 {page_me ? <>
                   {!jobData.checkdone.some(t => t.status == 4) && <>{jobData.doer && jobData.done ?
                     <Button variant="contained" color="primary" onClick={taskmore_checkdone}>

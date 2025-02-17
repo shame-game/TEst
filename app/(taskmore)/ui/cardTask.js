@@ -59,9 +59,17 @@ export default function CardTask({ data, type, me, datauser, checkdone }) {
           <p className="text_4_m" style={{ marginBottom: 3 }}>
             Loại công việc: {type?.[0]?.name || 'Không xác định'}
           </p>
+
           {me ? <>
             {data.doer ? <p className="text_4_m">Người nhận: {data.doer ? getFtoF(data.doer, datauser, '_id')[0].Name : 'Không có'}</p> :
               <p className="text_4_m"> Xin thực hiện: {data.checkdone.length ? data.checkdone.filter(t => t.status == 1).length + ' người' : 0 + ' người'}</p>}
+            <p className="text_4_m" style={{ margin: '3px 0' }}>Giai đoạn công việc: {
+              data.checkdone.some(t => t.status == 4) ? 'Đã hoàn thành' :
+                data.checkdone.some(t => t.status == 3) ? 'Chờ duyệt hoàn thành' :
+                  data.checkdone.some(t => t.status == 2) ? 'Đang thực hiện' :
+                    data.checkdone.some(t => t.status == 1) ? 'Chờ duyệt thực hiện' :
+                      'Chưa bắt đầu'
+            }</p>
           </> : (
             <p className="text_4_m">
               Người đăng:{' '}

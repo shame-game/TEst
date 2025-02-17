@@ -94,7 +94,7 @@ export default function Main({ data, type, user, datauser }) {
       </Card>
 
       {/* Dialog hiển thị các công việc chờ duyệt */}
-      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={task_tr} type={type} />
+      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={data} type={type} />
 
       {/* Danh sách công việc chính */}
       <div style={{ flex: 1, overflow: 'hidden', overflowY: 'auto' }} className="Wrap_Scroll_n">
