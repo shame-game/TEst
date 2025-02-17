@@ -1,6 +1,6 @@
 'use client';
 
-import { useState} from 'react';
+import { useState } from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Dialog from '@mui/material/Dialog';
@@ -102,7 +102,7 @@ export default function Main({ data, type, user, datauser }) {
       </Card>
 
       {/* Dialog hiển thị các công việc chờ duyệt */}
-      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={task_tr} />
+      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={task_tr} type={type} />
 
       {/* Danh sách công việc chính */}
       <div style={{ flex: 1, overflow: 'hidden', overflowY: 'auto' }} className="Wrap_Scroll_n">

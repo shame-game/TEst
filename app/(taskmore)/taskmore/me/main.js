@@ -18,6 +18,7 @@ import Check from '../../ui/check';
 import CardTask from '../../ui/cardTask';
 
 export default function Main({ data, type, user, datauser }) {
+  console.log(user);
 
   let role = user.user.Role == 'Quản lý'
   const [filteredData, setFilteredData] = useState(data);
@@ -29,9 +30,6 @@ export default function Main({ data, type, user, datauser }) {
   const [selectedJob, setSelectedJob] = useState(null);
 
   const task_tr = data.filter(item => item.createdBy == user.id);
-  console.log(task_tr);
-
-
   // Đóng dialog chi tiết
   const handleCloseDetailDialog = () => {
     setSelectedJob(null);
@@ -96,7 +94,7 @@ export default function Main({ data, type, user, datauser }) {
       </Card>
 
       {/* Dialog hiển thị các công việc chờ duyệt */}
-      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={task_tr} />
+      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={task_tr} type={type} />
 
       {/* Danh sách công việc chính */}
       <div style={{ flex: 1, overflow: 'hidden', overflowY: 'auto' }} className="Wrap_Scroll_n">

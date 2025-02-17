@@ -39,8 +39,9 @@ export default function Check({ open, onClose, data, type = [] }) {
             </div>
           ) : (
             data.map((job, idx) => {
+              console.log(type);
+              
               const typeName = getFtoF(job.type, type, '_id')[0].name || 'N/A';
-
               return (
                 <div
                   key={idx}
