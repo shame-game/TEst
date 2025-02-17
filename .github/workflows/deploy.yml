@@ -47,7 +47,7 @@ jobs:
             docker rm -f digital-mark > /dev/null || true
             docker run -it -d --name digital-mark -p 3000:3000 \
               -e MongoDB_URI="mongodb+srv://vamnaone:mUvy5dTT1HQYM7Fu@marketing.fyanx.mongodb.net/marketing" \
-              -e JWT_SECRET="AIR_7f1c8a4c6bb0d4571d9848bcbb60596bff79555a7cb563" \
+              -e JWT_SECRET="AIR_7f1c8a4c6bb0d4571d9848bcbb60596bff79555a7cb5634" \
               -e URL="http://localhost:3000/" \
               -e API="https://todo.tr1nh.net" \
               -e AREA='["hkg1", "sin1"]' \
