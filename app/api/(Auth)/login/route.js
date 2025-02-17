@@ -53,12 +53,12 @@ export async function POST(request) {
 
       const userApiData = await checkuser3.json();
       const newPost = new PostUser({
-        email: email,
-        name: userApiData.lastName + ' ' + userApiData.firstName,
-        phone: userApiData.phone || '',
-        address: userApiData.address || '',
-        avatar: userApiData.avatarUrl || '',
-        role: 5,
+        Email: email,
+        Name: userApiData.lastName + ' ' + userApiData.firstName,
+        Phone: userApiData.phone || '',
+        Address: userApiData.address || '',
+        Avatar: userApiData.avatarUrl || '',
+        Role: 'Nhân viên',
       });
       await newPost.save();
       user = newPost;
