@@ -2,12 +2,16 @@
 
 :root {
   --background: #f7f7f9;
+  --background: #eeeeee;
+  --background_1: #cccccc;
   --text: #474747;
   --main: #0060c1;
+  --backm_1: #dbebff;
+  --main_1: #0060c1;
   --main_b: #078dee14;
   --border: #e7e7e7;
   --bg_1: white
-}
+} 
 
 .Title_Popup {
   font-family: "Roboto", sans-serif !important;
@@ -19,6 +23,8 @@
 body {
   background: var(--background);
   font-family: "Roboto";
+  height: 100vh;
+  width: 100%;
 }
 
 html,
@@ -68,6 +74,11 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.flex_col {
+  display: flex;
+  flex-direction: column;
 }
 
 .text_3 {
@@ -129,4 +140,88 @@ a {
   font-size: 12px;
   font-weight: 600;
   color: var(--text)
+}
+
+.button {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 16px;
+  border: thin solid white;
+  background-color: transparent;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease-in-out;
+}
+
+.button span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  transform: translateX(-100%);
+  transition: transform 0.5s ease-in-out;
+  z-index: -1;
+}
+
+.button span:nth-child(1) {
+  background-color: rgba(239, 124, 195, 0.3);
+}
+
+.button span:nth-child(2) {
+  background-color: rgba(255, 54, 178, 0.6);
+}
+
+.button span:nth-child(3) {
+  background-image: linear-gradient(90deg,
+      rgba(249, 79, 172, 1) 0%,
+      rgba(75, 114, 245, 1) 100%);
+}
+
+.button span:nth-child(4) {
+  transform: translateX(0);
+  background-color: var(--main_1);
+  z-index: -2;
+  transition: none;
+}
+
+.button:hover span:nth-child(1) {
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+.button:hover span:nth-child(2) {
+  transform: translateX(0);
+  transition-delay: 0.06s;
+}
+
+.button:hover span:nth-child(3) {
+  transform: translateX(0);
+  transition-delay: 0.12s;
+}
+
+.button:not(:hover) span:nth-child(3) {
+  transform: translateX(-100%);
+  transition-delay: 0s;
+}
+
+.button:not(:hover) span:nth-child(2) {
+  transform: translateX(-100%);
+  transition-delay: 0.06s;
+}
+
+.button:not(:hover) span:nth-child(1) {
+  transform: translateX(-100%);
+  transition-delay: 0.12s;
+}
+
+.account:hover {
+  background: var(--backm_1);
 }

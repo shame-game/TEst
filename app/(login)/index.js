@@ -1,122 +1,42 @@
-'use client'
+import Login_form from "./form";
+import Image from "next/image";
+import { Svg_Facebook, Svg_Website } from "@/components/(svg)/index";
+import Link from "next/link";
 
-import React, { useState } from 'react';
-import TextField from '@mui/material/TextField';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
-import Backdrop from '@mui/material/Backdrop';
-
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setErrorMessage(null);
-    setIsLoading(true);
-    try {
-      console.log(`/api/Login`);
-
-      const res = await fetch(`/api/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        setErrorMessage(`Lỗi: ${data.error}`);
-        setIsLoading(false);
-      }
-      else {
-        let d = await res.json()
-        console.log(d);
-
-        window.location.reload()
-        setIsLoading(false)
-      }
-    } catch (error) {
-      setErrorMessage(`Lỗi: ${error}`);
-      setIsLoading(false);
-    }
-  };
+export default function Layout_Login() {
   return (
-    <>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          padding: '32px',
-          boxShadow: `rgba(99, 99, 99, 0.2) 0px 2px 8px 0px`,
-          borderRadius: '8px',
-          background: 'white'
-        }}
-      >
-        <h1 className='Login_T' style={{ color: 'var(--main)' }}>Digi Marketing </h1>
-        {errorMessage && (
-          <Typography color="error" sx={{ mt: 2 }}>
-            {errorMessage}
-          </Typography>
-        )}
-
-        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            size='small'
-            id="email"
-            label="Tài khoản"
-            name="email"
-            autoComplete="email"
-            autoFocus
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{background:'white !importants'}}
-          />
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            size='small'
-            name="password"
-            label="Mật khẩu"
-            type="password"
-            id="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{background:'white !importants'}}
-          />
-          <div style={{ marginTop: '15px', width: '100%' }} onClick={handleSubmit}>
-            <div style={{
-              padding: 11,
-              border: 'none',
-              borderRadius: '4px',
-              background: 'var(--main)',
-              color: 'white',
-              textAlign: 'center',
-              cursor: 'pointer',
-              '&:hover': {
-                cursor: 'pointer'
-              },
-            }}>{isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}</div >
+    <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+      <div style={{ width: 400, alignItems: 'center', maxHeight: '100%', justifyContent: 'space-between', overflow: 'hidden', overflowY: 'auto', background: 'white', zIndex: 0 }} className="flex_col Wrap_Scroll">
+        <div style={{ width: '100%', alignItems: 'center' }} className="flex_col">
+          <div style={{ margin: '30px 0' }}>
+            <p style={{ fontWeight: 600, color: 'var(--text)', fontSize: 32, textAlign: 'center' }}>
+              <span style={{ color: 'var(--main)' }}>DIGI</span> MARK</p>
           </div>
-        </Box>
-      </Box>
-      {isLoading && (
-        <Backdrop sx={{ color: '#fff', zIndex: 999, position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }} open={isLoading}>
-          <CircularProgress color="inherit" />
-        </Backdrop>
-      )}
-    </>
-  );
+          <Login_form />
+        </div>
+        <div style={{ width: '100%', padding: '0 32px 32px 32px' }}>
+          <p className='text_5_400'>Theo dõi tại</p>
+          <div style={{ height: 1, background: 'var(--background_1)', width: '100%', margin: '5px 0' }}></div>
+          <div className="flex_col" style={{ gap: 5, padding: '12px 0 0 0' }}>
+            <Link href='https://www.facebook.com/lhub304' target="_blank">
+              <div className="button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'start', gap: 8 }}>
+                <span></span><span></span><span></span><span></span>
+                <Svg_Facebook h={20} w={20} c={'white'} />  <p className="text_5" style={{ color: 'white' }}>Trang Facebook chính thức </p>
+              </div>
+            </Link >
+            <Link href='https://talab.s4h.edu.vn/' target="_blank">
+              <div className="button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'start', gap: 8 }}>
+                <span></span><span></span><span></span><span style={{ background: '#696969' }}></span>
+                <Svg_Website h={20} w={20} c={'white'} />  <p className="text_5" style={{ color: 'white' }}>Website chính thức</p>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, position: 'relative' }}>
+        <Image src='https://lh3.googleusercontent.com/d/1yWxlFgsYCQFWNxbaGSt9t1SgpnWtVfad' priority fill style={{ objectFit: "cover" }} alt="Full screen image" />
+      </div>
+    </div >
+  )
 }
 
