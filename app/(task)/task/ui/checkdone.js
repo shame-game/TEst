@@ -12,7 +12,7 @@ export default function Checkdone({ datauser, open, onClose, data, loading, id }
   const [point, setpoint] = useState(false)
   const router = useRouter()
   const options = Array.from({ length: 11 }, (_, i) => i.toString());
-  const [value, setValue] = useState('5');
+  const [value, setValue] = useState('0');
 
 
   const check = async (bt, subId, done) => {

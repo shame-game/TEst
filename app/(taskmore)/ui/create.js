@@ -60,25 +60,25 @@ export default function Taskmore_Create({ type, user }) {
       label: 'Yêu cầu',
       required: true,
     },
-    {
-      type: 'select',
-      name: 'point',
-      label: 'Quyền lợi (Điểm)',
-      options: [
-        { label: ' 1 điểm', value: 1 },
-        { label: ' 2 điểm', value: 2 },
-        { label: ' 3 điểm', value: 3 },
-        { label: ' 4 điểm', value: 4 },
-        { label: ' 5 điểm', value: 5 },
-        { label: ' 6 điểm', value: 6 },
-        { label: ' 7 điểm', value: 7 },
-        { label: ' 8 điểm', value: 8 },
-        { label: ' 9 điểm', value: 9 },
-        { label: '10 điểm', value: 10 }
-      ]
-      ,
-      required: true,
-    },
+    // {
+    //   type: 'select',
+    //   name: 'point',
+    //   label: 'Quyền lợi (Điểm)',
+    //   options: [
+    //     { label: ' 1 điểm', value: 1 },
+    //     { label: ' 2 điểm', value: 2 },
+    //     { label: ' 3 điểm', value: 3 },
+    //     { label: ' 4 điểm', value: 4 },
+    //     { label: ' 5 điểm', value: 5 },
+    //     { label: ' 6 điểm', value: 6 },
+    //     { label: ' 7 điểm', value: 7 },
+    //     { label: ' 8 điểm', value: 8 },
+    //     { label: ' 9 điểm', value: 9 },
+    //     { label: '10 điểm', value: 10 }
+    //   ]
+    //   ,
+    //   required: true,
+    // },
     {
       type: 'textarea',
       name: 'interest',
@@ -88,15 +88,15 @@ export default function Taskmore_Create({ type, user }) {
 
   const handleSave = async (data) => {
     data.createdBy = user.id
-    alert('Chức năng này chưa hoàn thiện, vui lòng chờ...')
+    // alert('Chức năng này chưa hoàn thiện, vui lòng chờ...')
     console.log(data);
-    // setIsLoading(true)
-    // try {
-    //   await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
-    //   Re_Task_Read_More()
-    //   route.refresh()
-    // } catch (error) { console.log(error) }
-    // setIsLoading(false)
+    setIsLoading(true)
+    try {
+      await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
+      Re_Task_Read_More()
+      route.refresh()
+    } catch (error) { console.log(error) }
+    setIsLoading(false)
   };
 
   return (

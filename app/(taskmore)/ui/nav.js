@@ -11,7 +11,8 @@ export default function Nav() {
 
   const navItems = [
     { href: '/taskmore', icon: SchoolRoundedIcon, content: 'Tất cả' },
-    { href: '/taskmore/do', icon: EventNoteRoundedIcon, content: 'Đã nhận' },
+    { href: '/taskmore/do', icon: EventNoteRoundedIcon, content: 'Thực hiện' },
+    { href: '/taskmore/cli', icon: EventNoteRoundedIcon, content: 'Đang xin' },
     { href: '/taskmore/me', icon: EventNoteRoundedIcon, content: 'Của tôi' },
   ];
 

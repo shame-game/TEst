@@ -1,16 +1,18 @@
 import { Schema, model, models } from 'mongoose'
+
 const CheckdoneSchema = new Schema({
-  checkBy: { type: Schema.Types.ObjectId },
-  checkAt: { type: Date, default: Date.now },
-  status: { type: Boolean }
+  status: { type: Number, default: 0 },
+  at: { type: Date },
+  doer: { type: Schema.Types.ObjectId, default: null }
 });
+
 const posttaskmore = new Schema({
   name: {
     type: String,
   },
   status: { type: Boolean },
   type: {
-    type: String,
+    type: Schema.Types.ObjectId
   },
   deadline: {
     type: Date,
@@ -24,16 +26,18 @@ const posttaskmore = new Schema({
   description: {
     type: String,
   },
-  done: { type: Boolean },
+  done: { type: Boolean, default: false },
   checkdone: [CheckdoneSchema],
-  checker: {
-    type: Schema.Types.ObjectId
-  },
   createdBy: {
     type: Schema.Types.ObjectId
   },
   doer: {
-    type: Schema.Types.ObjectId
+    type: Schema.Types.ObjectId,
+    default: null
+  },
+  sub: {
+    type: Schema.Types.ObjectId,
+    default: null
   },
   request: {
     type: String,

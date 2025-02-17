@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 export async function POST(req) {
   try {
     const { user, body } = await authenticate(req)
-    const { name, description, link, deadline, type, request, interest, contact } = body
+    let { name, description, link, deadline, type, request, interest, contact, sub } = body
     let status;
     if (!name || !description || !deadline || !type || !contact || !request || !interest) {
       return NextResponse.json(
@@ -14,11 +14,11 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    if (user.id != '675908b348ba4e249526f52a') status = 1
-    else status = 0
-    let checker = user.id
+    if (user.id == '67623f92ff4cbf036c3ef47d') status = true
+    else status = false
+    let createdBy = user.id
     await connectDB();
-    const newTask = new Posttaskmore({ name, description, link, deadline, type, contact, request, interest, status, checker });
+    const newTask = new Posttaskmore({ name, description, link, deadline, type, contact, request, interest, status, checker, createdBy, sub });
     const savedTool = await newTask.save();
     return NextResponse.json({ air: 2, mes: 'Tạo mới dữ liệu thành công', data: savedTool }, { status: 201 });
   } catch (error) {

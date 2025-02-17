@@ -26,7 +26,8 @@ const SubTaskSchema = new Schema({
   notes: { type: String },
   doer: { type: Schema.Types.ObjectId },
   done: { type: Boolean },
-  checkdone: [CheckdoneSchema]
+  checkdone: [CheckdoneSchema],
+  foundation: { type: Array, default: [] }
 });
 
 const postTask = new Schema({
@@ -42,7 +43,7 @@ const postTask = new Schema({
   checkerDone: { type: Boolean },
   linkDrive: { type: String },
   taskCategory: { type: Schema.Types.ObjectId },
-  foundation: { type: Array, default: [] },
+
   subTask: [SubTaskSchema]
 }, { timestamps: true });
 

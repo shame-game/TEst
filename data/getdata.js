@@ -28,13 +28,14 @@ export async function Task_Read_More() {
   if (!data) data = []
   return data
 }
-export async function Task_Read_More_One(id) {
+export async function Task_Read_More_One(_id) {
   let data;
-  try { data = await fetchApi('/task_more_one', { method: 'POST', next: { tags: [`task_more${id}`] }, cache: "force-cache", body: { source: 1, id } }) }
+  try { data = await fetchApi('/task_more_one', { method: 'POST', body: { source: 1, _id } }) }
   catch (error) { data = [] }
   if (!data) data = []
-  return data
+  return data[0]
 }
+// next: { tags: [`task_more${id}`] }, cache: "force-cache",
 export async function Task_Read_One(task) {
   let data;
   try { data = await fetchApi('/task_one', { method: 'POST', next: { tags: [`task_one-${task}`] }, cache: "force-cache", body: { source: 1, task } }) }

@@ -210,7 +210,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   const detailClosesb = () => setOpenDetailSubTask(false);
 
   const typess = dataType.map((item) => ({ label: item.name, value: item._id }));
-  const foundup = data.foundation.map((item) => ({ label: item.name, value: item._id }));
+  // const foundup = data.foundation.map((item) => ({ label: item.name, value: item._id }));
   const maxfoind = dataFound.map((item) => ({ label: item.name, value: item._id }));
 
   let doers;
@@ -314,7 +314,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       name: 'hobbies',
       label: 'Nền tảng',
       options: maxfoind,
-      defaultValue: foundup,
+      // defaultValue: foundup,
     },
     {
       type: 'date',
