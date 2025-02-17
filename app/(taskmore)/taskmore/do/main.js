@@ -19,7 +19,7 @@ import CardTask from '../../ui/cardTask';
 
 export default function Main({ data, type, user, datauser }) {
 
-  let role = user.user.Role == 'Quản lý 1'
+  let role = user.user.Role == 'Quản lý'
   const [filteredData, setFilteredData] = useState(data.filter(t => t.doer == user.id))
 
   const [check_dialog, setcheck_dialog] = useState(false);

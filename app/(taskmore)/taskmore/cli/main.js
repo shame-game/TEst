@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
 
+import { useState} from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Dialog from '@mui/material/Dialog';
@@ -19,7 +19,7 @@ import CardTask from '../../ui/cardTask';
 
 export default function Main({ data, type, user, datauser }) {
 
-  let role = user.user.Role == 'Quản lý 1'
+  let role = user.user.Role == 'Quản lý'
   const [filteredData, setFilteredData] = useState(data.filter(t => t.checkdone.some(t => t.doer == user.id && t.status == 1)))
 
   const [check_dialog, setcheck_dialog] = useState(false);
