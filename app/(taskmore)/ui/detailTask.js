@@ -128,7 +128,9 @@ export default function Detail({ open, onClose, jobData, datauser, checkdone, me
                 {me.id == jobData.doer && <> {!jobData.done ?
                   <Button variant="contained" color="primary" onClick={taskmore_done} size='small'>
                     Hoàn thành
-                  </Button> : <p style={{ padding: '12px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang chờ duyệt...</p>}</>}
+                  </Button> : jobData.checkdone.some(t => t.status == 4) ?
+                    <p style={{ padding: '12px 16px', background: '#00c554', color: 'white', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đã hoàn thành</p> :
+                    <p style={{ padding: '12px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang chờ duyệt...</p>}</>}
                 {!jobData.doer && me.id != jobData.createdBy && !jobData.checkdone.some(t => t.status == 1 && t.doer == me.id) &&
                   <Button variant="contained" color="primary" onClick={taskmore_claim}>
                     Xin thực hiện
