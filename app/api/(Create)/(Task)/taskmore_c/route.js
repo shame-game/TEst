@@ -18,7 +18,7 @@ export async function POST(req) {
     else status = false
     let createdBy = user.id
     await connectDB();
-    const newTask = new Posttaskmore({ name, description, link, deadline, type, contact, request, interest, status, checker, createdBy, sub });
+    const newTask = new Posttaskmore({ name, description, link, deadline, type, contact, request, interest, status, createdBy, sub });
     const savedTool = await newTask.save();
     return NextResponse.json({ air: 2, mes: 'Tạo mới dữ liệu thành công', data: savedTool }, { status: 201 });
   } catch (error) {
