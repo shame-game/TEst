@@ -1,12 +1,15 @@
+import PostTasks from "@/data/models/postTask"
 import connectDB from "@/data/connectDB"
 import Posttaskmore from "@/data/models/postTaskmore"
 import { authenticate } from '@/utils/authenticate'
 import { NextResponse } from 'next/server'
+import mongoose from "mongoose";
+const { ObjectId } = mongoose.Types;
 
 export async function POST(req) {
   try {
     const { user, body } = await authenticate(req)
-    let { name, description, link, deadline, type, request, interest, contact, sub } = body
+    let { name, description, link, deadline, type, request, interest, contact, sub, idtask } = body
     let status;
     if (!name || !description || !deadline || !type || !contact || !request || !interest) {
       return NextResponse.json(
@@ -20,6 +23,13 @@ export async function POST(req) {
     await connectDB();
     const newTask = new Posttaskmore({ name, description, link, deadline, type, contact, request, interest, status, createdBy, sub });
     const savedTool = await newTask.save();
+    if (sub && idtask) {
+      await PostTasks.findOneAndUpdate(
+        { _id: idtask, "subTask._id": new ObjectId(sub) },
+        { $set: { "subTask.$.publist": savedTool._id } },
+        { new: true }
+      );
+    }
     return NextResponse.json({ air: 2, mes: 'Tạo mới dữ liệu thành công', data: savedTool }, { status: 201 });
   } catch (error) {
     return NextResponse.json(

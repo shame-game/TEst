@@ -38,6 +38,7 @@ import mongoose from "mongoose";
 import Checkdone from './checkdone';
 import Task_Detailsb from './detail_taskclone';
 import Task_Detail from './detail_task';
+import UnarchiveRoundedIcon from '@mui/icons-material/UnarchiveRounded';
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -805,6 +806,68 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 
   /* Tương tác với subtask */
   const [subFS, setsubFS] = useState({})
+  const [up_task, up_taskset] = useState(false)
+
+  const up_task_f = [
+    {
+      type: 'input',
+      name: 'contact',
+      label: 'Liên hệ',
+      required: true,
+      defaultValue: getFtoF(user, userss, '_id')[0].Phone
+    },
+    {
+      type: 'date',
+      name: 'deadline',
+      label: 'Hạn cuối',
+      required: true,
+      defaultValue: Feedbackcontent.endDate
+    },
+    {
+      type: 'textarea',
+      name: 'description',
+      label: 'Mô tả',
+      required: true,
+      defaultValue: Feedbackcontent.detail
+    },
+    {
+      type: 'textarea',
+      name: 'request',
+      label: 'Yêu cầu',
+      required: true,
+    },
+    {
+      type: 'textarea',
+      name: 'interest',
+      label: 'Quyền lợi',
+      required: true,
+    },
+  ]
+  
+
+  const up_task_h = async (datax) => {
+    datax.name = Feedbackcontent.name
+    datax.type = Feedbackcontent.taskCategory
+    datax.sub = Feedbackcontent._id
+    datax.idtask = data._id
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/taskmore_c`, {
+        method: 'POST',
+        body: JSON.stringify(datax),
+      });
+      if (response.ok) {
+        Re_Task_Read_One(data._id)
+        router.refresh();
+      } else {
+        const errorData = await response.json();
+        alert(`Đã xảy ra lỗi: ${errorData.mes || errorData.message || 'Không xác định'}`);
+      }
+    } catch (error) {
+      alert(`Đã xảy ra lỗi: ${error.message}`);
+    }
+    setIsLoading(false);
+  }
 
   return (
     <>
@@ -1360,6 +1423,19 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         </ListItemIcon>
                         Nhận xét
                       </MenuItem>
+                      <MenuItem
+                        sx={{ width: '100%' }}
+                        onClick={() => {
+                          handleCloseSubMenu();
+                          setFeedbackcontent(t)
+                          up_taskset(true)
+                        }}
+                      >
+                        <ListItemIcon>
+                          <UnarchiveRoundedIcon fontSize="small" />
+                        </ListItemIcon>
+                        Đăng công việc
+                      </MenuItem>
                       <Divider />
                       <MenuItem onClick={() => {
                         if (checkrole.length || checkrole_doer) {
@@ -1558,6 +1634,14 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
         fields={feedback_up}
         onSave={feedback_u}
       />
+      <Popup_Form_0
+        open={up_task}
+        onClose={() => up_taskset(false)}
+        title="Đăng tải công việc"
+        fields={up_task_f}
+        onSave={up_task_h}
+      />
+
       <Checkdone datauser={userss} id={data._id} open={checkdone_clonepopup} onClose={() => setcheckdone_clonepopup(false)} data={subFS} loading={setIsLoading} />
       {/* SNACKBAR THÀNH CÔNG */}
       <Snackbar

@@ -18,7 +18,7 @@ import PropTypes from 'prop-types';
 
 export default function Popup_Form_0({
   /** Quản lý mở/đóng từ bên ngoài */
-  open,             
+  open,
   onClose,
 
   /** Tiêu đề Dialog */
@@ -380,7 +380,7 @@ export default function Popup_Form_0({
                     size="small"
                     label={field.label}
                     name={field.name}
-                    value={formData[field.name] || ''}
+                    value={formData[field.name]} // ✅ Luôn đảm bảo định dạng YYYY-MM-DD
                     onChange={(e) => handleInputChange(field.name, e.target.value)}
                     fullWidth
                     margin="normal"

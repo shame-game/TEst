@@ -27,7 +27,8 @@ const SubTaskSchema = new Schema({
   doer: { type: Schema.Types.ObjectId },
   done: { type: Boolean },
   checkdone: [CheckdoneSchema],
-  foundation: { type: Array, default: [] }
+  foundation: { type: Array, default: [] },
+  publist: { type: Schema.Types.ObjectId, default: null }
 });
 
 const postTask = new Schema({
