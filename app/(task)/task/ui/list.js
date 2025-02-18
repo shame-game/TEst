@@ -843,7 +843,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
       required: true,
     },
   ]
-  
+
 
   const up_task_h = async (datax) => {
     datax.name = Feedbackcontent.name
@@ -1275,7 +1275,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         justifyContent: 'center',
                       }}
                     >
-                      {checkrole_doer &&
+                      {checkrole_doer && !checkrole.length &&
                         <Tooltip title="Hoàn thành">
                           <IconButton
                             size="small"
@@ -1423,7 +1423,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         </ListItemIcon>
                         Nhận xét
                       </MenuItem>
-                      <MenuItem
+                      {t.publist == null && <MenuItem
                         sx={{ width: '100%' }}
                         onClick={() => {
                           handleCloseSubMenu();
@@ -1435,7 +1435,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                           <UnarchiveRoundedIcon fontSize="small" />
                         </ListItemIcon>
                         Đăng công việc
-                      </MenuItem>
+                      </MenuItem>}
                       <Divider />
                       <MenuItem onClick={() => {
                         if (checkrole.length || checkrole_doer) {
