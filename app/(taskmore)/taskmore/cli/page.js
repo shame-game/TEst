@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Task_Read_More, Task_Read_More_One, Task_Read_Type, User_Read_All } from "@/data/getdata";
-import Main from "./main";
+import Main from "../../ui/main";
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 
@@ -16,8 +16,8 @@ export default async function TaskMore() {
   for (let i in data) {
     data[i] = await Task_Read_More_One(data[i]._id)
   }
-
+  let f = data.filter(t => t.checkdone.some(t => t.doer == user.id && t.status == 1))
   return (
-    <Main data={data} type={type} user={user} datauser={users} />
+    <Main data={data} type={type} user={user} datauser={users} f={f} />
   );
 }

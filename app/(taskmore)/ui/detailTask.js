@@ -11,8 +11,10 @@ import fetchApi from '@/utils/fetchApi';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import AppsRoundedIcon from '@mui/icons-material/AppsRounded';
+import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 
-export default function Detail({ open, onClose, jobData, datauser, checkdone, me }) {
+export default function Detail({ open, onClose, jobData, datauser, me }) {
+
   const [isLoading, setIsLoading] = useState(false)
   const [opencliem, setopencliem] = useState(false)
   if (!jobData) return null;
@@ -42,10 +44,17 @@ export default function Detail({ open, onClose, jobData, datauser, checkdone, me
   }
 
   const taskmore_checkdone = async () => {
-    setIsLoading(true)
-    let g = await fetchApi('/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
-    window.location.reload()
-    setIsLoading(false)
+    if (!jobData.sub) {
+      setIsLoading(true)
+      await fetchApi('/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
+      window.location.reload()
+      setIsLoading(false)
+    } else {
+      setIsLoading(true)
+
+      setIsLoading(false)
+    }
+
   }
   return (
     <>
@@ -69,8 +78,7 @@ export default function Detail({ open, onClose, jobData, datauser, checkdone, me
               </Box>
             </div>
 
-            <div style={{ padding: '0 12px' }}>
-
+            <div style={{ padding: '12px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', borderTop: 'thin solid var(--border)', paddingTop: 12 }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <SourceRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
@@ -121,38 +129,47 @@ export default function Detail({ open, onClose, jobData, datauser, checkdone, me
                   }</p>
                 </div>
               </div>
+              {jobData.link &&
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <FolderRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                    <p className="text_4_m" style={{ margin: '3px 0' }}><strong>Link thư mục: </strong> {jobData.link}</p>
+                  </div>
+                </div>}
             </div>
 
-            <div style={{ padding: 12 }}>
-              <div style={{ borderTop: 'thin solid var(--border)', paddingTop: 12, display: 'flex', gap: 12 }}>
-                {me.id == jobData.doer && <> {!jobData.done ?
-                  <Button variant="contained" color="primary" onClick={taskmore_done} size='small'>
-                    Hoàn thành
-                  </Button> : jobData.checkdone.some(t => t.status == 4) ?
-                    <p style={{ padding: '12px 16px', background: '#00c554', color: 'white', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đã hoàn thành</p> :
-                    <p style={{ padding: '12px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang chờ duyệt...</p>}</>}
-                {!jobData.doer && me.id != jobData.createdBy && !jobData.checkdone.some(t => t.status == 1 && t.doer == me.id) &&
-                  <Button variant="contained" color="primary" onClick={taskmore_claim}>
-                    Xin thực hiện
-                  </Button>}
-                {page_me ? <>
-                  {!jobData.checkdone.some(t => t.status == 4) && <>{jobData.doer && jobData.done ?
-                    <Button variant="contained" color="primary" onClick={taskmore_checkdone}>
-                      Duyệt hoàn thành
-                    </Button> : jobData.doer && !jobData.done ?
-                      <p style={{ padding: '10px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang thực hiện...</p>
-                      : <p style={{ padding: '10px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Chờ người nhận...</p>
-                  }</>}
-                  {!jobData.doer && <>{me && jobData.checkdone.some(t => t.status == 1) ?
-                    <Button variant="contained" color="primary" onClick={() => setopencliem(true)}>
-                      Duyệt thực hiện ({jobData.checkdone.filter(t => t.status == 1).length})
-                    </Button> : null}</>}
-                </> : null}
-                <Button variant="outlined" onClick={onClose} size='small'>
-                  Đóng
-                </Button>
+            {jobData.status &&
+              <div style={{ padding: 12 }}>
+                <div style={{ borderTop: 'thin solid var(--border)', paddingTop: 12, display: 'flex', gap: 12 }}>
+                  {me.id == jobData.doer && <> {!jobData.done ?
+                    <Button variant="contained" color="primary" onClick={taskmore_done} size='small'>
+                      Hoàn thành
+                    </Button> : jobData.checkdone.some(t => t.status == 4) ?
+                      <p style={{ padding: '12px 16px', background: '#00c554', color: 'white', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đã hoàn thành</p> :
+                      <p style={{ padding: '12px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang chờ duyệt...</p>}</>}
+                  {!jobData.doer && me.id != jobData.createdBy && !jobData.checkdone.some(t => t.status == 1 && t.doer == me.id) &&
+                    <Button variant="contained" color="primary" onClick={taskmore_claim}>
+                      Xin thực hiện
+                    </Button>}
+                  {page_me ? <>
+                    {!jobData.checkdone.some(t => t.status == 4) && <>{jobData.doer && jobData.done ?
+                      <Button variant="contained" color="primary" onClick={taskmore_checkdone} size='small'>
+                        Duyệt hoàn thành
+                      </Button> : jobData.doer && !jobData.done ?
+                        <p style={{ padding: '10px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Đang thực hiện...</p>
+                        : <p style={{ padding: '10px 16px', background: '#dddddd', borderRadius: 3, cursor: 'auto' }} className='text_4'>Chờ người nhận...</p>
+                    }</>}
+                    {!jobData.doer && <>{me && jobData.checkdone.some(t => t.status == 1) ?
+                      <Button variant="contained" color="primary" onClick={() => setopencliem(true)}>
+                        Duyệt thực hiện ({jobData.checkdone.filter(t => t.status == 1).length})
+                      </Button> : null}</>}
+                  </> : null}
+                  <Button variant="outlined" onClick={onClose} size='small'>
+                    Đóng
+                  </Button>
+                </div>
               </div>
-            </div>
+            }
           </div>
         </>
       </Dialog >

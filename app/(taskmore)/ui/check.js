@@ -13,18 +13,26 @@ import fetchApi from '@/utils/fetchApi';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import { Autocomplete, TextField } from "@mui/material";
+import Detail from './detailTask';
 
-export default function Check({ open, onClose, data, type = [] }) {
+export default function Check({ open, onClose, data, type = [], users, me }) {
+  const [openDialog, setOpenDialog] = useState(false);
+
+  // Hàm đóng dialog
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+  };
   const [point, setpoint] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [job, setjob] = useState(null)
   const options = Array.from({ length: 11 }, (_, i) => i.toString());
   const [value, setValue] = useState('0');
+
   data = data.filter(t => !t.status)
 
   const check = async (id) => {
     setIsLoading(true)
-    let g = await fetchApi('/taskmore_check', { method: 'POST', body: JSON.stringify({ id: job, point: value }) })
+    let g = await fetchApi('/taskmore_check', { method: 'POST', body: JSON.stringify({ id: job._id, point: value }) })
     window.location.reload()
     setIsLoading(false)
   }
@@ -39,8 +47,6 @@ export default function Check({ open, onClose, data, type = [] }) {
             </div>
           ) : (
             data.map((job, idx) => {
-              console.log(type);
-              
               const typeName = getFtoF(job.type, type, '_id')[0].name || 'N/A';
               return (
                 <div
@@ -54,22 +60,40 @@ export default function Check({ open, onClose, data, type = [] }) {
                     background: 'white'
                   }}
                 >
-                  <div>
-                    <p className="text_3">{job.name}</p>
-                    <p className="text_4_m" style={{ marginBottom: 8 }}>
-                      {job.description}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    <p className="text_4_m">
+                      <strong>Tên công việc: </strong> {job.name}  </p>
+                    <p className="text_4_m">
+                      <strong>Hạn thực hiện: </strong>{formatDateToDDMMYYYY(job.deadline)}
                     </p>
-                    <p className="text_4_m" style={{ marginBottom: 3 }}>
-                      Hạn thực hiện: {formatDateToDDMMYYYY(job.deadline)}
-                    </p>
-                    <p className="text_4_m" style={{ marginBottom: 3 }}>
-                      Loại công việc: {typeName}
-                    </p>
+                    <p className="text_4_m"> <strong>Loại công việc: </strong>{typeName} </p>
+                    <p className="text_4_m"> <strong>Người đăng tải: </strong>{getFtoF(job.createdBy, users, '_id')[0].Name} </p>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <div
                       onClick={() => {
-                        setjob(job._id)
+                        setjob(job)
+                        setOpenDialog(true)
+                      }}
+                      style={{
+                        alignItems: 'center',
+                        display: 'flex',
+                        gap: 6,
+                        height: 'max-content',
+                        fontSize: '14px',
+                        padding: 8,
+                        background: '#00c163',
+                        color: 'white',
+                        borderRadius: 3,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <InfoIcon sx={{ fontSize: 18 }} />
+                      Chi tiết
+                    </div>
+                    <div
+                      onClick={() => {
+                        setjob(job)
                         setpoint(true)
                       }}
                       style={{
@@ -124,6 +148,7 @@ export default function Check({ open, onClose, data, type = [] }) {
           </div>
         </div>
       </Dialog>
+      <Detail open={openDialog} onClose={handleCloseDialog} jobData={job} datauser={users} me={me} />
     </>
   );
 }

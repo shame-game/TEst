@@ -23,7 +23,7 @@ export async function Re_Task_Read_All() {
 }
 export async function Task_Read_More() {
   let data;
-  try { data = await fetchApi('/task_more', { method: 'POST', next: { tags: ["task_more"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/task_more', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -181,7 +181,7 @@ export async function Re_Tool_Read_All() {
 
 export async function Noti_Read_All() {
   let data;
-  try { data = await fetchApi('/noti_all', { method: 'POST', next: { tags: ["noti_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/noti_all', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data

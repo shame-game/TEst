@@ -9,13 +9,12 @@ import Taskmore_Create from './create';
 import Check from './check';
 import CardTask from './cardTask';
 
-export default function Main({ data, type, user, datauser }) {
+export default function Main({ data, type, user, datauser, f }) {
   let role = user.user.Role == 'Quản lý'
-  const [filteredData, setFilteredData] = useState(data.filter(t => !t.doer && t.createdBy != user.id && new Date() <= new Date(t.deadline) &&
-    !t.checkdone.some(t => t.doer == user.id && t.status == 1)));
+  const [filteredData, setFilteredData] = useState(f);
 
   const [check_dialog, setcheck_dialog] = useState(false);
-  const task_tr = data.filter(item => item.status);
+
   return (
     <>
       <Card
@@ -68,12 +67,12 @@ export default function Main({ data, type, user, datauser }) {
       </Card>
 
       {/* Dialog hiển thị các công việc chờ duyệt */}
-      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={data} type={type} />
+      <Check open={check_dialog} onClose={() => setcheck_dialog(false)} data={data} type={type} users={datauser} me={user} />
 
       {/* Danh sách công việc chính */}
       <div style={{ flex: 1, overflow: 'hidden', overflowY: 'auto' }} className="Wrap_Scroll_n">
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 2, pt: 1, m: 1 }}>
-          {filteredData.filter(t => t.status === true).map((tool, index) => {
+          {filteredData.map((tool, index) => {
             const typex = getFtoF(tool.type, type, '_id');
             return (
               <CardTask data={tool} type={typex} me={user} key={index} datauser={datauser} />

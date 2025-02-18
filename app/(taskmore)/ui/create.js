@@ -16,7 +16,7 @@ export default function Taskmore_Create({ type, user }) {
   const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
 
-  const fields = [
+  let fields = [
     {
       type: 'input',
       name: 'name',
@@ -66,6 +66,29 @@ export default function Taskmore_Create({ type, user }) {
       label: 'Quyền lợi',
     },
   ];
+
+  if (user.id == '67623f92ff4cbf036c3ef47d' || user.id == '676293c6a02efb6bb7f8c219' ) {
+    fields = fields.concat({
+      type: 'select',
+      name: 'point',
+      label: 'Đánh giá công việc',
+      required: true,
+      defaultValue: 0,
+      options: [
+        { label: 0, value: 0 },
+        { label: 1, value: 1 },
+        { label: 2, value: 2 },
+        { label: 3, value: 3 },
+        { label: 4, value: 4 },
+        { label: 5, value: 5 },
+        { label: 6, value: 6 },
+        { label: 7, value: 7 },
+        { label: 8, value: 8 },
+        { label: 9, value: 9 },
+        { label: 10, value: 10 }
+      ],
+    })
+  }
 
   const handleSave = async (data) => {
     data.createdBy = user.id

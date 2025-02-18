@@ -13,11 +13,11 @@ export default async function TaskMore() {
   const type = await Task_Read_Type()
   const users = await User_Read_All()
 
-  for (let i in data) {
-    data[i] = await Task_Read_More_One(data[i]._id)
-  }
+  for (let i in data) { data[i] = await Task_Read_More_One(data[i]._id) }
+
+  let f = data.filter(t => !t.doer && t.createdBy != user.id && new Date() < new Date(t.deadline) && !t.checkdone.some(t => t.doer == user.id && t.status == 1))
 
   return (
-    <Main data={data} type={type} user={user} datauser={users} />
+    <Main data={data} type={type} user={user} datauser={users} f={f} />
   );
 }
