@@ -166,7 +166,10 @@ export default function Check({ open, onClose, data, type = [], users, me }) {
           </div>
         </div>
       </Dialog>
-      <Noti open={noti} onClose={() => setnoti(false)} status={status} mes={mes} />
+      <Noti open={noti} onClose={() => {
+        setnoti(false)
+        window.location.reload()
+      }} status={status} mes={mes} />
       <Detail open={openDialog} onClose={handleCloseDialog} jobData={job} datauser={users} me={me} />
     </>
   );

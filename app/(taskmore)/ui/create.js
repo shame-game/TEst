@@ -39,7 +39,7 @@ export default function Taskmore_Create({ type, user }) {
       name: 'deadline',
       label: 'Hạn chót',
       required: true,
-      defaultValue: formatDateToDDMMYYYY(new Date()).slice(6) + '-' + formatDateToDDMMYYYY(new Date()).slice(3,5) + '-'  + formatDateToDDMMYYYY(new Date()).slice(0,2) 
+      defaultValue: formatDateToDDMMYYYY(new Date()).slice(6) + '-' + formatDateToDDMMYYYY(new Date()).slice(3, 5) + '-' + formatDateToDDMMYYYY(new Date()).slice(0, 2)
     },
     {
       type: 'input',
@@ -71,7 +71,7 @@ export default function Taskmore_Create({ type, user }) {
       label: 'Quyền lợi',
     },
   ];
-  
+
   if (user.id == '67623f92ff4cbf036c3ef47d' || user.id == '676293c6a02efb6bb7f8c219') {
     fields = fields.concat({
       type: 'select',
@@ -152,7 +152,10 @@ Link duyệt: https://dm.s4h.edu.vn/task/mor_${jobData._id}`
         open={isLoading} >
         <CircularProgress color="inherit" />
       </Backdrop>
-      <Noti open={noti} onClose={() => setnoti(false)} status={status} mes={mes} />
+      <Noti open={noti} onClose={() => {
+        setnoti(false)
+        window.location.reload()
+      }} status={status} mes={mes} />
     </>
   );
 }

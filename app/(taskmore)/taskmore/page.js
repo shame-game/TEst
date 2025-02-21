@@ -12,12 +12,13 @@ export default async function TaskMore() {
   const data = await Task_Read_More()
   const type = await Task_Read_Type()
   const users = await User_Read_All()
-
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1)
   for (let i in data) { data[i] = await Task_Read_More_One(data[i]._id) }
 
-  let f = data.filter(t => t.status && !t.doer && t.createdBy != user.id && new Date() <= new Date(t.deadline) && !t.checkdone.some(t => t.doer == user.id && t.status == 1))
+  let f = data.filter(t => t.status && !t.doer && t.createdBy != user.id && yesterday <= new Date(t.deadline) && !t.checkdone.some(t => t.doer == user.id && t.status == 1))
   console.log(f);
-  
+
   return (
     <Main data={data} type={type} user={user} datauser={users} f={f} />
   );

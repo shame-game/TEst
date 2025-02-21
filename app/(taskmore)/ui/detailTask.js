@@ -37,6 +37,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
   const taskmore_claim = async () => {
     setIsLoading(true)
     let g = await fetch('/api/taskmore_claim', { method: 'POST', body: JSON.stringify({ id: jobData._id }) })
+    g = await g.json()
     if (g.air == 2) {
       setsnoti(true)
       setmnoti(g.mes)
@@ -186,15 +187,16 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                   <div style={{ marginTop: 2, width: 12, height: 12, borderRadius: '50%', background: stage >= 4 ? 'green' : 'gray' }}></div>
                 </div>
                 <div>
-                  {stage > 5 ? <p className='text_4'>Chờ duyệt công việc</p> : <p className='text_4'>Đã hoàn thành</p>}
-                  {stage > 5 ? <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}>Đang chờ ...</p> :
+                  {stage > 5 ? <p className='text_4'>Đã hoàn thành</p> : <p className='text_4'>Chờ duyệt công việc</p>}
+                  {stage > 5 ?
                     <>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Thời gian: </strong>
                         {convertTime(jobData.checkdone.filter(t => t.doer == jobData.doer && t.status == 4)[0].at)}</p>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Người thực hiện: </strong>
                         {getFtoF(jobData.checkdone.filter(t => t.doer == jobData.doer && t.status == 4)[0].doer, datauser, '_id')[0].Name}
                       </p>
-                    </>
+                    </> :
+                    <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}>Đang chờ ...</p>
                   }
 
                 </div>
