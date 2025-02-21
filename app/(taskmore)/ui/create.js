@@ -129,7 +129,7 @@ Người đăng tải: ${getFtoF(jobData.createdBy, datauser, '_id')[0].Name}
 Liên hệ: ${jobData.contact}
 Link duyệt: https://dm.s4h.edu.vn/task/mor_${jobData._id}`
     mes = encodeURIComponent(mes)
-    await fetch(`https://script.google.com/macros/s/AKfycbzfF7flZWsBTPNcWEQHqcWfN2Tj3ITImiFpgD-e0PtPBWILuQWCMmyZ9R5uxK8N0lc8/exec?mes=${mes}&group='546395528005701301`)
+    await fetch(`https://script.google.com/macros/s/AKfycbzfF7flZWsBTPNcWEQHqcWfN2Tj3ITImiFpgD-e0PtPBWILuQWCMmyZ9R5uxK8N0lc8/exec?mes=${mes}&group=${'546395528005701301'}`)
   }
 
 

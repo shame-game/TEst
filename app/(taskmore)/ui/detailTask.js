@@ -85,23 +85,19 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
   }
 
   const taskmore_checkdone = async () => {
-    if (!jobData.sub) {
-      setIsLoading(true)
-      let g = await fetch('/api/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
-      g = await g.json()
-      if (g.air == 2) {
-        setsnoti(true)
-        setmnoti(g.mes)
-        setnoti(true)
-      } else {
-        setsnoti(false)
-        setmnoti(g.mes)
-        setnoti(true)
-      }
-      setIsLoading(false)
+    setIsLoading(true)
+    let g = await fetch('/api/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
+    g = await g.json()
+    if (g.air == 2) {
+      setsnoti(true)
+      setmnoti(g.mes)
+      setnoti(true)
     } else {
-      setIsLoading(true)
+      setsnoti(false)
+      setmnoti(g.mes)
+      setnoti(true)
     }
+    setIsLoading(false)
   }
 
 
@@ -187,8 +183,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                   <div style={{ marginTop: 2, width: 12, height: 12, borderRadius: '50%', background: stage >= 4 ? 'green' : 'gray' }}></div>
                 </div>
                 <div>
-                  {stage > 5 ? <p className='text_4'>Đã hoàn thành</p> : <p className='text_4'>Chờ duyệt công việc</p>}
-                  {stage > 5 ?
+                  {stage > 4 ? <p className='text_4'>Đã hoàn thành</p> : <p className='text_4'>Chờ duyệt công việc</p>}
+                  {stage > 4 ?
                     <>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Thời gian: </strong>
                         {convertTime(jobData.checkdone.filter(t => t.doer == jobData.doer && t.status == 4)[0].at)}</p>

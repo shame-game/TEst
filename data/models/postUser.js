@@ -22,6 +22,9 @@ const postUser = new Schema({
   Password: {
     type: String,
   },
+  Point: {
+    type: Number
+  },
 })
 
 const PostUser = models.user || model('user', postUser)

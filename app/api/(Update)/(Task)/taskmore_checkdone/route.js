@@ -1,7 +1,11 @@
 import connectDB from '@/data/connectDB'
+import PostTasks from '@/data/models/postTask'
 import Posttaskmore from '@/data/models/postTaskmore'
+import PostUser from '@/data/models/postUser'
 import { authenticate } from '@/utils/authenticate'
 import { NextResponse } from 'next/server'
+import mongoose from "mongoose";
+const { ObjectId } = mongoose.Types;
 
 export async function POST(request) {
   try {
@@ -30,6 +34,14 @@ export async function POST(request) {
         { air: 1, mes: 'Phải hoàn thành công việc trước khi duyệt hoàn thành', data: null },
         { status: 401 }
       );
+    }
+
+    if (!task.sub) {
+      let v = await PostUser.findByIdAndUpdate({ _id: task.doer }, { $inc: { Point: task.point } })
+    } else {
+      let v = await PostTasks.findByIdAndUpdate({ "subTask._id": new ObjectId(subId) },
+        { $push: { "subTask.$.done": true } },
+      )
     }
 
     const taskUpdate = await Posttaskmore.findByIdAndUpdate(
