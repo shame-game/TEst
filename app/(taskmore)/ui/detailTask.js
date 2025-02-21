@@ -38,12 +38,10 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     setIsLoading(true)
     let g = await fetch('/api/taskmore_claim', { method: 'POST', body: JSON.stringify({ id: jobData._id }) })
     if (g.air == 2) {
-      setopencliem(false)
       setsnoti(true)
       setmnoti(g.mes)
       setnoti(true)
     } else {
-      setopencliem(false)
       setsnoti(false)
       setmnoti(g.mes)
       setnoti(true)
@@ -71,8 +69,17 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
 
   const taskmore_done = async () => {
     setIsLoading(true)
-    let g = await fetchApi('/taskmore_done', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
-    window.location.reload()
+    let g = await fetch('/api/taskmore_done', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
+    g = await g.json()
+    if (g.air == 2) {
+      setsnoti(true)
+      setmnoti(g.mes)
+      setnoti(true)
+    } else {
+      setsnoti(false)
+      setmnoti(g.mes)
+      setnoti(true)
+    }
     setIsLoading(false)
   }
 
@@ -180,15 +187,14 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 </div>
                 <div>
                   {stage > 5 ? <p className='text_4'>Chờ duyệt công việc</p> : <p className='text_4'>Đã hoàn thành</p>}
-                  {stage > 5 ?
+                  {stage > 5 ? <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}>Đang chờ ...</p> :
                     <>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Thời gian: </strong>
                         {convertTime(jobData.checkdone.filter(t => t.doer == jobData.doer && t.status == 4)[0].at)}</p>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Người thực hiện: </strong>
                         {getFtoF(jobData.checkdone.filter(t => t.doer == jobData.doer && t.status == 4)[0].doer, datauser, '_id')[0].Name}
                       </p>
-                    </> :
-                    <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}>Đang chờ ...</p>
+                    </>
                   }
 
                 </div>

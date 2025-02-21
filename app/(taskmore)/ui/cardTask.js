@@ -37,9 +37,9 @@ export default function CardTask({ data, type, me, datauser, checkdone }) {
             <p className="text_5" style={{
               margin: '3px 0', padding: '4px 8px', background:
                 data.checkdone.some(t => t.status == 4) ? 'green' :
-                  data.checkdone.some(t => t.status == 3) ? 'yellow' :
+                  data.checkdone.some(t => t.status == 3) ? '#d29a05' :
                     data.checkdone.some(t => t.status == 2) ? 'var(--main)' :
-                      data.checkdone.some(t => t.status == 1) ? 'yellow' : 'red',
+                      data.checkdone.some(t => t.status == 1) ? '#d29a05' : 'red',
               borderRadius: 8, width: 'max-content', color: 'white'
             }}> {
                 data.checkdone.some(t => t.status == 4) ? 'Đã hoàn thành' :
