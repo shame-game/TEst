@@ -57,7 +57,7 @@ export async function POST(request) {
     );
 
     return NextResponse.json(
-      { air: 2, mes: 'Xin thực hiện công việc thành công', data: taskUpdate },
+      { air: 2, mes: 'Duyệt người thực hiện thành công', data: taskUpdate },
       { status: 200 }
     );
 

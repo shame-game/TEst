@@ -17,7 +17,11 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    if (user.id == '67623f92ff4cbf036c3ef47d') status = true
+    let mes = 'Tạo mới công việc thành công, xin chờ quản lý duyệt!'
+    if (user.id == '67623f92ff4cbf036c3ef47d') {
+      status = true;
+      mes = 'Tạo công việc mới thành công!'
+    }
     else status = false
     let createdBy = user.id
     await connectDB();
@@ -30,7 +34,8 @@ export async function POST(req) {
         { new: true }
       );
     }
-    return NextResponse.json({ air: 2, mes: 'Tạo mới dữ liệu thành công', data: savedTool }, { status: 201 });
+
+    return NextResponse.json({ air: 2, mes, data: savedTool }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
       { air: 0, mes: error.message, data: null },

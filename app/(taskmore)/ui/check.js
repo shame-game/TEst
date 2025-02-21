@@ -14,14 +14,18 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import { Autocomplete, TextField } from "@mui/material";
 import Detail from './detailTask';
+import Noti from '@/components/(big)/noti';
 
 export default function Check({ open, onClose, data, type = [], users, me }) {
   const [openDialog, setOpenDialog] = useState(false);
 
-  // Hàm đóng dialog
-  const handleCloseDialog = () => {
-    setOpenDialog(false);
-  };
+  // Thông báo hiển thị khi tháo tác
+  const [noti, setnoti] = useState(false);
+  const [status, setsnoti] = useState(false)
+  const [mes, setmnoti] = useState('')
+
+  const handleCloseDialog = () => { setOpenDialog(false) };
+
   const [point, setpoint] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [job, setjob] = useState(null)
@@ -30,10 +34,24 @@ export default function Check({ open, onClose, data, type = [], users, me }) {
 
   data = data.filter(t => !t.status)
 
-  const check = async (id) => {
+  const check = async () => {
     setIsLoading(true)
-    let g = await fetchApi('/taskmore_check', { method: 'POST', body: JSON.stringify({ id: job._id, point: value }) })
-    window.location.reload()
+    let g = await fetch('/api/taskmore_check', {
+      method: 'POST',
+      body: JSON.stringify({ id: job._id, point: value })
+    })
+    g = await g.json()
+    if (g.air == 2) {
+      setpoint(false)
+      setsnoti(true)
+      setmnoti(g.mes)
+      setnoti(true)
+    } else {
+      setpoint(false)
+      setsnoti(false)
+      setmnoti(g.mes)
+      setnoti(true)
+    }
     setIsLoading(false)
   }
   return (
@@ -148,6 +166,7 @@ export default function Check({ open, onClose, data, type = [], users, me }) {
           </div>
         </div>
       </Dialog>
+      <Noti open={noti} onClose={() => setnoti(false)} status={status} mes={mes} />
       <Detail open={openDialog} onClose={handleCloseDialog} jobData={job} datauser={users} me={me} />
     </>
   );

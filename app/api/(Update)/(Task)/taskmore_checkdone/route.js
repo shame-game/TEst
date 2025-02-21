@@ -34,15 +34,13 @@ export async function POST(request) {
 
     const taskUpdate = await Posttaskmore.findByIdAndUpdate(
       id,
-      {
-        $push: { checkdone: { status: 4, at: new Date(), doer: doer } }
-      },
+      { $push: { checkdone: { status: 4, at: new Date(), doer: doer } } },
       { new: true }
     );
 
 
     return NextResponse.json(
-      { air: 2, mes: 'Hoàn hành', data: taskUpdate },
+      { air: 2, mes: 'Công việc đã được duyệt hoàn thành!', data: taskUpdate },
       { status: 200 }
     );
 

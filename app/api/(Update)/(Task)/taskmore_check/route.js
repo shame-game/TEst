@@ -11,6 +11,13 @@ export async function POST(request) {
     const { id, point } = body
     const task = await Posttaskmore.findById(id);
 
+    if (user.role != 'Quản lý') {
+      return NextResponse.json(
+        { air: 1, mes: 'Bạn không có quyền thực hiện thao tác này!', data: null },
+        { status: 401 }
+      );
+    }
+
     if (!task) {
       return NextResponse.json(
         { air: 1, mes: 'Công việc không tồn tại hoặc đã bị xóa!', data: null },
@@ -28,13 +35,16 @@ export async function POST(request) {
 
     const taskUpdate = await Posttaskmore.findByIdAndUpdate(
       id,
-      { $set: { status: true, point: point ? point : 0 }, },
+      {
+        $set: { status: true, point: point ? point : 0 },
+        $push: { checkdone: { status: 0, at: new Date(), doer: user.id } }
+      },
       { new: true }
     );
 
 
     return NextResponse.json(
-      { air: 2, mes: 'Hoàn hành', data: taskUpdate },
+      { air: 2, mes: 'Duyệt công việc thành công, công việc này đã được đăng tải công khai!', data: taskUpdate },
       { status: 200 }
     );
 

@@ -6,15 +6,19 @@ import Box from '@mui/material/Box';
 import AddBoxRoundedIcon from '@mui/icons-material/AddBoxRounded';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
-import fetchApi from '@/utils/fetchApi';
+import Noti from '@/components/(big)/noti';
 import { useRouter } from 'next/navigation';
-import { setValueInpue } from '@/function';
+import { convertTime, formatDateToDDMMYYYY, setValueInpue } from '@/function';
 import { Re_Task_Read_More } from '@/data/getdata';
 
 export default function Taskmore_Create({ type, user }) {
   let typetask = setValueInpue(type, 'name', '_id')
   const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
+  const [noti, setnoti] = useState(false);
+  const [status, setsnoti] = useState(false)
+  const [mes, setmnoti] = useState('')
+
 
   let fields = [
     {
@@ -35,6 +39,7 @@ export default function Taskmore_Create({ type, user }) {
       name: 'deadline',
       label: 'Hạn chót',
       required: true,
+      defaultValue: formatDateToDDMMYYYY(new Date()).slice(6) + '-' + formatDateToDDMMYYYY(new Date()).slice(3,5) + '-'  + formatDateToDDMMYYYY(new Date()).slice(0,2) 
     },
     {
       type: 'input',
@@ -66,8 +71,8 @@ export default function Taskmore_Create({ type, user }) {
       label: 'Quyền lợi',
     },
   ];
-
-  if (user.id == '67623f92ff4cbf036c3ef47d' || user.id == '676293c6a02efb6bb7f8c219' ) {
+  
+  if (user.id == '67623f92ff4cbf036c3ef47d' || user.id == '676293c6a02efb6bb7f8c219') {
     fields = fields.concat({
       type: 'select',
       name: 'point',
@@ -94,12 +99,39 @@ export default function Taskmore_Create({ type, user }) {
     data.createdBy = user.id
     setIsLoading(true)
     try {
-      await fetchApi('/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
-      Re_Task_Read_More()
+      let g = await fetch('/api/taskmore_c', { method: 'POST', body: JSON.stringify(data) });
+      g = await g.json()
+      if (g.air == 2) {
+        setsnoti(true)
+        setmnoti(g.mes)
+        setnoti(true)
+        senMesGroup(g.data)
+      } else {
+        setsnoti(false)
+        setmnoti(g.mes)
+        setnoti(true)
+      }
       route.refresh()
+      Re_Task_Read_More()
     } catch (error) { console.log(error) }
     setIsLoading(false)
   };
+
+  // Gửi tin nhắn đến nhóm {id}
+  const senMesGroup = async (jobData) => {
+    let mes = `[📌 THÔNG BÁO CHỜ DUYỆT ĐĂNG TẢI CÔNG VIỆC 📌]
+Tên công việc: ${jobData.name}
+Mô tả công việc: ${jobData.description}
+Yêu cầu: ${jobData.request}
+Quyền lợi: ${jobData.interest}
+Ngày hết hạn: ${convertTime(jobData.deadline)}
+Người đăng tải: ${getFtoF(jobData.createdBy, datauser, '_id')[0].Name}
+Liên hệ: ${jobData.contact}
+Link duyệt: https://dm.s4h.edu.vn/task/mor_${jobData._id}`
+    mes = encodeURIComponent(mes)
+    await fetch(`https://script.google.com/macros/s/AKfycbzfF7flZWsBTPNcWEQHqcWfN2Tj3ITImiFpgD-e0PtPBWILuQWCMmyZ9R5uxK8N0lc8/exec?mes=${mes}&group='546395528005701301`)
+  }
+
 
   return (
     <>
@@ -120,6 +152,7 @@ export default function Taskmore_Create({ type, user }) {
         open={isLoading} >
         <CircularProgress color="inherit" />
       </Backdrop>
+      <Noti open={noti} onClose={() => setnoti(false)} status={status} mes={mes} />
     </>
   );
 }
