@@ -21,6 +21,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
 import Tooltip from '@mui/material/Tooltip';
 
+
 export default function Navbar({ data }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [l, sl] = useState(false)
@@ -76,7 +77,7 @@ export default function Navbar({ data }) {
         {/* Menu */}
         <div className="menuList">
           {menuItems.map((item, index) => (
-            <Tooltip title={item.label} key={index}>
+            <Tooltip title={item.label} key={index} placement="right">
               <Link
                 href={item.link}
                 className={`navItem ${isExpanded ? 'navItemExpanded' : ''} ${pathname === item.link ? 'active' : ''
