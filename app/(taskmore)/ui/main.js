@@ -62,7 +62,7 @@ export default function Main({ data, type, user, datauser, f }) {
               Duyệt ({data.filter(t => !t.status).length})
             </div>
           }
-          <Taskmore_Create type={type} user={user} />
+          <Taskmore_Create type={type} user={user} datauser={datauser} />
         </div>
       </Card>
 

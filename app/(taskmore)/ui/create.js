@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { convertTime, formatDateToDDMMYYYY, setValueInpue, getFtoF } from '@/function';
 import { Re_Task_Read_More } from '@/data/getdata';
 
-export default function Taskmore_Create({ type, user }) {
+export default function Taskmore_Create({ type, user, datauser }) {
   let typetask = setValueInpue(type, 'name', '_id')
   const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
