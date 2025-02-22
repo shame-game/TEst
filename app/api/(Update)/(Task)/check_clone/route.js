@@ -96,7 +96,12 @@ export async function POST(request) {
         { air: 0, mes: "Không thể cập nhật dữ liệu", data: null },
         { status: 500 }
       );
+    } 
+
+    if (!subTask.publist) {
+      let v = await PostUser.findByIdAndUpdate({ _id: subTask.doer }, { $inc: { Point: point } })
     }
+
     return NextResponse.json(
       { air: 2, mes: "Cập nhật thành công", data: { sub: updated.subTask.filter(t => t._id == subId)[0], project: project.name, user } },
       { status: 200 }
