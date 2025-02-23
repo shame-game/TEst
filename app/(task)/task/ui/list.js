@@ -39,6 +39,8 @@ import Checkdone from './checkdone';
 import Task_Detailsb from './detail_taskclone';
 import Task_Detail from './detail_task';
 import UnarchiveRoundedIcon from '@mui/icons-material/UnarchiveRounded';
+import PublicIcon from '@mui/icons-material/Public';
+import Detail from '@/components/(taskmore)/detail';
 // HÀM RÚT GỌN TÊN
 function abbreviateName(fullName) {
   if (!fullName) return 'N/A';
@@ -869,6 +871,8 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     setIsLoading(false);
   }
 
+  const [detail_more, setdetail_more] = useState(false)
+  const [jobmore, setjobmore] = useState(null)
   return (
     <>
       {/* HÀNG CHA */}
@@ -1114,7 +1118,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
         fields={create_t}
         onSave={handleSave_t}
       />
-
+      <Detail jobData={jobmore} open={detail_more} onClose={() => setdetail_more(false)} datauser={userss} me={user} />
       {/* SUBTASK */}
       {subTask && (
         <Box
@@ -1222,7 +1226,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                       }}
                     >
                       <p style={{ fontSize: 14 }}>
-                        {t.checkdone ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
+                        {t.done ? 'Đã hoàn thành' : !t.done && t.publist ? 'Đăng công khai' : 'Chưa hoàn thành'}
                       </p>
                     </Box>
                     <Box
@@ -1275,6 +1279,23 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
                         justifyContent: 'center',
                       }}
                     >
+                      {t.publist && t.done === false &&
+                        <Tooltip title="Xem trạng thái">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setdetail_more(true)
+                              setjobmore({ data: t.publist })
+                            }
+                            }
+                          >
+                            <PublicIcon
+                              fontSize="small"
+                              sx={{ color: t.done ? 'green' : 'unset' }}
+                            />
+                          </IconButton>
+                        </Tooltip>
+                      }
                       {checkrole_doer && !checkrole.length &&
                         <Tooltip title="Hoàn thành">
                           <IconButton

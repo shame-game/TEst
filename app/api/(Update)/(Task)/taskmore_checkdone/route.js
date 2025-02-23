@@ -39,8 +39,8 @@ export async function POST(request) {
     if (!task.sub) {
       let v = await PostUser.findByIdAndUpdate({ _id: task.doer }, { $inc: { Point: task.point } })
     } else {
-      let v = await PostTasks.findByIdAndUpdate({ "subTask._id": new ObjectId(subId) },
-        { $push: { "subTask.$.done": true } },
+      let v = await PostTasks.findOneAndUpdate({ "subTask._id": new ObjectId(task.sub) },
+        { $set: { "subTask.$.done": true } }
       )
     }
 
