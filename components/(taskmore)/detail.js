@@ -11,39 +11,49 @@ import Backdrop from '@mui/material/Backdrop';
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import ContactsRoundedIcon from '@mui/icons-material/ContactsRounded';
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
 
 import Noti from '@/components/(big)/noti';
 import { convertTime, formatDateToDDMMYYYY, getFtoF } from '@/function';
 import fetchApi from '@/utils/fetchApi';
+import { Re_Task_Read_One } from '@/data/getdata';
 
 export default function Detail({ open, onClose, jobData, datauser, me }) {
-
   // Thông báo hiển thị khi thao tác
   const [noti, setNoti] = useState(false);
   const [status, setStatus] = useState(false);
   const [mes, setMes] = useState('');
 
+  // Loading
   const [isLoading, setIsLoading] = useState(false);
+
+  // Dialog duyệt người thực hiện
   const [opencliem, setOpencliem] = useState(false);
 
-  // Tạo state trung gian để lưu dữ liệu hiển thị
+  // Dialog đánh giá điểm (nếu có sub)
+  const [pointDialogOpen, setPointDialogOpen] = useState(false);
+
+  // Giá trị điểm đánh giá khi có sub
+  const [value, setValue] = useState('0');
+
+  // Dữ liệu công việc
   const [taskData, setTaskData] = useState(null);
 
-  // useEffect kiểm soát việc fetch dữ liệu
+  // Fetch dữ liệu khi `jobData` thay đổi hoặc dialog mở
   useEffect(() => {
-    // Nếu không có jobData => không hiển thị gì
     if (!jobData) {
       setTaskData(null);
       return;
     }
 
-    // Trường hợp jobData đã có sẵn _id => hiển thị luôn
+    // Trường hợp jobData đã có _id => hiển thị luôn
     if (jobData._id) {
       setTaskData(jobData);
       return;
     }
 
-    // Ngược lại, nếu không có _id nhưng có jobData.data => ta fetch
+    // Ngược lại, nếu chưa có _id nhưng có jobData.data => cần fetch
     if (!jobData._id && jobData.data && open) {
       const fetchData = async () => {
         try {
@@ -65,7 +75,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
       return;
     }
 
-    // Trường hợp còn lại (có thể không có data hoặc open = false)
+    // Nếu không có gì => không hiển thị
     setTaskData(null);
   }, [open, jobData]);
 
@@ -74,16 +84,25 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     return null;
   }
 
-  // Từ đây trở xuống, dùng taskData để hiển thị
-  // -------------------------------------------------
+  // Mảng tuỳ chọn đánh giá (nếu có sub)
+  const options = Array.from(
+    { length: taskData?.point ? taskData.point + 1 : 11 },
+    (_, i) => i.toString()
+  );
+
+  // Kiểm tra xem có phải người tạo công việc không
   const page_me = me === taskData.createdBy;
+
+  // Avatar người tạo
   const avt =
     getFtoF(taskData.createdBy, datauser, '_id')[0]?.Avt ||
     'https://lh3.googleusercontent.com/d/1Y-Dl9lHv4b4XjMZ5gW2DoRsC01UnAMn_';
 
+  // Xác định công việc còn hạn hay không
   const statusmore =
     new Date(taskData.deadline) <= new Date() ? 'Đã hết hạn' : 'Còn hiệu lực';
 
+  // Tính stage hiển thị
   const stage = taskData.checkdone?.some((t) => t.status === 4)
     ? 5
     : taskData.done
@@ -94,7 +113,9 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     ? 2
     : 1;
 
-  // ------------------ Các hàm xử lý sự kiện ------------------
+  // ===================== CÁC HÀM XỬ LÝ SỰ KIỆN =====================
+
+  // Người dùng bấm nút "Xin thực hiện"
   const taskmore_claim = async () => {
     setIsLoading(true);
     try {
@@ -119,6 +140,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     }
   };
 
+  // Quản lý duyệt người xin thực hiện
   const check2 = async (t) => {
     setIsLoading(true);
     try {
@@ -145,6 +167,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     }
   };
 
+  // Người thực hiện bấm "Hoàn thành"
   const taskmore_done = async () => {
     setIsLoading(true);
     try {
@@ -169,35 +192,64 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     }
   };
 
+  // Quản lý duyệt "Hoàn thành"
   const taskmore_checkdone = async () => {
     setIsLoading(true);
     try {
-      let res = await fetch('/api/taskmore_checkdone', {
-        method: 'POST',
-        body: JSON.stringify({ id: taskData._id, doer: taskData.doer }),
-      });
-      res = await res.json();
-      if (res.air === 2) {
-        setStatus(true);
-        setMes(res.mes);
-        setNoti(true);
+      if (taskData.sub) {
+        
+        let res = await fetch('/api/taskmore_checkdone', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: taskData._id,
+            doer: taskData.doer,
+            point: value, // Lấy từ state value, thay vì state mở dialog
+          }),
+        });
+        res = await res.json();
+        if (res.air === 2) {
+          setStatus(true);
+          setMes(res.mes);
+          setNoti(true);
+        } else {
+          setStatus(false);
+          setMes(res.mes);
+          setNoti(true);
+        }
+        Re_Task_Read_One(taskData.sub)
+        window.location.reload()
       } else {
-        setStatus(false);
-        setMes(res.mes);
-        setNoti(true);
+        // Không có sub => duyệt bình thường
+        let res = await fetch('/api/taskmore_checkdone', {
+          method: 'POST',
+          body: JSON.stringify({ id: taskData._id, doer: taskData.doer }),
+        });
+        res = await res.json();
+        if (res.air === 2) {
+          setStatus(true);
+          setMes(res.mes);
+          setNoti(true);
+        } else {
+          setStatus(false);
+          setMes(res.mes);
+          setNoti(true);
+        }
       }
     } catch (err) {
       console.error(err);
     } finally {
       setIsLoading(false);
+      // Đóng dialog đánh giá (nếu đang mở)
+      setPointDialogOpen(false);
     }
   };
 
-  // ------------------ Render giao diện ------------------
+  // ===================== GIAO DIỆN RENDER =====================
   return (
     <>
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
         <div style={{ display: 'flex' }}>
+          {/* Cột trái: dòng thời gian */}
           <div
             style={{
               width: 300,
@@ -205,7 +257,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
               padding: 16,
             }}
           >
-            {/* Giai đoạn tạo công việc */}
+            {/* Giai đoạn 1: Đăng tải */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div
                 style={{
@@ -222,7 +274,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     width: 12,
                     height: 12,
                     borderRadius: '50%',
-                    background: stage === 0 ? 'green' : stage > 0 ? 'var(--main)' : 'gray',
+                    background:
+                      stage === 0 ? 'green' : stage > 0 ? 'var(--main)' : 'gray',
                   }}
                 ></div>
                 <div
@@ -245,7 +298,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 </p>
               </div>
             </div>
-            {/* Giai chờ quản lý duyệt */}
+
+            {/* Giai đoạn 2: Duyệt đăng tải */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div
                 style={{
@@ -262,7 +316,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     width: 12,
                     height: 12,
                     borderRadius: '50%',
-                    background: stage === 1 ? 'green' : stage > 1 ? 'var(--main)' : 'gray',
+                    background:
+                      stage === 1 ? 'green' : stage > 1 ? 'var(--main)' : 'gray',
                   }}
                 ></div>
                 <div
@@ -285,7 +340,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Thời gian: </strong>
                       {
                         convertTime(
-                          taskData.checkdone.filter((t) => t.status === 0)[0].at
+                          taskData.checkdone?.filter((t) => t.status === 0)[0].at
                         )
                       }
                     </p>
@@ -296,7 +351,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Người thực hiện: </strong>
                       {
                         getFtoF(
-                          taskData.checkdone.filter((t) => t.status === 0)[0].doer,
+                          taskData.checkdone?.filter((t) => t.status === 0)[0].doer,
                           datauser,
                           '_id'
                         )[0]?.Name
@@ -304,16 +359,14 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </p>
                   </>
                 ) : (
-                  <p
-                    className="text_5"
-                    style={{ margin: '3px 0', fontWeight: 400 }}
-                  >
+                  <p className="text_5" style={{ margin: '3px 0', fontWeight: 400 }}>
                     Đang chờ ...
                   </p>
                 )}
               </div>
             </div>
-            {/* Giai chờ người thực hiện */}
+
+            {/* Giai đoạn 3: Duyệt thực hiện */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div
                 style={{
@@ -330,7 +383,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     width: 12,
                     height: 12,
                     borderRadius: '50%',
-                    background: stage === 2 ? 'green' : stage > 2 ? 'var(--main)' : 'gray',
+                    background:
+                      stage === 2 ? 'green' : stage > 2 ? 'var(--main)' : 'gray',
                   }}
                 ></div>
                 <div
@@ -353,7 +407,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Thời gian: </strong>
                       {
                         convertTime(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 1
                           )[0].at
                         )
@@ -366,7 +420,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Người thực hiện: </strong>
                       {
                         getFtoF(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 1
                           )[0].doer,
                           datauser,
@@ -376,16 +430,14 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </p>
                   </>
                 ) : (
-                  <p
-                    className="text_5"
-                    style={{ margin: '3px 0', fontWeight: 400 }}
-                  >
+                  <p className="text_5" style={{ margin: '3px 0', fontWeight: 400 }}>
                     Đang chờ ...
                   </p>
                 )}
               </div>
             </div>
-            {/* Bắt đầu thực hiện */}
+
+            {/* Giai đoạn 4: Bắt đầu thực hiện */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div
                 style={{
@@ -402,7 +454,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     width: 12,
                     height: 12,
                     borderRadius: '50%',
-                    background: stage === 3 ? 'green' : stage > 3 ? 'var(--main)' : 'gray',
+                    background:
+                      stage === 3 ? 'green' : stage > 3 ? 'var(--main)' : 'gray',
                   }}
                 ></div>
                 <div
@@ -425,7 +478,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Thời gian: </strong>
                       {
                         convertTime(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 3
                           )[0].at
                         )
@@ -438,7 +491,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Người thực hiện: </strong>
                       {
                         getFtoF(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 3
                           )[0].doer,
                           datauser,
@@ -448,16 +501,14 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </p>
                   </>
                 ) : (
-                  <p
-                    className="text_5"
-                    style={{ margin: '3px 0', fontWeight: 400 }}
-                  >
+                  <p className="text_5" style={{ margin: '3px 0', fontWeight: 400 }}>
                     Đang chờ ...
                   </p>
                 )}
               </div>
             </div>
-            {/* Hoàn thành */}
+
+            {/* Giai đoạn 5: Hoàn thành */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div
                 style={{
@@ -493,7 +544,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Thời gian: </strong>
                       {
                         convertTime(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 4
                           )[0].at
                         )
@@ -506,7 +557,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       <strong>Người thực hiện: </strong>
                       {
                         getFtoF(
-                          taskData.checkdone.filter(
+                          taskData.checkdone?.filter(
                             (t) => t.doer === taskData.doer && t.status === 4
                           )[0].doer,
                           datauser,
@@ -516,10 +567,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </p>
                   </>
                 ) : (
-                  <p
-                    className="text_5"
-                    style={{ margin: '3px 0', fontWeight: 400 }}
-                  >
+                  <p className="text_5" style={{ margin: '3px 0', fontWeight: 400 }}>
                     Đang chờ ...
                   </p>
                 )}
@@ -554,7 +602,9 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     className="text_4"
                     style={{
                       color:
-                        new Date(taskData.deadline) <= new Date() ? 'red' : 'green',
+                        new Date(taskData.deadline) <= new Date()
+                          ? 'red'
+                          : 'green',
                     }}
                   >
                     ( {statusmore} )
@@ -568,6 +618,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
             </div>
 
             <div style={{ padding: '12px' }}>
+              {/* Liên hệ */}
               <div
                 style={{
                   display: 'flex',
@@ -577,27 +628,39 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 }}
               >
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <ContactsRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <ContactsRoundedIcon
+                    sx={{ color: 'var(--text)' }}
+                    fontSize="small"
+                  />
                   <p className="text_4_m" style={{ margin: '8px 0' }}>
-                    <strong>Liên hệ: </strong>{' '}
+                    <strong>Liên hệ: </strong>
                     {taskData.contact || 'Không có thông tin'}
                   </p>
                 </div>
               </div>
 
+              {/* Ngày hết hạn */}
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <EventNoteRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <EventNoteRoundedIcon
+                    sx={{ color: 'var(--text)' }}
+                    fontSize="small"
+                  />
                   <p className="text_4_m" style={{ margin: '8px 0' }}>
                     <strong>Ngày hết hạn: </strong>
-                    {formatDateToDDMMYYYY(taskData.deadline) || 'Không có thông tin'}
+                    {formatDateToDDMMYYYY(taskData.deadline) ||
+                      'Không có thông tin'}
                   </p>
                 </div>
               </div>
 
+              {/* Mô tả công việc */}
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <SourceRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                  <SourceRoundedIcon
+                    sx={{ color: 'var(--text)' }}
+                    fontSize="small"
+                  />
                   <p className="text_4" style={{ margin: '8px 0' }}>
                     Mô tả công việc:
                   </p>
@@ -618,6 +681,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 </div>
               </div>
 
+              {/* Yêu cầu */}
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <WorkRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
@@ -641,6 +705,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 </div>
               </div>
 
+              {/* Quyền lợi */}
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <PaidRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
@@ -666,18 +731,24 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                 </div>
               </div>
 
+              {/* Link thư mục */}
               {taskData.link && (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <FolderRoundedIcon sx={{ color: 'var(--text)' }} fontSize="small" />
+                    <FolderRoundedIcon
+                      sx={{ color: 'var(--text)' }}
+                      fontSize="small"
+                    />
                     <p className="text_4_m" style={{ margin: '3px 0' }}>
-                      <strong>Link thư mục: </strong> {taskData.link}
+                      <strong>Link thư mục: </strong>
+                      {taskData.link}
                     </p>
                   </div>
                 </div>
               )}
             </div>
 
+            {/* Footer button (nếu công việc đã được duyệt đăng tải) */}
             {taskData.status && (
               <div style={{ padding: 12 }}>
                 <div
@@ -688,15 +759,21 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     gap: 12,
                   }}
                 >
-                  {/* Nếu chưa bị checkdone = 4 (tức là chưa duyệt hoàn thành) */}
-                  {!taskData.checkdone.some((t) => t.status === 4) && (
+                  {/* Nút "Duyệt hoàn thành" cho người tạo, khi chưa có ai check status=4 */}
+                  {!taskData.checkdone?.some((t) => t.status === 4) && page_me && (
                     <>
                       {taskData.doer && taskData.done ? (
                         <Button
                           variant="contained"
                           color="primary"
-                          onClick={taskmore_checkdone}
                           size="small"
+                          onClick={() => {
+                            if (taskData.sub) {
+                              setPointDialogOpen(true);
+                            } else {
+                              taskmore_checkdone();
+                            }
+                          }}
                         >
                           Duyệt hoàn thành
                         </Button>
@@ -704,7 +781,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </>
                   )}
 
-                  {/* Nút hoàn thành cho người thực hiện */}
+                  {/* Nút "Hoàn thành" cho người thực hiện */}
                   {me === taskData.doer && (
                     <>
                       {!taskData.done ? (
@@ -716,7 +793,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                         >
                           Hoàn thành
                         </Button>
-                      ) : taskData.checkdone.some((t) => t.status === 4) ? (
+                      ) : taskData.checkdone?.some((t) => t.status === 4) ? (
                         <p
                           style={{
                             padding: '12px 16px',
@@ -745,10 +822,10 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                     </>
                   )}
 
-                  {/* Nút xin thực hiện (nếu chưa có doer) */}
+                  {/* Nút "Xin thực hiện" (nếu chưa có người thực hiện) */}
                   {!taskData.doer &&
                     me !== taskData.createdBy &&
-                    !taskData.checkdone.some((t) => t.status === 1 && t.doer === me) && (
+                    !taskData.checkdone?.some((t) => t.status === 1 && t.doer === me) && (
                       <Button
                         variant="contained"
                         color="primary"
@@ -759,10 +836,10 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       </Button>
                     )}
 
-                  {/* Nút Duyệt thực hiện (nếu là người tạo) */}
+                  {/* Nút "Duyệt thực hiện" (nếu là người tạo và chưa có doer) */}
                   {page_me && !taskData.doer && (
                     <>
-                      {taskData.checkdone.some((t) => t.status === 1) && (
+                      {taskData.checkdone?.some((t) => t.status === 1) && (
                         <Button
                           variant="contained"
                           color="primary"
@@ -770,7 +847,8 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                           size="small"
                         >
                           Duyệt thực hiện (
-                          {taskData.checkdone.filter((t) => t.status === 1).length})
+                          {taskData.checkdone?.filter((t) => t.status === 1).length}
+                          )
                         </Button>
                       )}
                     </>
@@ -782,14 +860,27 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
         </div>
       </Dialog>
 
-      {/* Dialog Duyệt người thực hiện */}
-      <Dialog open={opencliem} onClose={() => setOpencliem(false)} fullWidth maxWidth="sm">
+      {/* Dialog duyệt người thực hiện */}
+      <Dialog
+        open={opencliem}
+        onClose={() => setOpencliem(false)}
+        fullWidth
+        maxWidth="sm"
+      >
         <div style={{ height: '80vh', display: 'flex', flexDirection: 'column' }}>
-          <p className="text_3_m" style={{ padding: 16, borderBottom: 'thin solid var(--border)' }}>
+          <p
+            className="text_3_m"
+            style={{ padding: 16, borderBottom: 'thin solid var(--border)' }}
+          >
             Danh sách người xin thực hiện
           </p>
           <div
-            style={{ flex: 1, background: 'var(--background)', overflow: 'hidden', overflowY: 'auto' }}
+            style={{
+              flex: 1,
+              background: 'var(--background)',
+              overflow: 'hidden',
+              overflowY: 'auto',
+            }}
             className="Wrap_Scroll"
           >
             {taskData.checkdone?.filter((t) => t.status === 1).length ? (
@@ -860,11 +951,82 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
         </div>
       </Dialog>
 
+      {/* Dialog đánh giá công việc (nếu có sub) */}
+      <Dialog
+        open={pointDialogOpen}
+        onClose={() => setPointDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <div>
+          <p
+            className="text_3"
+            style={{ padding: 18, borderBottom: 'thin solid var(--border)' }}
+          >
+            Đánh giá công việc
+          </p>
+          <div style={{ padding: 12 }}>
+            <Autocomplete
+              value={value}
+              onChange={(event, newValue) => {
+                if (newValue !== null) {
+                  setValue(newValue);
+                }
+              }}
+              disableClearable
+              options={options}
+              renderInput={(params) => (
+                <TextField size="small" {...params} label="Chọn điểm" />
+              )}
+              sx={{ width: '100%' }}
+            />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              padding: 12,
+              borderTop: 'thin solid var(--border)',
+            }}
+          >
+            <p
+              onClick={() => setPointDialogOpen(false)}
+              style={{
+                cursor: 'pointer',
+                padding: '8px 12px',
+                background: '#a0a0a0',
+                borderRadius: 3,
+                color: 'white',
+                fontWeight: 400,
+              }}
+              className="text_4"
+            >
+              Quay lại
+            </p>
+            <p
+              style={{
+                cursor: 'pointer',
+                padding: '8px 12px',
+                background: '#119500',
+                borderRadius: 3,
+                color: 'white',
+                fontWeight: 400,
+              }}
+              className="text_4"
+              onClick={taskmore_checkdone}
+            >
+              Tiếp tục
+            </p>
+          </div>
+        </div>
+      </Dialog>
+
       {/* Thông báo */}
       <Noti
         open={noti}
         onClose={() => {
           setNoti(false);
+          // Reload trang (tùy logic của bạn)
           window.location.reload();
         }}
         status={status}
@@ -872,7 +1034,10 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
       />
 
       {/* Loading */}
-      <Backdrop sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 2000 }} open={isLoading}>
+      <Backdrop
+        sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 2000 }}
+        open={isLoading}
+      >
         <CircularProgress color="inherit" />
       </Backdrop>
     </>
