@@ -7,12 +7,13 @@ import PaidRoundedIcon from '@mui/icons-material/PaidRounded';
 import SourceRoundedIcon from '@mui/icons-material/SourceRounded';
 import Image from 'next/image';
 import { convertTime, formatDateToDDMMYYYY, getFtoF } from '@/function';
-import fetchApi from '@/utils/fetchApi';
+import Autocomplete from '@mui/material/Autocomplete';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import ContactsRoundedIcon from '@mui/icons-material/ContactsRounded';
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
+import TextField from '@mui/material/TextField';
 import Noti from '@/components/(big)/noti';
 
 export default function Detail({ open, onClose, jobData, datauser, me }) {
@@ -20,8 +21,9 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
   const [noti, setnoti] = useState(false);
   const [status, setsnoti] = useState(false)
   const [mes, setmnoti] = useState('')
-
-
+  const [point, setpoint] = useState(false)
+  const options = Array.from({ length: jobData?.point ? jobData.point + 1 : 11 }, (_, i) => i.toString());
+  const [value, setValue] = useState('0');
   // Tính toán giai đoạn hiện tại của công việc
   let stage =
     jobData?.checkdone.some(t => t.status == 4) ? 5 :
@@ -86,21 +88,33 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
 
   const taskmore_checkdone = async () => {
     setIsLoading(true)
-    let g = await fetch('/api/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
-    g = await g.json()
-    if (g.air == 2) {
-      setsnoti(true)
-      setmnoti(g.mes)
-      setnoti(true)
+    if (jobData.sub) {
+      let g = await fetch('/api/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer, point }) })
+      g = await g.json()
+      if (g.air == 2) {
+        setsnoti(true)
+        setmnoti(g.mes)
+        setnoti(true)
+      } else {
+        setsnoti(false)
+        setmnoti(g.mes)
+        setnoti(true)
+      }
     } else {
-      setsnoti(false)
-      setmnoti(g.mes)
-      setnoti(true)
+      let g = await fetch('/api/taskmore_checkdone', { method: 'POST', body: JSON.stringify({ id: jobData._id, doer: jobData.doer }) })
+      g = await g.json()
+      if (g.air == 2) {
+        setsnoti(true)
+        setmnoti(g.mes)
+        setnoti(true)
+      } else {
+        setsnoti(false)
+        setmnoti(g.mes)
+        setnoti(true)
+      }
     }
     setIsLoading(false)
   }
-
-
 
   return (
     <>
@@ -280,8 +294,14 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
               {jobData.status &&
                 <div style={{ padding: 12 }}>
                   <div style={{ borderTop: 'thin solid var(--border)', paddingTop: 12, display: 'flex', gap: 12 }}>
-                    {!jobData.checkdone.some(t => t.status == 4) && <>{jobData.doer && jobData.done ?
-                      <Button variant="contained" color="primary" onClick={taskmore_checkdone} size='small'>
+                    {!jobData.checkdone.some(t => t.status == 4) && me.id == jobData.createdBy && <>{jobData.doer && jobData.done ?
+                      <Button variant="contained" color="primary" onClick={() => {
+                        if (jobData.sub) {
+                          setpoint(true)
+                        } else {
+                          taskmore_checkdone
+                        }
+                      }} size='small'>
                         Duyệt hoàn thành
                       </Button> : null
                     }</>
@@ -346,6 +366,26 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
       >
         <CircularProgress color="inherit" />
       </Backdrop>
+      <Dialog open={point} onClose={() => setpoint(false)} fullWidth maxWidth="sm">
+        <div>
+          <p className='text_3' style={{ padding: 18, borderBottom: 'thin solid var(--border)' }}>Đánh giá công việc</p>
+          <div style={{ padding: 12 }}>
+            <Autocomplete
+              value={value}
+              onChange={(event, newValue) => { if (newValue !== null) { setValue(newValue) } }}
+              disableClearable
+              options={options}
+              renderInput={(params) => <TextField size='small' {...params} label="Chọn điểm" />}
+              sx={{ width: '100%' }}
+            />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: 12, borderTop: 'thin solid var(--border)' }}>
+            <p onClick={() => setpoint(false)} style={{ cursor: 'pointer', padding: '8px 12px', background: '#a0a0a0', borderRadius: 3, color: 'white', fontWeight: 400 }} className='text_4'>Quay lại</p>
+            <p style={{ cursor: 'pointer', padding: '8px 12px', background: '#119500', borderRadius: 3, color: 'white', fontWeight: 400 }} className='text_4'
+              onClick={taskmore_checkdone} >Tiếp tục</p>
+          </div>
+        </div>
+      </Dialog>
     </>
   );
 }

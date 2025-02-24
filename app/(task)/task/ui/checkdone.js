@@ -9,6 +9,7 @@ import { convertTime, getFtoF } from '@/function';
 import { Autocomplete, TextField } from "@mui/material";
 
 export default function Checkdone({ datauser, open, onClose, data, loading, id }) {
+
   const [point, setpoint] = useState(false)
   const router = useRouter()
   const options = Array.from({ length: 11 }, (_, i) => i.toString());
@@ -85,7 +86,13 @@ export default function Checkdone({ datauser, open, onClose, data, loading, id }
             onClick={() => { check(false, data._id, statuscheck) }}>
             Hủy duyệt</p> : null}
           <p style={{ cursor: 'pointer', padding: '8px 12px', background: '#119500', borderRadius: 3, color: 'white', fontWeight: 400 }} className='text_4'
-            onClick={() => setpoint(true)}  >Duyệt</p>
+            onClick={() => {
+              if (data.publist) {
+                setValue(0)
+                check(true, data._id, statuscheck)
+              } else { setpoint(true) }
+
+            }}  >Duyệt</p>
         </div>
       </div>
       <Dialog open={point} onClose={offpoint} fullWidth maxWidth="sm">

@@ -12,7 +12,7 @@ export async function POST(request) {
     const { user, body } = await authenticate(request)
     await connectDB();
 
-    const { id, doer } = body
+    const { id, doer, point } = body
     const task = await Posttaskmore.findById(id);
 
     if (!task) {
@@ -42,6 +42,10 @@ export async function POST(request) {
       let v = await PostTasks.findOneAndUpdate({ "subTask._id": new ObjectId(task.sub) },
         { $set: { "subTask.$.done": true } }
       )
+      await PostUser.findByIdAndUpdate({ _id: task.doer }, { $inc: { Point: point } })
+      if (point < task.point) {
+        await PostUser.findByIdAndUpdate({ _id: task.createdBy }, { $inc: { Point: task.point - point } })
+      }
     }
 
     const taskUpdate = await Posttaskmore.findByIdAndUpdate(
