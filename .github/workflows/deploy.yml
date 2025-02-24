@@ -43,17 +43,18 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            docker pull ${{ steps.meta.outputs.tags }}
+            tag=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
+            docker pull $tag
             docker rm -f digital-mark > /dev/null || true
             docker run -it -d --name digital-mark -p 3000:3000 \
-              -e MongoDB_URI="mongodb+srv://vamnaone:mUvy5dTT1HQYM7Fu@marketing.fyanx.mongodb.net/marketing" \
-              -e JWT_SECRET="AIR_7f1c8a4c6bb0d4571d9848bcbb60596bff79555a7cb563" \
-              -e URL="http://localhost:3000/" \
-              -e API="https://todo.tr1nh.net" \
-              -e AREA='["hkg1", "sin1"]' \
-              -e OPENAI_KEY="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" \
-              -e GEMINI_API_KEY="AIzaSyCQYlefMrueYu1JPWKeEdSOPpSmb9Rceg8" \
-              $tag
+            -e MongoDB_URI="mongodb+srv://vamnaone:mUvy5dTT1HQYM7Fu@marketing.fyanx.mongodb.net/marketing" \
+            -e JWT_SECRET="AIR_7f1c8a4c6bb0d4571d9848bcbb60596bff79555a7cb563" \
+            -e URL="http://localhost:3000/" \
+            -e API="https://todo.tr1nh.net" \
+            -e AREA='["hkg1", "sin1"]' \
+            -e OPENAI_KEY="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" \
+            -e GEMINI_API_KEY="AIzaSyCQYlefMrueYu1JPWKeEdSOPpSmb9Rceg8" \
+            $tag
 
 
 
