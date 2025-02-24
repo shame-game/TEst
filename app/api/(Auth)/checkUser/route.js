@@ -20,7 +20,7 @@ export async function POST(request) {
 
     await connectDB();
 
-    const users = await PostUser.findOne({ _id: user.id }, { Name: 1, Avt: 1, Role: 1 });
+    const users = await PostUser.findOne({ _id: user.id }, { _id: 0 });
     if (!users) {
       return NextResponse.json(
         { air: 0, mes: 'Người dùng không tồn tại!' },
