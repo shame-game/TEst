@@ -1,3 +1,10 @@
+import React from 'react';
+// Các icon bạn dùng
+import FacebookIcon from '@mui/icons-material/Facebook';
+import YouTubeIcon from '@mui/icons-material/YouTube';
+import PublicIcon from '@mui/icons-material/Public';
+import InstagramIcon from '@mui/icons-material/Instagram';
+
 export function getUserByProject(user, project, task) {
   let g = null;
 
@@ -96,4 +103,26 @@ export function convertTime(isoString) {
   const yyyy = date.getFullYear();
 
   return `${hh}:${mm} ngày ${dd}-${mmMonth}-${yyyy}`;
+}
+
+export function renderIcon(type = '', index = 0) {
+  // Viết thường để dễ so sánh
+  const key = type.toLowerCase();
+
+  switch (key) {
+    case 'facebook':
+      return <FacebookIcon key={index} fontSize="small" sx={{ color: 'var(--main)' }} />;
+
+    case 'youtube':
+      return <YouTubeIcon key={index} fontSize="small" sx={{ color: 'red' }}/>;
+
+    case 'instagram':
+      return <InstagramIcon key={index} fontSize="small" sx={{ color: '#fb218f' }}/>;
+
+    // ... thêm case tùy nhu cầu của bạn
+
+    default:
+      // Icon mặc định
+      return <PublicIcon key={index} fontSize="small" />;
+  }
 }
