@@ -78,7 +78,7 @@ export async function POST(request) {
 
 
 async function Create_token(user, rememberMe, cookieStore) {
-  const accessToken = jwt.sign({ id: user._id, role: user.Role, user}, process.env.JWT_SECRET);
+  const accessToken = jwt.sign({ id: user._id, role: user.Role, user, v: '0.0' }, process.env.JWT_SECRET);
   const cookieOptions = { httpOnly: true, path: '/' };
   if (rememberMe) cookieOptions.maxAge = 60 * 60 * 24 * 365 * 10
   await cookieStore.set('dm_id', accessToken, cookieOptions);
