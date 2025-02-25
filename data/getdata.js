@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 // Xử lý gọi và cache api về công việc
 export async function Task_Read_User(project) {
   let data;
-  try { data = await fetchApi('/task_user', { method: 'POST', next: { tags: ["task_user"] }, cache: "force-cache", body: { source: 1, project } }) }
+  try { data = await fetchApi('/task_user', { method: 'POST',  body: { source: 1, project } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -13,7 +13,7 @@ export async function Task_Read_User(project) {
 
 export async function Task_Read_All() {
   let data;
-  try { data = await fetchApi('/task_all', { method: 'POST', next: { tags: ["task_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/task_all', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -33,19 +33,23 @@ export async function Task_Read_More_One(_id) {
   try { data = await fetchApi('/task_more_one', { method: 'POST', body: { source: 1, _id } }) }
   catch (error) { data = [] }
   if (!data) data = []
+ 
   return data[0]
 }
-// next: { tags: [`task_more${id}`] }, cache: "force-cache",
+// next: { tags: [`task_more${id}`] }, 
 export async function Task_Read_One(task) {
   let data;
-  try { data = await fetchApi('/task_one', { method: 'POST', next: { tags: [`task_one-${task}`] }, cache: "force-cache", body: { source: 1, task } }) }
+  try { data = await fetchApi('/task_one', { method: 'POST',   body: { source: 1, task } }) }
   catch (error) { data = [] }
   if (!data) data = []
+  if(data.air == 0){
+    console.log(task);
+  }
   return data
 }
 export async function Task_Read_Type() {
   let data;
-  try { data = await fetchApi('/task_type', { method: 'POST', cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/task_type', { method: 'POST',  body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -67,7 +71,7 @@ export async function Re_Task_Read_More_One(id) {
 export async function Project_Read_User() {
   let data;
   try {
-    data = await fetchApi('/project_user', { method: 'POST', next: { tags: ["project_user"] }, cache: "force-cache", body: { source: 1 } });
+    data = await fetchApi('/project_user', { method: 'POST', body: { source: 1 } });
   } catch (error) {
     data = []
   }
@@ -82,7 +86,7 @@ export async function Re_Project_Read_User() {
 export async function Project_Read_One(project) {
   let data;
   try {
-    data = await fetchApi('/project_one', { method: 'POST', next: { tags: [`project_user${project}`] }, cache: "force-cache", body: { source: 1, project } });
+    data = await fetchApi('/project_one', { method: 'POST',  body: { source: 1, project } });
   } catch (error) {
     data = []
   }
@@ -96,7 +100,7 @@ export async function Re_Project_Read_One(project) {
 export async function Project_Read_Task(id) {
   let data
   try {
-    data = await fetchApi('/project_task', { method: 'POST', next: { tags: ["project_task"] }, cache: "force-cache", body: { source: 1, id } });
+    data = await fetchApi('/project_task', { method: 'POST',  body: { source: 1, id } });
   } catch (error) { data = null }
   if (!data) data = []
   return data
@@ -110,7 +114,7 @@ export async function Project_Read_Status() {
 // Xử lý gọi và cache api thêm
 export async function Found_Read_All() {
   let data;
-  try { data = await fetchApi('/found_all', { method: 'POST', next: { tags: ["found_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/found_all', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -123,7 +127,7 @@ export async function Re_Found_Read_All() {
 
 export async function Prompt_Read_All() {
   let data;
-  try { data = await fetchApi('/prompt_all', { method: 'POST', next: { tags: ["prompt_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/prompt_all', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -135,7 +139,7 @@ export async function Re_Prompt_Read_All() {
 
 export async function Dep_Read_All() {
   let data;
-  try { data = await fetchApi('/dep_all', { method: 'POST', next: { tags: ["dep_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/dep_all', { method: 'POST',  body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -144,7 +148,7 @@ export async function Dep_Read_All() {
 // Xử lý gọi và cache api người dùng
 export async function User_Read_All() {
   let data;
-  try { data = await fetchApi('/users_all', { method: 'POST', next: { tags: ["user_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/users_all', { method: 'POST',  body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -155,7 +159,7 @@ export async function Re_User_Read_All() {
 
 export async function Tool_Read_All() {
   let data;
-  try { data = await fetchApi('/tool_all', { method: 'POST', next: { tags: ["tool_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/tool_all', { method: 'POST',  body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data
@@ -163,7 +167,7 @@ export async function Tool_Read_All() {
 
 export async function Group_Read_All() {
   let data;
-  try { data = await fetchApi('/group_all', { method: 'POST', next: { tags: ["group_all"] }, cache: "force-cache", body: { source: 1 } }) }
+  try { data = await fetchApi('/group_all', { method: 'POST', body: { source: 1 } }) }
   catch (error) { data = [] }
   if (!data) data = []
   return data

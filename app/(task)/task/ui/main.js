@@ -36,12 +36,16 @@ export default function Task_table({
   // 2) Tính số lượng task theo project
   // ---------------------------------------------------------------------------
   const taskCountMap = {};
+  // console.log(dataTasks)
   if (dataTasks) {
     dataTasks.forEach((t) => {
+   
       if (!taskCountMap[t.project._id]) taskCountMap[t.project._id] = 0;
       taskCountMap[t.project._id]++;
     });
   }
+ 
+  
   // Tạo mảng project + số lượng task
   const result = dataProject.map((proj) => ({
     name: proj.name,
@@ -65,8 +69,6 @@ export default function Task_table({
     return dataTasks.filter((task) => {
       // Lọc theo dự án
       if (selectedAreas && selectedAreas.length > 0) {
-        console.log(selectedAreas);
-        
         const selectedIds = selectedAreas.map((area) => area.id);
         if (!selectedIds.includes(task.project._id)) return false;
       }
