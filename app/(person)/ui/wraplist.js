@@ -37,6 +37,9 @@ const StudentRow = React.memo(function StudentRow({ data }) {
       <p style={{ flex: 1.3 }} className="text_3_m">
         {data.Email || 'Trống'}
       </p>
+      <p style={{ flex: 1.3 }} className="text_3_m">
+        {data.Point || 0} Điểm
+      </p>
       <p style={{ flex: 0.8 }} className="text_3_m">
         {data.Role}
       </p>
@@ -156,6 +159,9 @@ export default function UserList({ data }) {
         </p>
         <p className="text_3" style={{ flex: 1.3, color: 'white', padding: '6px' }}>
           Email
+        </p>
+        <p className="text_3" style={{ flex: 1.3, color: 'white', padding: '6px' }}>
+          Điểm đánh giá công việc
         </p>
         <p className="text_3" style={{ flex: 0.8, color: 'white', padding: '6px' }}>
           Quyền
