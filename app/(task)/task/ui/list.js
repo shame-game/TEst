@@ -392,7 +392,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
 • Người thực hiện: ${d.length ? d[0].Name : t.doer.name}
 • Mô tả công việc: ${t.detail}
 • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}
-${data.done ? `• Link duyệt: https://dm.s4h.edu.vn/task/${t?.subTask ? 'tas_' : 'sub_'}${t._id}` : ''}`
+${t.done ? `• Link duyệt: https://dm.s4h.edu.vn/task/${t?.subTask ? 'tas_' : 'sub_'}${t._id}` : ''}`
     );
     setOpenSendDialog(true);
   };
