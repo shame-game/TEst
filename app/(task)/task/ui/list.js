@@ -51,7 +51,7 @@ function abbreviateName(fullName) {
 }
 
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
- 
+
   const [checkdone_clonepopup, setcheckdone_clonepopup] = useState(false);
   if (!data) return
   let checkrole = data.project?._id
@@ -386,13 +386,13 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   const handleOpenSendDialog = (t) => {
     let d = getFtoF(t.doer, userss, '_id');
     setPreparedMessage(
-      `[📌 THÔNG TIN CÔNG VIỆC DỰ ÁN ${projects.name} 📌]
+      `[📌 ${t.project ? 'THÔNG BÁO CÔNG VIỆC CHA' : 'THÔNG TIN BÁO CÔNG VIỆC CON'} ${projects.name} 📌]
 • Công việc: ${t.name}
 • Thời gian thực hiện: ${t.startDate + ' - ' + t.endDate}
 • Người thực hiện: ${d.length ? d[0].Name : t.doer.name}
 • Mô tả công việc: ${t.detail}
 • Thư mục tài nguyên: https://drive.google.com/drive/folders/${data.linkDrive}
-• Link duyệt: https://dm.s4h.edu.vn/task/${t?.subTask ? 'tas_' : 'sub_'}${t._id}`
+${data.done ? `• Link duyệt: https://dm.s4h.edu.vn/task/${t?.subTask ? 'tas_' : 'sub_'}${t._id}` : ''}`
     );
     setOpenSendDialog(true);
   };

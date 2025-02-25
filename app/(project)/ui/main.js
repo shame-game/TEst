@@ -9,6 +9,7 @@ import React from 'react';
 import Link from 'next/link';
 import Project_Create from '../ui/create'
 import Grid from "@mui/material/Grid"
+import { Re_Project_Read_User } from '@/data/getdata';
 
 export default function CourseSideBar({ datax = [], department, user, token }) {
   const [data, setdata] = useState(datax);
@@ -129,6 +130,7 @@ export default function CourseSideBar({ datax = [], department, user, token }) {
 }
 
 function SearchBar({ data, department, user, token }) {
+
   return (
     <Box
       sx={{
@@ -147,7 +149,16 @@ function SearchBar({ data, department, user, token }) {
         size="small"
         sx={{ mr: 2, width: '400px', color: 'var(--main)' }}
       />
-      {user.role == 'Quản lý' ? <Project_Create data={data} department={department} user={user} token={token} /> : null}
+      <div style={{ display: 'flex', gap: 16 }}>
+        <p className='text_4_m' style={{
+          padding: '8px 16px', background: 'var(--main)', borderRadius: 3, color: 'white', display: 'flex',
+          alignItems: 'center', cursor: 'pointer'
+        }} onClick={() => {
+          Re_Project_Read_User()
+          window.location.reload()
+        }}>Tải lại</p>
+        {user.role == 'Quản lý' ? <Project_Create data={data} department={department} user={user} token={token} /> : null}
+      </div>
     </Box>
   );
 }
