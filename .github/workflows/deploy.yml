@@ -55,6 +55,7 @@ jobs:
             -e OPENAI_KEY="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" \
             -e GEMINI_API_KEY="AIzaSyCQYlefMrueYu1JPWKeEdSOPpSmb9Rceg8" \
             $tag
+            docker rmi $(docker images thanhnhat2510/digitalmark -q) || true
 
 
 
