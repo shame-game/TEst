@@ -34,7 +34,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
   if (!jobData) return null;
   const page_me = me.id == jobData.createdBy
   let avt = getFtoF(jobData.createdBy, datauser, '_id')[0].Avt
-  let statusmore = new Date(jobData.deadline) <= new Date() ? 'Đã hết hạn' : 'Còn hiệu lực'
+  let statusmore = new Date(jobData.deadline) < new Date() ? 'Đã hết hạn' : 'Còn hiệu lực'
 
   const taskmore_claim = async () => {
     setIsLoading(true)
@@ -147,9 +147,10 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                   {stage > 1 ?
                     <>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Thời gian: </strong>
-                        {convertTime(jobData.checkdone.filter(t => t.status == 0)[0].at)}</p>
+                        {jobData.checkdone.length ? convertTime(jobData.checkdone.filter(t => t.status == 0)[0].at) : convertTime(jobData.createdAt)}</p>
                       <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}><strong>Người thực hiện: </strong>
-                        {getFtoF(jobData.checkdone.filter(t => t.status == 0)[0].doer, datauser, '_id')[0].Name}
+                        {jobData.checkdone.length ? getFtoF(jobData.checkdone.filter(t => t.status == 0)[0].doer, datauser, '_id')[0].Name :
+                        getFtoF(jobData.createdBy, datauser, '_id')[0].Name}
                       </p>
                     </>
                     : <p className='text_5' style={{ margin: '3px 0', fontWeight: 400 }}>Đang chờ ...</p>}

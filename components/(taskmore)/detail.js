@@ -106,12 +106,12 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
   const stage = taskData.checkdone?.some((t) => t.status === 4)
     ? 5
     : taskData.done
-    ? 4
-    : taskData.doer
-    ? 3
-    : taskData.status
-    ? 2
-    : 1;
+      ? 4
+      : taskData.doer
+        ? 3
+        : taskData.status
+          ? 2
+          : 1;
 
   // ===================== CÁC HÀM XỬ LÝ SỰ KIỆN =====================
 
@@ -197,7 +197,7 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
     setIsLoading(true);
     try {
       if (taskData.sub) {
-        
+
         let res = await fetch('/api/taskmore_checkdone', {
           method: 'POST',
           body: JSON.stringify({
@@ -338,24 +338,15 @@ export default function Detail({ open, onClose, jobData, datauser, me }) {
                       style={{ margin: '3px 0', fontWeight: 400 }}
                     >
                       <strong>Thời gian: </strong>
-                      {
-                        convertTime(
-                          taskData.checkdone?.filter((t) => t.status === 0)[0].at
-                        )
-                      }
+                      {jobData.checkdone.length ? convertTime(jobData.checkdone.filter(t => t.status == 0)[0].at) : convertTime(jobData.createdAt)}
                     </p>
                     <p
                       className="text_5"
                       style={{ margin: '3px 0', fontWeight: 400 }}
                     >
                       <strong>Người thực hiện: </strong>
-                      {
-                        getFtoF(
-                          taskData.checkdone?.filter((t) => t.status === 0)[0].doer,
-                          datauser,
-                          '_id'
-                        )[0]?.Name
-                      }
+                      {jobData.checkdone.length ? getFtoF(jobData.checkdone.filter(t => t.status == 0)[0].doer, datauser, '_id')[0].Name :
+                        getFtoF(jobData.createdBy, datauser, '_id')[0].Name}
                     </p>
                   </>
                 ) : (
