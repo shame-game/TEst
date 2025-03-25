@@ -40,8 +40,8 @@ const postTask = new Schema({
   startDate: { type: Date },
   endDate: { type: Date },
   notes: { type: String },
-  doerDone: { type: Boolean },
-  checkerDone: { type: Boolean },
+  doerDone: { type: Boolean, default: false },
+  checkerDone: { type: Boolean, default: false },
   linkDrive: { type: String },
   taskCategory: { type: Schema.Types.ObjectId },
 

@@ -192,7 +192,7 @@ export default function TaskCreate({ dataProject, users, dataType, token, user, 
     if (pr[0].leader.includes(user)) formData.checkerDone = true
     try {
       // 1. Tạo task chính
-      const response = await fetch(`https://todo.tr1nh.net/api/task`, {
+      const response = await fetch(`/api/task_c`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -8,21 +8,21 @@ export async function POST(request) {
   try {
     await connectDB();
     const { email, password, rememberMe } = await request.json();
-    const response = await fetch('https://api-auth.s4h.edu.vn/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
+    // const response = await fetch('https://api-auth.s4h.edu.vn/auth/login', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ email, password }),
+    // });
 
-    if (!response.ok) {
-      return new Response(
-        JSON.stringify({ air: 0, data: null, mes: 'Tài khoản hoặc mật khẩu không chính xác' }),
-        {
-          status: response.status,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
-    }
+    // if (!response.ok) {
+    //   return new Response(
+    //     JSON.stringify({ air: 0, data: null, mes: 'Tài khoản hoặc mật khẩu không chính xác' }),
+    //     {
+    //       status: response.status,
+    //       headers: { 'Content-Type': 'application/json' },
+    //     }
+    //   );
+    // }
 
     let user = await PostUser.findOne({ Email: { $regex: new RegExp(`^${email}$`, 'i') } });
     const cookieStore = await cookies();

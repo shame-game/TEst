@@ -51,7 +51,7 @@ function abbreviateName(fullName) {
 }
 
 function UI_Student_List({ data, types, dataType, userss, token, project, dataFound, user }) {
- 
+
   const [checkdone_clonepopup, setcheckdone_clonepopup] = useState(false);
   if (!data) return
   let checkrole = data.project?._id
@@ -652,16 +652,20 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
     }
   };
 
+  console.log(data._id);
+  
+
   // XÓA CÔNG VIỆC CHA
   const deleteTask = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(`https://todo.tr1nh.net/api/task/${data._id}`, {
-        method: 'DELETE',
+      const response = await fetch(`/api/task_d`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({ id: data._id })
       });
       setIsLoading(false);
       if (response.ok) {
