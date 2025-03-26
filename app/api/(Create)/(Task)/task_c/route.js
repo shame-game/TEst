@@ -46,8 +46,6 @@ export async function POST(request) {
             )
         }
         let g = await createFolder(name, projectDoc.linkDrive)
-        console.log(g.folderId, 'hi');
-
         // Tạo dữ liệu PostTasks mới
         const newTask = await PostTasks.create({
             checker,

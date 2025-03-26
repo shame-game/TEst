@@ -75,7 +75,7 @@ export default function Project_Create({ department, user, token }) {
     setIsLoading(true)
     data.leader = [user.id]
     try {
-      const response = await fetch('https://todo.tr1nh.net/api/project', {
+      const response = await fetch('/api/project_c', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -95,7 +95,7 @@ export default function Project_Create({ department, user, token }) {
     } catch (error) {
       setIsLoading(false);
       alert(`Đã xảy ra lỗi: ${error.message}`);
-    } 
+    }
     setIsLoading(false)
   };
 

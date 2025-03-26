@@ -653,7 +653,7 @@ function UI_Student_List({ data, types, dataType, userss, token, project, dataFo
   };
 
   console.log(data._id);
-  
+
 
   // XÓA CÔNG VIỆC CHA
   const deleteTask = async () => {
@@ -1703,12 +1703,15 @@ export default function Task_Read_List({
     setPage(0);
   };
 
+  const reversedStudents = student.slice().reverse();
+
+  // Áp dụng phân trang trên mảng đã đảo ngược
   const indexOfLastStudent = (page + 1) * rowsPerPage;
   const indexOfFirstStudent = indexOfLastStudent - rowsPerPage;
-  const currentStudents = student.slice(indexOfFirstStudent, indexOfLastStudent);
+  const currentStudents = reversedStudents.slice(indexOfFirstStudent, indexOfLastStudent);
   return (
     <Box sx={{ width: '100%' }}>
-      {currentStudents.reverse().map((item, index) => (
+      {currentStudents.slice().reverse().map((item, index) => (
         <UI_Student_List
           key={index}
           userss={users}

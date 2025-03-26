@@ -19,6 +19,7 @@
     "@mui/material": "^5.16.7",
     "@mui/material-nextjs": "^5.16.6",
     "@mui/x-date-pickers": "^7.23.2",
+    "axios": "^1.8.4",
     "cookie": "^1.0.1",
     "dayjs": "^1.11.13",
     "jsonwebtoken": "^9.0.2",

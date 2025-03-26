@@ -46,10 +46,10 @@ const postProject = new Schema({
   status: {
     type: String
   },
-  noti:{
+  noti: {
     type: Object
   }
-})
+}, { timestamps: true })
 
 const PostProject = models.project || model('project', postProject)
 
