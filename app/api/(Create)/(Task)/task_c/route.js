@@ -22,7 +22,7 @@ export async function POST(request) {
             taskCategory,
         } = body
 
-        if (!checker || !detail || !checkerDone || !doer || !endDate || !name || !project || !startDate) {
+        if (!checker || !detail || !doer || !endDate || !name || !project || !startDate) {
             return NextResponse.json(
                 { x: 0, m: 'Thiếu trường bắt buộc.' },
                 { status: 400 }
