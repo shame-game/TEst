@@ -7,7 +7,7 @@ export async function DELETE(request) {
     try {
       const { user,body } = await authenticate(request)
   
-      if (user.role !== 'Quản lý') {
+      if (user.role !== 3) {
         return NextResponse.json(
           { air: 0, mes: 'Không có quyền xóa', data: null },
           { status: 403 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 
 export default function Task_Detail({ data, projectName, taskType, startDate, endDate, checkerName }) {
 
+  
+
   return (
     <>
       <Box className="Title_Popup" sx={{ p: 2, borderBottom: 'thin solid var(--background_1)' }}>

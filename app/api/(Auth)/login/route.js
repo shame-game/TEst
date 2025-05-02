@@ -58,7 +58,7 @@ export async function POST(request) {
         Phone: userApiData.phone || '',
         Address: userApiData.address || '',
         Avatar: userApiData.avatarUrl || '',
-        Role: 'Nhân viên',
+        Role: 'Sinh Viên',
       });
       await newPost.save();
       user = newPost;

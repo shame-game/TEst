@@ -13,7 +13,7 @@ export async function POST(request) {
     if (!taskId || !subTask) { return NextResponse.json({ air: 1, mes: 'Thiếu dữ liệu', data: null }, { status: 400 }) }
 
     let filter = { _id: taskId };
-    if (user.role !== 'Quản lý') filter.doer = user.id
+    if (user.role !== 3) filter.doer = user.id
 
     const existingTask = await PostTask.findOne(filter);
     if (!existingTask) {

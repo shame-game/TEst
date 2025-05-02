@@ -509,7 +509,8 @@ export default function Main({ data, members, leader, user, noti }) {
       setIsLoadingForm(false);
     }
   };
-
+  
+  
   return (
     <div style={{ fontFamily: "sans-serif", height: "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ background: "white" }}>
@@ -1006,6 +1007,8 @@ export default function Main({ data, members, leader, user, noti }) {
               </Accordion>
             ))
           )}
+          {console.log(filteredTasks)
+          }
         </DialogContent>
       </Dialog>
 

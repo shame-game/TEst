@@ -20,7 +20,6 @@ import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
 import Tooltip from '@mui/material/Tooltip';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import MyDialog from './profile';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import TextField from '@mui/material/TextField';
 import { Avatar } from '@mui/material';
 import air from './project.module.css'
@@ -32,7 +31,7 @@ export default function Navbar({ data }) {
   const [searchOpen, setSearchOpen] = useState(false); // Mở/đóng khung tìm kiếm
 
   const pathname = usePathname();
-  if (pathname.slice(0, 6) === '/task/') return null;
+  if (pathname.slice(0, 6) === '/task/' || pathname.slice(0, 10) === '/sub_task/' ) return null;
 
   const toggleNavbar = () => setIsExpanded((prev) => !prev);
 
@@ -54,7 +53,7 @@ export default function Navbar({ data }) {
       },
     ];
     // Nếu là quản lý, thêm mục "Nhân sự" và "Thêm"
-    if (data.Role === 'Quản lý') {
+    if (data.Role == 3) {
       baseItems.push({
         icon: <SVG_person h={20} w={22} c="white" />,
         label: 'Nhân sự',

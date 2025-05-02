@@ -19,7 +19,7 @@ export async function POST(request) {
       return NextResponse.json({ air: 2, mes: 'Đã xóa thành công', data: [] }, { status: 200 })
     }
     // Nếu không có quyền quản lý, trả về lỗi
-    if (user.role !== 'Quản lý') {
+    if (user.role !== 3) {
       return NextResponse.json({ air: 1, mes: 'Bạn không có quyền tạo hoặc chỉnh sửa tool', data: [] }, { status: 403 });
     }
 

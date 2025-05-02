@@ -7,7 +7,6 @@ export async function POST(request) {
   try {
     const { user, body } = await authenticate(request)
     await connectDB();
-    // Lấy dữ liệu từ body
     const { name, prompt, tag } = body
 
     if (!name || !prompt || !tag) {

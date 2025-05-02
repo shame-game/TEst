@@ -11,7 +11,7 @@ export async function POST(request) {
     const { id, point } = body
     const task = await Posttaskmore.findById(id);
 
-    if (user.role != 'Quản lý') {
+    if (user.role != 3) {
       return NextResponse.json(
         { air: 1, mes: 'Bạn không có quyền thực hiện thao tác này!', data: null },
         { status: 401 }

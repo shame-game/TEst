@@ -18,7 +18,7 @@ export async function POST(request) {
     }
 
     // Kiểm tra quyền của người dùng
-    if (user.role !== 'Quản lý') {
+    if (user.role !== 3) {
       return NextResponse.json(
         { air: 1, mes: 'Bạn không có quyền tạo tool mới', data: null },
         { status: 403 }

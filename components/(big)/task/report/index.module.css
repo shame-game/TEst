@@ -1,0 +1,141 @@
+/* ------------ Trigger ------------- */
+.trigger {
+    padding: 6px;
+}
+
+/* ------------ Header -------------- */
+.titleBar {
+    padding: 14px 16px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* ------------ Body ---------------- */
+.body {
+    background: var(--background);
+}
+
+/* ------------ Stats --------------- */
+.statWrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.statBox {
+    flex: 1 1 110px;
+    background: #2196f3;
+    border-radius: 6px;
+    color: #fff;
+    text-align: center;
+    padding: 12px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+
+.statNum {
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.statLbl {
+    font-size: 13px;
+}
+
+/* ------------ Accordion ----------- */
+.accordion {
+    margin-bottom: 8px;
+}
+
+.taskHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: #fff;
+    border-radius: 16px;
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
+/* ------------ Drive box ----------- */
+.driveBox {
+    display: flex;
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid var(--background_1);
+    border-radius: 3px;
+    background: #fff;
+    width: calc(100% - 24px);
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.driveBox img {
+    width: 20px;
+    height: 20px;
+}
+
+/* ------------ Description --------- */
+.desc {
+    margin: 10px 0 0;
+    color: #666;
+    font-style: italic;
+}
+
+/* ------------ Sub-task ------------ */
+.subWrap {
+    border-left: 2px solid #ccc;
+    padding-left: 10px;
+    margin-top: 16px;
+}
+
+.subItem {
+    padding: 8px 0;
+}
+
+.subTop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.cat {
+    background: #28a745;
+    color: #fff;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
+.subBadge {
+    color: #fff;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
+.subMeta {
+    font-size: 14px;
+    color: #777;
+}
+
+/* ------------ Empty --------------- */
+.empty {
+    text-align: center;
+    padding: 24px 0;
+    color: #555;
+    font-style: italic;
+}

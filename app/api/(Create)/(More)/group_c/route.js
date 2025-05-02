@@ -14,7 +14,7 @@ export async function POST(request) {
         { status: 400 }
       )
     }
-    if (user.role !== 'Quản lý') { return NextResponse.json({ air: 1, mes: 'Bạn không có quyền tạo tool mới', data: null }, { status: 203 }) }
+    if (user.role !== 3) { return NextResponse.json({ air: 1, mes: 'Bạn không có quyền tạo tool mới', data: null }, { status: 203 }) }
     const newFound = new PostGroup({ name, id, link })
 
     const savedFound = await newFound.save();

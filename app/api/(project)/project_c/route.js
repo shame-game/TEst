@@ -8,7 +8,7 @@ export async function POST(request) {
     try {
         const { user, body } = await authenticate(request)
 
-        if (user.role !== 'Quản lý') {
+        if (user.role !== 3) {
             return NextResponse.json(
                 { air: 0, mes: 'Bạn không có quyền tạo dự án', data: null },
                 { status: 403 }

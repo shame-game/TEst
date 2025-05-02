@@ -17,7 +17,7 @@ export async function PUT(request) {
       )
     }
     // Kiểm tra quyền của người dùng
-    if (user.role !== 'Quản lý') {
+    if (user.role !== 3) {
       return NextResponse.json(
         { air: 1, mes: 'Bạn không có quyền cập nhật nhóm Zalo', data: null },
         { status: 403 }

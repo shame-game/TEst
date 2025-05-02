@@ -10,10 +10,9 @@ import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
 import Avatar from '@mui/material/Avatar';
 import air from './project.module.css';
 import fetchApi from '@/utils/fetchApi';
+import { Role_user } from '@/data/datal';
 
 export default function MyDialog({ open, onClose, data }) {
-  console.log(data);
-
   const [currentTab, setCurrentTab] = useState('general');
   const logout = async () => {
     await fetchApi('/logout', { method: 'POST' })
@@ -65,7 +64,8 @@ export default function MyDialog({ open, onClose, data }) {
 
 function Infor({ data }) {
   const fullName = data.Name;
-  const position = data.Role;
+  const data_role = Role_user()
+  const role = data_role.filter((t) => t.value == data.Role)[0].label
   const phoneNumber = data.Phone || 'Không có thông tin';
   const email = data.Email;
   const address = data.Address || 'Không có thông tin';
@@ -85,10 +85,11 @@ function Infor({ data }) {
           gap: 12,
           alignItems: 'center'
         }}>
-          <Avatar sx={{ height: 52, width: 52, cursor: 'pointer' }} />
+          <Avatar sx={{ height: 56, width: 56, cursor: 'pointer' }} />
           <div style={{ flex: 1 }}>
             <p className="text_4" style={{ marginBottom: 3 }}>{fullName}</p>
-            <p className="text_4" style={{ fontWeight: 400 }}>Điểm đánh giá công việc: {point}</p>
+            <p className="text_4" style={{ fontWeight: 400, marginBottom: 3 }}>Điểm đánh giá công việc: {point}</p>
+            <p className="text_4" style={{ fontWeight: 400 }}>Quyền: {role}</p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 16 }}>

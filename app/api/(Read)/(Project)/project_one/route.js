@@ -14,7 +14,7 @@ export async function POST(request) {
 
     data = await PostProject.findOne({ _id: project });
     if (data.leader.includes(user.id) || data.members.includes(user.id)) {
-      if (data.role == 'Quản lý') {
+      if (data.role == 3) {
         return NextResponse.json(
           { air: 1, mes: 'Bạn không có quyền truy cập dữ liệu này', data: null },
           { status }

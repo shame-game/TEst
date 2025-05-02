@@ -4,34 +4,35 @@ import { useState } from 'react';
 import Popup_Form from '@/utils/form_1'
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
+import { Role_user } from '@/data/datal';
+import fetchApi from '@/utils/fetchApi';
+import { useRouter } from 'next/navigation';
+import { Re_User_Read_All } from '@/data/getdata';
 
 export default function Personnal_Update_User({ data }) {
+  const route = useRouter()
   const [isLoading, setIsLoading] = useState(false);
+  const data_role = Role_user()
+  const user_role = data_role.filter((t) => t.value == data.Role)[0].value
+
   const fields = [
     {
-      type: 'input',
-      name: 'Email',
-      label: 'Email',
-      defaultValue: data.Email || ''
-    },
-    {
-      type: 'input',
-      name: 'Phone',
-      label: 'Số điện thoại',
-      defaultValue: data.Phone || ''
-    },
-    {
-      type: 'inputs',
-      name: 'Role',
-      label: 'Chọn quyền',
+      type: 'select',
+      name: 'role',
+      label: 'Thay đổi quyền người dùng',
+      required: true,
+      defaultValue: user_role,
+      options: data_role,
     },
   ];
   const handleSave = async (datas) => {
     datas.id = data.Email
     setIsLoading(true)
-    // try {
-    //   await fetchApi('/User_Update', { method: 'POST', body: JSON.stringify(datas) });
-    // } catch (error) { console.log(error) }
+    try {
+      await fetchApi('/user_u_role', { method: 'PUT', body: JSON.stringify(datas) });
+      Re_User_Read_All()
+      route.refresh()
+    } catch (error) { console.log(error) }
     setIsLoading(false)
   };
 
@@ -39,7 +40,7 @@ export default function Personnal_Update_User({ data }) {
     <>
       <Popup_Form
         button={<div className='flex_center'>{edits}</div>}
-        title={"Chỉnh sửa thông tin " + data.Name}
+        title={"Chỉnh sửa quyền " + data.Name}
         fields={fields}
         onSave={handleSave}
       />
@@ -53,6 +54,6 @@ export default function Personnal_Update_User({ data }) {
   );
 }
 const edits = (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width={20} height={20} fill='var(--text)'>
-    <path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zM325.8 139.7l14.4 14.4c15.6 15.6 15.6 40.9 0 56.6l-21.4 21.4-71-71 21.4-21.4c15.6-15.6 40.9-15.6 56.6 0zM119.9 289L225.1 183.8l71 71L190.9 359.9c-4.1 4.1-9.2 7-14.9 8.4l-60.1 15c-5.5 1.4-11.2-.2-15.2-4.2s-5.6-9.7-4.2-15.2l15-60.1c1.4-5.6 4.3-10.8 8.4-14.9z" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width={18} height={18} fill='var(--text)'>
+    <path d="M224 64c-44.2 0-80 35.8-80 80l0 48 240 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0 0-48C80 64.5 144.5 0 224 0c57.5 0 107 33.7 130.1 82.3c7.6 16 .8 35.1-15.2 42.6s-35.1 .8-42.6-15.2C283.4 82.6 255.9 64 224 64zm32 320c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0z" /></svg>
 )

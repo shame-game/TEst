@@ -11,6 +11,14 @@ export async function Task_Read_User(project) {
   return data
 }
 
+export async function Task_Read_Sub(id) {
+  let data;
+  try { data = await fetchApi('/task_sub', { method: 'POST',  body: { source: 1, task: id } }) }
+  catch (error) { data = [] }
+  if (!data) data = []
+  return data
+}
+
 export async function Task_Read_All() {
   let data;
   try { data = await fetchApi('/task_all', { method: 'POST', next: { tags: ["task_all"] }, cache: "force-cache", body: { source: 1 } }) }
@@ -141,7 +149,6 @@ export async function Dep_Read_All() {
   return data
 }
 
-// Xử lý gọi và cache api người dùng
 export async function User_Read_All() {
   let data;
   try { data = await fetchApi('/users_all', { method: 'POST', next: { tags: ["user_all"] }, cache: "force-cache", body: { source: 1 } }) }

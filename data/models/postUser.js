@@ -11,7 +11,7 @@ const postUser = new Schema({
     type: String,
   },
   Role: {
-    type: Object,
+    type: Number,
   },
   Phone: {
     type: String,
@@ -25,6 +25,9 @@ const postUser = new Schema({
   Point: {
     type: Number
   },
+  sendEmail: {
+    type: Boolean
+  }
 })
 
 const PostUser = models.user || model('user', postUser)
