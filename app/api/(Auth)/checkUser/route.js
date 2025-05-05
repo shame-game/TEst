@@ -3,7 +3,6 @@ import connectDB from '@/data/connectDB';
 import PostUser from '@/data/models/postUser';
 import { authenticate } from '@/utils/authenticate';
 
-// API kiểm tra token và trả về thông tin người dùng
 export async function POST(request) {
   try {
     const { user } = await authenticate(request);
