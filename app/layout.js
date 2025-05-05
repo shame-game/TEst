@@ -4,10 +4,11 @@ import Navbar from "@/components/(big)/nav";
 import { cookies } from 'next/headers';
 import Login from "./(login)";
 import "./globals.css";
+import Chat from "@/components/(big)/chat";
 
 export const metadata = {
   title: "DigiMark",
-  description: "Digi tool Marketing" 
+  description: "Digi tool Marketing"
 };
 
 export default async function RootLayout({ children }) {
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }) {
             <div className="root-main">
               <div style={{ width: '100%', height: '100%', padding: 16 }}>{children}</div>
             </div>
+            <Chat />
           </>
           : (<Login />)}
       </body>
