@@ -28,6 +28,8 @@ export default function ReportPopup({
     status,
     user
 }) {
+    console.log(user);
+    
     const router = useRouter();
     const [internalOpen, setInternalOpen] = useState(false);
     const isCtrl = openProp !== undefined;

@@ -27,6 +27,9 @@ const postUser = new Schema({
   },
   sendEmail: {
     type: Boolean
+  },
+  idc: {
+    type: String
   }
 })
 

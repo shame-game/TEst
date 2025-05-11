@@ -157,7 +157,7 @@ function SearchBar({ data, department, user, token }) {
           Re_Project_Read_User()
           window.location.reload()
         }}>Tải lại</p>
-        {user.role == 'Quản lý' ? <Project_Create data={data} department={department} user={user} token={token} /> : null}
+        {user.role == 3 ? <Project_Create data={data} department={department} user={user} token={token} /> : null}
       </div>
     </Box>
   );
