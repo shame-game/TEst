@@ -1,24 +1,11 @@
 import mongoose from 'mongoose';
 
-if (!global.mongooseConns) {
-  global.mongooseConns = {};       
-}
-
-export async function getDb(name) {
-  if (global.mongooseConns[name]) return global.mongooseConns[name];
-  const uri =
-    name === 'dm'
-      ? process.env.MongoDB_URI
-      : 'mongodb://192.168.1.55:27017/checkin_service';
-
-  if (!uri) {
-    throw new Error(`Missing connection string for ${name}`);
-  }
-  console.log(uri);
-  
-  const conn = await mongoose
-    .createConnection(uri, { bufferCommands: false })
-    .asPromise();         
-  global.mongooseConns[name] = conn;
-  return conn;
+let isConnected = false;
+export default async function connectDB() {
+  if (isConnected) return;
+  if (mongoose.connections[0].readyState) { isConnected = true; return }
+  try {
+    const db = await mongoose.connect(process.env.MongoDB_URI);
+    isConnected = db.connections[0].readyState === 1;
+  } catch (error) { throw new Error('Failed to connect to MongoDB' + error) }
 }
