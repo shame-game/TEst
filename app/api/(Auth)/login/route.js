@@ -50,8 +50,11 @@ export async function POST(request) {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-
+    
+      
       const userApiData = await checkuser3.json();
+      console.log(userApiData);
+      
       const newPost = new PostUser({
         Email: email,
         Name: userApiData.lastName + ' ' + userApiData.firstName,

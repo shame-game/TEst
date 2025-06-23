@@ -1,10 +1,11 @@
 export const dynamic = 'force-dynamic';
 import jwt from 'jsonwebtoken';
 
-// Note: Đây là hàm check và lấy token được truyền vào api. 2 Trường hợp cho 2 đối tượng là client và sever
 export default async function CheckToken(request) {
   let source;
   let token;
+  console.log(request);
+  
   const body = await request.json()
   try {
     source = body?.source;
