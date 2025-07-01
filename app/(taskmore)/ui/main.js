@@ -10,7 +10,7 @@ import Check from './check';
 import CardTask from './cardTask';
 
 export default function Main({ data, type, user, datauser, f }) {
-  let role = user.user.Role == 'Quản lý'
+  let role = user.user.Role == 3
   const [filteredData, setFilteredData] = useState(f);
 
   const [check_dialog, setcheck_dialog] = useState(false);
