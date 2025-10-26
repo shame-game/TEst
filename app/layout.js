@@ -1,49 +1,26 @@
-export const dynamic = 'force-dynamic';
+// app/layout.js
 
-import Navbar from "@/components/(big)/nav";
-import { cookies } from 'next/headers';
-import Login from "./(login)";
+import { Inter } from "next/font/google";
 import "./globals.css";
-import Chat from "@/components/(big)/chat";
+import "./scrollbar.css";
+import AuthProvider from "@/components/AuthProvider"; // <--- 1. Import component provider
+import OverlaysRoot from "./ui/OverlaysRoot.client";
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "DigiMark",
-  description: "Digi tool Marketing"
+  title: "Client App",
+  description: "Client app to test OAuth provider",
 };
 
-export default async function RootLayout({ children }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dm_id')?.value;
-  const response = await fetch(`${process.env.URL}/api/checkUser`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify({ source: 1 }),
-    cache: 'no-store'
-  });
-
-  let data = null;
-
-  if (response.ok) {
-    const result = await response.json();
-    if (result.air === 2) {
-      data = result.data;
-    }
-  }
+export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body >
-        {data ?
-          <>
-            <Navbar data={data} />
-            <div className="root-main">
-              <div style={{ width: '100%', height: '100%', padding: 16 }}>{children}</div>
-            </div>
-            <Chat />
-          </>
-          : (<Login />)}
+      <body className={inter.className}>
+        {/* 2. Bao bọc children bằng AuthProvider */}
+        <AuthProvider>
+          {children}
+          <OverlaysRoot />
+        </AuthProvider>
       </body>
     </html>
   );

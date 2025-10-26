@@ -1,7 +1,7 @@
-export default function Loading() {
-  return (
-    <div style={{ width: '100%', height: '100%' }} className="flex_center">
-      <p>Đang tải...</p>
-    </div>
-  );
+import Loading from '@/components/ui/loading'
+
+export default function Loadings() {
+    return (
+        <Loading open={true} message="Đang tải" theme="dark" />
+    );
 }

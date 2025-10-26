@@ -1,5 +1,5 @@
-module.exports = {
-    output: "standalone",
+/** @type {import('next').NextConfig} */
+const nextConfig = {
     images: {
         remotePatterns: [
             {
@@ -8,6 +8,20 @@ module.exports = {
                 port: '',
                 pathname: '/**',
             },
+            {
+                protocol: 'https',
+                hostname: 's240-ava-talk.zadn.vn',
+                port: '',
+                pathname: '/**',
+            }
         ],
-    }
+    },
+    output: 'standalone',
+    experimental: {
+        serverActions: {
+            bodySizeLimit: '5mb',
+        },
+    },
 }
+
+export default nextConfig;

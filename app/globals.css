@@ -1,273 +1,123 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+/* globals.css hoặc file CSS chính của bạn */
+@import "tailwindcss";
 
+/* =========
+  PALETTE (light)
+  ========= */
 :root {
-  --background: #f7f7f9;
-  --background: #eeeeee;
-  --background_1: #cccccc;
-  --text: #474747;
-  --main: #0060c1;
-  --backm_1: #dbebff;
-  --main_1: #0060c1;
-  --main_b: #078dee14;
-  --border: #e7e7e7;
-  --bg_1: white
-}
+  --background: #f7faff;
+  --foreground: #31343a;
 
-.Title_Popup {
-  font-family: "Roboto", sans-serif !important;
-  font-size: 18px !important;
-  font-weight: 500 !important;
-  color: #37383e;
+  /* Brand Blue */
+  --brand-50: #f2f7ff;
+  --brand-100: #e6f0ff;
+  --brand-200: #cde2ff;
+  --brand-300: #a9ccff;
+  --brand-400: #7fb2ff;
+  --brand-500: #4a97ff;
+  /* MÀU CHỦ ĐẠO */
+  --brand-600: #3b86f6;
+  --brand-700: #2e73e6;
+
+  /* Neutrals */
+  --muted-50: #f1f5f9;
+  --muted-100: #e2e8f0;
+  --muted-200: #cbd5e1;
+  --muted-300: #94a3b8;
+  --muted-400: #7c8aa3;
+  --muted-500: #5b6b85;
+  --muted-600: #475569;
+  --muted-700: #334155;
+  --muted-800: #1f2937;
+  --muted-900: #0b1220;
+
+  /* Thêm màu cho trạng thái Lỗi (Error/Danger) */
+  --danger-100: #fee2e2;
+  /* red-100 */
+  --danger-700: #b91c1c;
+  /* red-700 */
+
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --shadow-soft: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  --shadow-brand: 0 12px 30px -10px rgba(58, 134, 246, 0.45),
+    0 2px 6px -2px rgba(17, 24, 39, 0.08);
 }
 
 body {
   background: var(--background);
-  font-family: "Roboto";
-  height: 100vh;
-  width: 100%;
+  color: var(--foreground);
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+/* =========
+  CÁC LỚP TIỆN ÍCH MỚI
+  ========= */
+.shadow-brand {
+  box-shadow: var(--shadow-brand);
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+.shadow-soft {
+  box-shadow: var(--shadow-soft);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Lớp cho màu nền */
+.bg-brand {
+  background-color: var(--brand-500);
 }
 
-.Wrap_Scroll::-webkit-scrollbar {
-  width: 5px;
-  background-color: white;
+.bg-brand-light {
+  background-color: var(--brand-100);
 }
 
-.Wrap_Scroll::-webkit-scrollbar-thumb {
-  width: 5px;
-  background-color: #bdbdbd;
-  border-radius: 5px;
+.bg-danger-light {
+  background-color: var(--danger-100);
 }
 
-.Wrap_Scroll_n::-webkit-scrollbar {
-  width: 0;
+/* Lớp cho màu chữ */
+.text-brand {
+  color: var(--brand-500);
 }
 
-.Wrap_Scroll_n::-webkit-scrollbar-thumb {
-  width: 0;
+.text-heading {
+  color: var(--muted-900);
 }
 
-.root-main {
-  height: 100vh;
-  width: calc(100vw - 70px);
-  margin-left: 70px;
-  overflow: hidden;
+.text-body {
+  color: var(--muted-500);
 }
 
-.flex_center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.text-muted {
+  color: var(--muted-500);
 }
 
-.flex_col {
-  display: flex;
-  flex-direction: column;
+.text-danger {
+  color: var(--danger-700);
 }
 
-.text_3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text)
+/* Lớp cho màu viền */
+.border-muted {
+  border-color: var(--muted-200);
 }
 
-.text_1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text)
+.border-brand {
+  border-color: var(--brand-500);
 }
 
-.text_1_m {
-  font-size: 24px;
-  font-weight: 400;
-  color: var(--text)
+/* Lớp cho trạng thái Hover */
+.hover\:bg-brand-dark:hover {
+  background-color: var(--brand-600);
 }
 
-.text_1_s {
-  font-size: 24px;
-  font-weight: 500;
-  color: var(--text)
+.hover\:text-brand-dark:hover {
+  color: var(--brand-600);
 }
 
-.text_3_m {
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--text)
+/* Lớp cho trạng thái Focus (quan trọng cho input) */
+.focus\:border-brand:focus {
+  border-color: var(--brand-500);
 }
 
-
-.text_4 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text)
-}
-
-.text_4_m {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text)
-}
-
-.text_2 {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text)
-}
-
-.text_2_m {
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text)
-}
-
-.text_5 {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text)
-}
-
-.button {
-  position: relative;
-  display: inline-block;
-  width: 100%;
-  padding: 12px 20px;
-  border-radius: 16px;
-  border: thin solid white;
-  background-color: transparent;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  text-align: center;
-  cursor: pointer;
-  overflow: hidden;
-  transition: all 0.3s ease-in-out;
-}
-
-.button span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 16px;
-  transform: translateX(-100%);
-  transition: transform 0.5s ease-in-out;
-  z-index: -1;
-}
-
-.button span:nth-child(1) {
-  background-color: rgba(239, 124, 195, 0.3);
-}
-
-.button span:nth-child(2) {
-  background-color: rgba(255, 54, 178, 0.6);
-}
-
-.button span:nth-child(3) {
-  background-image: linear-gradient(90deg,
-      rgba(249, 79, 172, 1) 0%,
-      rgba(75, 114, 245, 1) 100%);
-}
-
-.button span:nth-child(4) {
-  transform: translateX(0);
-  background-color: var(--main_1);
-  z-index: -2;
-  transition: none;
-}
-
-.button:hover span:nth-child(1) {
-  transform: translateX(0);
-  transition-delay: 0s;
-}
-
-.button:hover span:nth-child(2) {
-  transform: translateX(0);
-  transition-delay: 0.06s;
-}
-
-.button:hover span:nth-child(3) {
-  transform: translateX(0);
-  transition-delay: 0.12s;
-}
-
-.button:not(:hover) span:nth-child(3) {
-  transform: translateX(-100%);
-  transition-delay: 0s;
-}
-
-.button:not(:hover) span:nth-child(2) {
-  transform: translateX(-100%);
-  transition-delay: 0.06s;
-}
-
-.button:not(:hover) span:nth-child(1) {
-  transform: translateX(-100%);
-  transition-delay: 0.12s;
-}
-
-.account:hover {
-  background: var(--backm_1);
-}
-
-.input {
-  padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #f8fafc;
-  font-size: 14px;
+.focus\:ring-brand:focus {
   outline: none;
-  transition: all 0.2s;
-}
-
-.input:focus {
-  border-color: #94a3b8;
-  background: white;
-  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.1);
-}
-
-.wrapicon {
-  padding: 6px;
-  border-radius: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all .1s linear;
-  aspect-ratio: 1;
-  cursor: pointer;
-  transition: all .2s ease-in-out;
-}
-
-.wrapicon:hover {
-  transform: translateY(-2px);
-}
-
-.btn {
-  padding: 10px 16px;
-  border-radius: 5px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all .2s;
-  background-color: #f8fafc;
-  color: #0f172a;
-  border: 1px solid #e2e8f0;
+  box-shadow: 0 0 0 3px rgba(74, 151, 255, 0.4);
 }
